@@ -10,6 +10,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * 块注释属性 JSON 子模式（统筹派回 复测一 P1 存量修复）。
+ *
+ * 外层可选 attrs 组的惰性回溯原本可越过本块 `-->` 闭合吞并后续块（组合
+ * 形态「language-x 块 + mermaid 块」保存时 language-x 块丢失）。此子模式
+ * 用零宽前瞻禁止惰性体跨越 `-->`——块注释终止符结构上不可能出现在注释
+ * 内部，故任何合法形态的匹配结果不变，而跨块回溯被结构性阻断。
+ */
+const PADDYSUN_NS_BLOCK_ATTRS = '\\{(?:(?!-->)[\\s\\S])*?\\}';
+
+/**
  * 1) 为 h2/h3 附加稳定锚点 ID（已有 ID 的保留），并收集目录结构。
  * 2) 把 ```mermaid 代码块（pre>code.language-mermaid）转换为渲染占位容器，
  *    源码经 esc_attr 存入 data-src，渲染失败时前端回退显示源码。
@@ -127,6 +137,35 @@ function paddysun_ns_filter_content( $content ) {
 }
 add_filter( 'the_content', 'paddysun_ns_filter_content', 12 );
 
+/**
+ * 评论 feed 作者名 XML 转义（1.2.0 P2③ / 审计 F-S3-1 加固）。
+ *
+ * 核心 feed-rss2-comments.php / feed-atom-comments.php 的 <title> 与
+ * <author><name> 输出只经 ent2ncr（default-filters.php 优先级 8），无 XML
+ * 转义：登记态 display_name 合法含裸 & / <（sanitize_text_field 不转 &），
+ * 登录态评论后作者名原样入库，评论 feed 整份 XML 非法（阅读器拒收全份）。
+ * 游客 HTTP 提交路径入库已是 &amp; 实体形态，ent2ncr 后 XML 合法。
+ *
+ * 本过滤器挂优先级 9（晚于核心 ent2ncr 的 8）：先把入库端的历史/实体形态
+ * 解码回原字符（ENT_NOQUOTES：&amp;/&#38;→&、&lt;/&#60;→<、&gt;/&#62;→>，
+ * 引号实体不动），再剥掉 XML 1.0 不允许的控制字符（\x00-\x08、\x0B、\x0C、
+ * \x0E-\x1F；\t \n \r 保留——复测二 W3c 纵深加固：可达入库路径已被 kses
+ * 堵死，仅直写库可种入，此处按留档建议补一层），最后 esc_html 一次性
+ * 编码——三种入库形态（登录裸字符、游客实体、历史双重实体）都收敛为
+ * 合法 XML 文本，且不产生 &amp;amp; 双重转义。esc_html 输出的实体在
+ * dc:creator CDATA 内按字面显示，属上游核心缺陷的结构取舍（1.2.0 审计
+ * F-S3-1 已裁定接受轻微显示损失换 XML 合法性）。
+ *
+ * @param string $text 核心链（ent2ncr 之后）的作者名。
+ * @return string
+ */
+function paddysun_ns_filter_comment_author_rss( $text ) {
+	$text = wp_specialchars_decode( (string) $text, ENT_NOQUOTES );
+	$text = preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $text );
+	return esc_html( $text );
+}
+add_filter( 'comment_author_rss', 'paddysun_ns_filter_comment_author_rss', 9 );
+
 /* ------------------------------------------------------------
  * 区块标记规范化（保存时）。
  *
@@ -150,6 +189,10 @@ add_filter( 'the_content', 'paddysun_ns_filter_content', 12 );
  * 保持转义形态；直接对数据库原始内容调用亦安全（反斜杠仅被原样
  * 保留不改写，转义进出平衡——审查 C-F22：原「正则不涉及反斜杠」
  * 论据不准确，操作结论不变）。
+ * 1.2.0-fix2（F-P3-3 及统筹追加）：斜杠形态使规则 1/3/4 的字面 class="
+ * 正则全部失配（真实保存管道从未生效），1/2/3/4 四条规则统一改为
+ * 「属性通配匹配 + 先 stripslashes 再经 paddysun_ns_split_tag_attrs
+ * 解析校验」；校验不过的形态保持原样。
  * 幂等，可重复执行。
  * ---------------------------------------------------------- */
 function paddysun_ns_normalize_block_markup( $content ) {
@@ -157,20 +200,33 @@ function paddysun_ns_normalize_block_markup( $content ) {
 		return $content;
 	}
 
-	/* 1) 代码块语言 → pre 附加类 */
+	/* 1) 代码块语言 → pre 附加类
+	      保存管道收到的是斜杠转义数据（class=\"…\"），字面 class=" 正则永不
+	      匹配（统筹追加：超出审计清单的斜杠失配修复，同规则 2）——匹配面
+	      放宽为属性通配，回调内先去斜杠再经 paddysun_ns_split_tag_attrs
+	      校验「pre 恰为 class=wp-block-code、code 恰为单个 language-x 类」，
+	      校验不过保持原样（与旧字面正则语义一致）；块属性 JSON 同步去斜杠
+	      解析。 */
 	if ( false !== strpos( $content, 'language-' ) ) {
 		$content = preg_replace_callback(
-			'/<!-- wp:code( \{.*?\})? -->\s*<pre class="wp-block-code">\s*<code class="(language-[\w+-]+)">(.*?)<\/code>\s*<\/pre>\s*<!-- \/wp:code -->/s',
+			'/<!-- wp:code( ' . PADDYSUN_NS_BLOCK_ATTRS . ')? -->\s*<pre([^>]*)>\s*<code([^>]*)>(.*?)<\/code>\s*<\/pre>\s*<!-- \/wp:code -->/s',
 			static function ( $m ) {
-				$attrs = isset( $m[1] ) && '' !== trim( $m[1] ) ? json_decode( $m[1], true ) : array();
+				$attrs = isset( $m[1] ) && '' !== trim( $m[1] ) ? json_decode( stripslashes( $m[1] ), true ) : array();
 				if ( ! is_array( $attrs ) ) {
 					$attrs = array();
 				}
+				list( $pre_classes, $pre_rest )   = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[2] ) );
+				list( $code_classes, $code_rest ) = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[3] ) );
+				if ( array( 'wp-block-code' ) !== array_values( $pre_classes ) || '' !== $pre_rest
+					|| 1 !== count( $code_classes ) || '' !== $code_rest
+					|| ! preg_match( '/^language-[\w+-]+$/', (string) ( $code_classes[0] ?? '' ) ) ) {
+					return $m[0];
+				}
 				unset( $attrs['language'] );
-				$attrs['className'] = $m[2];
+				$attrs['className'] = $code_classes[0];
 				return '<!-- wp:code ' . wp_json_encode( $attrs ) . ' -->'
-					. '<pre class="wp-block-code ' . esc_attr( $m[2] ) . '">'
-					. '<code>' . $m[3] . '</code></pre><!-- /wp:code -->';
+					. '<pre class="wp-block-code ' . esc_attr( $code_classes[0] ) . '">'
+					. '<code>' . $m[4] . '</code></pre><!-- /wp:code -->';
 			},
 			$content
 		);
@@ -178,23 +234,33 @@ function paddysun_ns_normalize_block_markup( $content ) {
 
 	/* 2) 无语言代码块 + mermaid 关键字首行 → 补 language-mermaid
 	      （兼容 pre/code 上已带其他类、以及 wp:code 带属性 JSON 的形态——
-	        站长实测有粘贴形态漏转，规则放宽为「纯内容首行关键字」判定） */
+	        站长实测有粘贴形态漏转，规则放宽为「纯内容首行关键字」判定；
+	        属性解析须经 paddysun_ns_split_tag_attrs（F-P3-3），不再把非
+	        class 属性错并进类名清单） */
 	if ( false !== strpos( $content, 'wp:code' ) ) {
 		$content = preg_replace_callback(
-			'/(<!-- wp:code(?: (\{.*?\}))? -->)\s*<pre([^>]*)>\s*<code([^>]*)>\s*((?:flowchart|graph TD|graph LR|graph TB|graph RL|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|quadrantChart|gitGraph|sankey-beta|sankey|xychart-beta|block-beta|architecture|packet)(?:[^\n<]|&[a-z#0-9]+;)*)/i',
+			'/(<!-- wp:code(?: (' . PADDYSUN_NS_BLOCK_ATTRS . '))? -->)\s*<pre([^>]*)>\s*<code([^>]*)>\s*((?:flowchart|graph TD|graph LR|graph TB|graph RL|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|quadrantChart|gitGraph|sankey-beta|sankey|xychart-beta|block-beta|architecture|packet)(?:[^\n<]|&[a-z#0-9]+;)*)/i',
 			static function ( $m ) {
-				$attrs = isset( $m[2] ) && '' !== trim( $m[2] ) ? json_decode( $m[2], true ) : array();
+				/* content_save_pre 收到的是斜杠转义数据（wp_insert_post 契约，
+				   class=" 在其中是 class=\"），属性 JSON 与标签属性都须先去
+				   斜杠再解析，否则提类正则失配；输出为原始形态（无反斜杠），
+				   落库前核心统一的 wp_unslash 不受影响，转义进出平衡。 */
+				$attrs = isset( $m[2] ) && '' !== trim( $m[2] ) ? json_decode( stripslashes( $m[2] ), true ) : array();
 				if ( ! is_array( $attrs ) ) {
 					$attrs = array();
 				}
 				$attrs['className'] = 'language-mermaid';
-				$pre_classes   = preg_split( '/\s+/', trim( (string) preg_replace( '/^.*class="([^"]*)".*$/', '$1', $m[3] ) ) );
-				$code_classes  = preg_split( '/\s+/', trim( (string) preg_replace( '/^.*class="([^"]*)".*$/', '$1', $m[4] ) ) );
-				$code_classes  = array_values( array_filter( array_diff( $code_classes, array( 'language-mermaid', 'language-python', 'language-js', 'language-javascript' ) ) ) );
-				$pre_classes   = array_values( array_filter( array_unique( array_merge( array( 'wp-block-code', 'language-mermaid' ), $pre_classes ) ) ) );
+				list( $pre_classes, $pre_rest )   = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[3] ) );
+				list( $code_classes, $code_rest ) = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[4] ) );
+				$code_classes = array_values( array_filter( array_diff( $code_classes, array( 'language-mermaid', 'language-python', 'language-js', 'language-javascript' ) ) ) );
+				$pre_classes  = array_values( array_filter( array_unique( array_merge( array( 'wp-block-code', 'language-mermaid' ), $pre_classes ) ) ) );
+				$code_open    = '<code' . ( '' !== $code_rest ? ' ' . $code_rest : '' );
+				if ( $code_classes ) {
+					$code_open .= ' class="' . esc_attr( implode( ' ', $code_classes ) ) . '"';
+				}
 				return '<!-- wp:code ' . wp_json_encode( $attrs ) . ' -->'
-					. '<pre class="' . esc_attr( implode( ' ', $pre_classes ) ) . '">'
-					. '<code' . ( $code_classes ? ' class="' . esc_attr( implode( ' ', $code_classes ) ) . '"' : '' ) . '>' . $m[5];
+					. '<pre' . ( '' !== $pre_rest ? ' ' . $pre_rest : '' ) . ' class="' . esc_attr( implode( ' ', $pre_classes ) ) . '">'
+					. $code_open . '>' . $m[5];
 			},
 			$content
 		);
@@ -209,14 +275,21 @@ function paddysun_ns_normalize_block_markup( $content ) {
 			$content
 		);
 		$content = preg_replace_callback(
-			'/(<!-- wp:list(?: \{.*?\})? -->)\s*<(ul|ol) class="wp-block-list">(.*?)<\/\2>\s*(<!-- \/wp:list -->)/s',
+			'/(<!-- wp:list(?: (?:' . PADDYSUN_NS_BLOCK_ATTRS . '))? -->)\s*<(ul|ol)([^>]*)>(.*?)<\/\2>\s*(<!-- \/wp:list -->)/s',
 			static function ( $m ) {
-				$inner = $m[3];
+				/* 斜杠失配修复同规则 2（统筹追加）：属性先去斜杠再校验。
+				   与旧字面正则同语义：仅认恰为 class="wp-block-list" 的列表
+				   标签，其余属性/类在场即保持原样。 */
+				list( $list_classes, $list_rest ) = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[3] ) );
+				if ( array( 'wp-block-list' ) !== array_values( $list_classes ) || '' !== $list_rest ) {
+					return $m[0];
+				}
+				$inner = $m[4];
 				if ( false !== strpos( $inner, 'wp:list-item' ) || false !== stripos( $inner, '<ul' ) || false !== stripos( $inner, '<ol' ) ) {
 					return $m[0]; // 已是新形态或含嵌套列表，交由编辑器自身迁移
 				}
 				$inner = preg_replace( '/<li>(.*?)<\/li>/s', '<!-- wp:list-item --><li>$1</li><!-- /wp:list-item -->', $inner );
-				return $m[1] . '<' . $m[2] . ' class="wp-block-list">' . $inner . '</' . $m[2] . '>' . $m[4];
+				return $m[1] . '<' . $m[2] . ' class="wp-block-list">' . $inner . '</' . $m[2] . '>' . $m[5];
 			},
 			$content
 		);
@@ -228,17 +301,19 @@ function paddysun_ns_normalize_block_markup( $content ) {
 		$content = preg_replace_callback(
 			'/<table([^>]*)>/',
 			static function ( $m ) {
-				$attrs = preg_replace( '/\s*class="([^"]*)"/', '', $m[1], 1 );
-				preg_match( '/class="([^"]*)"/', $m[1], $cm );
-				$classes = preg_split( '/\s+/', trim( (string) ( $cm[1] ?? '' ) ) );
-				$classes = array_filter(
-					$classes,
-					static function ( $c ) {
-						return '' !== $c && 'has-fixed-layout' !== $c;
-					}
+				/* 斜杠失配修复同规则 2（统筹追加）：属性先去斜杠再经
+				   paddysun_ns_split_tag_attrs 提类（类名白名单顺带剔除历史
+				   损坏 token），其余属性原样保留。 */
+				list( $classes, $attrs ) = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[1] ) );
+				$classes = array_values(
+					array_filter(
+						$classes,
+						static function ( $c ) {
+							return 'has-fixed-layout' !== $c;
+						}
+					)
 				);
-				$attrs  = trim( $attrs );
-				$table  = '<table' . ( '' !== $attrs ? ' ' . $attrs : '' );
+				$table = '<table' . ( '' !== $attrs ? ' ' . $attrs : '' );
 				if ( $classes ) {
 					$table .= ' class="' . esc_attr( implode( ' ', $classes ) ) . '"';
 				}
@@ -260,6 +335,40 @@ function paddysun_ns_normalize_block_markup( $content ) {
 	}
 
 	return $content;
+}
+
+/**
+ * 从 <pre>/<code> 标签属性串提取 class 值与其余属性（1.2.0 F-P3-3）。
+ *
+ * 旧实现用 `preg_replace('/^.*class="([^"]*)".*$/', '$1', 属性串)` 取类：
+ * 属性串无 class 时整串被当类名清单，`id="x" style="y"` 等非 class 属性
+ * 被错并进 class（畸形类名 + 属性丢失）。本函数改为单独提类，其余属性
+ * 原样保留；类名按 CSS 标识符白名单（[\w-]+）过滤，历史损坏串
+ * （class=&quot;…&quot; 嵌套形态，1.1.x 保存管道斜杠失配的落库遗留）重存
+ * 即剔除自愈。
+ *
+ * @param string $attr_raw 去斜杠后的原始标签属性串（可空）。
+ * @return array [ 类名 token 数组, 其余属性串（无 class，规范单空格分隔） ]。
+ */
+function paddysun_ns_split_tag_attrs( $attr_raw ) {
+	$class_value = '';
+	$rest        = (string) $attr_raw;
+	if ( preg_match( '/class="([^"]*)"/', $rest, $cm ) ) {
+		$class_value = $cm[1];
+		$rest        = trim( preg_replace( '/\s*class="[^"]*"/', '', $rest, 1 ) );
+	} else {
+		$rest = trim( $rest );
+	}
+	$rest   = preg_replace( '/\s+/', ' ', $rest );
+	$tokens = array();
+	if ( '' !== $class_value ) {
+		foreach ( preg_split( '/\s+/', $class_value, -1, PREG_SPLIT_NO_EMPTY ) as $token ) {
+			if ( preg_match( '/^[\w-]+$/', $token ) ) {
+				$tokens[] = $token;
+			}
+		}
+	}
+	return array( $tokens, $rest );
 }
 
 /* ------------------------------------------------------------
@@ -329,7 +438,7 @@ function paddysun_ns_normalize_footnotes( $content ) {
 
 	/* 1a) 定义段：段落区块形态 [^id]: text → 移除并暂存 */
 	$content = preg_replace_callback(
-		'/<!-- wp:paragraph(?: \{.*?\})? -->\s*<p>\s*\[\^([A-Za-z0-9_-]+)\]:\s*(.*?)<\/p>\s*<!-- \/wp:paragraph -->/s',
+		'/<!-- wp:paragraph(?: (?:' . PADDYSUN_NS_BLOCK_ATTRS . '))? -->\s*<p>\s*\[\^([A-Za-z0-9_-]+)\]:\s*(.*?)<\/p>\s*<!-- \/wp:paragraph -->/s',
 		static function ( $m ) use ( &$defs ) {
 			return paddysun_ns_stash_footnote_def( $defs, $m[1], $m[2] );
 		},
@@ -357,7 +466,7 @@ function paddysun_ns_normalize_footnotes( $content ) {
 
 	/* 1d) 定义项提空后的空列表容器一并移除（避免残留空 wp:list） */
 	$content = preg_replace(
-		'/<!-- wp:list(?: \{.*?\})? -->\s*<(ol|ul)[^>]*>\s*(?:<!-- \/wp:list-item -->)?\s*<\/\1>\s*<!-- \/wp:list -->/s',
+		'/<!-- wp:list(?: (?:' . PADDYSUN_NS_BLOCK_ATTRS . '))? -->\s*<(ol|ul)[^>]*>\s*(?:<!-- \/wp:list-item -->)?\s*<\/\1>\s*<!-- \/wp:list -->/s',
 		'',
 		$content
 	);

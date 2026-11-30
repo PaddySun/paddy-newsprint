@@ -319,7 +319,7 @@ else :
 								?>
 							</span>
 							<?php if ( ! empty( $cat_latest[ $cat->term_id ] ) ) : ?>
-								<span class="np-blogcat__latest"><?php printf( esc_html__( '最近 %s 更新', 'paddysun-newsprint' ), esc_html( $cat_latest[ $cat->term_id ] ) ); ?></span>
+								<span class="np-blogcat__latest"><?php printf( /* translators: %s: 日期（Y-m-d）。 */ esc_html__( '最近 %s 更新', 'paddysun-newsprint' ), esc_html( $cat_latest[ $cat->term_id ] ) ); ?></span>
 							<?php endif; ?>
 						</span>
 					</li>
@@ -371,9 +371,9 @@ else :
 						?>
 						<span class="np-blogchart__seg np-blogchart__seg--name"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span>
 						<span class="np-blogchart__sep" aria-hidden="true">/</span>
-						<span class="np-blogchart__seg"><?php printf( esc_html__( '从 %1$s 到 %2$s', 'paddysun-newsprint' ), esc_html( $month_rows[0]->ym ), esc_html( $month_rows[ count( $month_rows ) - 1 ]->ym ) ); ?></span>
+						<span class="np-blogchart__seg"><?php printf( /* translators: 1: 起始年月（Y-m），2: 结束年月（Y-m）。 */ esc_html__( '从 %1$s 到 %2$s', 'paddysun-newsprint' ), esc_html( $month_rows[0]->ym ), esc_html( $month_rows[ count( $month_rows ) - 1 ]->ym ) ); ?></span>
 						<span class="np-blogchart__sep" aria-hidden="true">/</span>
-						<span class="np-blogchart__seg"><?php printf( esc_html__( '更新了 %s 篇文章', 'paddysun-newsprint' ), esc_html( number_format_i18n( $month_posts_total ) ) ); ?></span>
+						<span class="np-blogchart__seg"><?php printf( /* translators: %s: 文章篇数。 */ esc_html__( '更新了 %s 篇文章', 'paddysun-newsprint' ), esc_html( number_format_i18n( $month_posts_total ) ) ); ?></span>
 						<span class="np-blogchart__sep" aria-hidden="true">/</span>
 						<span class="np-blogchart__seg">
 							<?php

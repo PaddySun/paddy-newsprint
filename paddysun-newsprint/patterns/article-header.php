@@ -6,6 +6,11 @@
  * Block Types: core/post-title
  * Description: Typora Newsprint 文章头：分类眉题、底线标题，署名行（日期 · 作者 · 阅读时间）右侧带浅色「复制 MD」小按钮；署名行下方为特色题图（无图自动不输出，0.10.4 站长反馈补）。
  *
+ * S2 P3-3 渐进增强：按钮块挂 np-copymd-boot（className 走合法块属性，两面校验安全）。
+ * style.css 默认 display:none，copy-md.js 就绪后补 np-copymd--on 现身；无 JS 时
+ * 按钮不出现，href="#" 死链不可点。不直接给 <a> 加 hidden——不在 core/button
+ * 区块校验白名单，站点编辑器会判 invalid（历史坑：裸标记过不了校验）。
+ *
  * @package Paddysun_Newsprint
  */
 
@@ -22,7 +27,8 @@
 		<div class="wp-block-group np-article__meta">
 			<?php
 			// 末尾补 \n：PHP 会吞掉关闭标记后的首个换行，缺它则输出比静态版少一节换行。
-			/* translators: PHP 日期格式串（post-date 区块 format 属性）。 */
+			// 同串亦用于 date_i18n，译文只需给一条 PHP 日期格式（如 Y年n月j日 → F j, Y）。
+			/* translators: PHP 日期格式串。 */
 			echo '<!-- wp:post-date {"format":"' . esc_attr( __( 'Y年n月j日', 'paddysun-newsprint' ) ) . '"} /-->' . "\n";
 			?>
 			<!-- wp:post-author-name /-->
@@ -30,8 +36,8 @@
 		</div>
 		<!-- /wp:group -->
 
-		<!-- wp:buttons {"className":"np-copymd-wrap"} -->
-		<div class="wp-block-buttons np-copymd-wrap">
+		<!-- wp:buttons {"className":"np-copymd-wrap np-copymd-boot"} -->
+		<div class="wp-block-buttons np-copymd-wrap np-copymd-boot">
 			<!-- wp:button {"className":"np-copymd"} -->
 			<div class="wp-block-button np-copymd"><a class="wp-block-button__link wp-element-button" href="#"><?php esc_html_e( '复制 MD', 'paddysun-newsprint' ); ?></a></div>
 			<!-- /wp:button -->

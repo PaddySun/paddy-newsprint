@@ -135,9 +135,10 @@ function paddysun_ns_ads_normalize( $raw ) {
 
 /**
  * 清洗回调：仅 manage_options；键缺失 = 保留原值；代码去 NUL + 体积上限，
- * 故意不过 kses（保留 <script>/<ins>）。
+ * 故意不过 kses（保留 <script>/<ins>）。核心保存路径交进来前已去斜杠，
+ * 这里不再 wp_unslash。
  *
- * @param mixed $raw POST 原始值（斜杠转义）。
+ * @param mixed $raw POST 原始值（核心已去斜杠）。
  * @return array
  */
 function paddysun_ns_ads_sanitize( $raw ) {
@@ -159,7 +160,7 @@ function paddysun_ns_ads_sanitize( $raw ) {
 		}
 		$out['slots'][ $key ]['enabled'] = ! empty( $slot['enabled'] );
 		if ( array_key_exists( 'code', $slot ) ) {
-			$code = str_replace( "\0", '', (string) wp_unslash( $slot['code'] ) );
+			$code = str_replace( "\0", '', (string) $slot['code'] );
 			if ( strlen( $code ) > PADDYSUN_NS_AD_CODE_MAX ) {
 				$code = substr( $code, 0, PADDYSUN_NS_AD_CODE_MAX );
 			}
@@ -177,10 +178,15 @@ function paddysun_ns_ads_sanitize( $raw ) {
 					$out['slots'][ $key ]['devices'][ $device ]['ph_id'] = absint( $dev['ph_id'] );
 				}
 				if ( array_key_exists( 'ph_link', $dev ) ) {
-					$out['slots'][ $key ]['devices'][ $device ]['ph_link'] = esc_url_raw( trim( (string) wp_unslash( $dev['ph_link'] ) ) );
+					$out['slots'][ $key ]['devices'][ $device ]['ph_link'] = esc_url_raw( trim( (string) $dev['ph_link'] ) );
 				}
 			}
 		}
+	}
+	if ( $out !== $current ) {
+		// 有实质变化才推进单调内容戳记（Last-Modified 验证器组成部分，S1b P3-2
+		// 半闭合口径）；读整组原样写回时值不变，不推。戳记内部只增不减。
+		paddysun_ns_touch_content_stamp();
 	}
 	return $out;
 }
@@ -196,7 +202,13 @@ function paddysun_ns_ads_admin_menu() {
 }
 add_action( 'admin_menu', 'paddysun_ns_ads_admin_menu' );
 
-function paddysun_ns_ads_admin_init() {
+/**
+ * 注册设置与清洗过滤器。挂 init 而非 admin_init（1.2.0 修复，审计 F-S4-2 同款口径）：
+ * admin_init 在 wp-cli / REST 等非后台语境不触发，`wp option update paddysun_ns_ads`
+ * 会绕过清洗与能力守卫裸写落库；init 在所有完整请求语境都触发，CLI 写入同样
+ * 过 sanitize_option 过滤器（无 manage_options 用户时被守卫拦下）。
+ */
+function paddysun_ns_ads_register_setting() {
 	register_setting(
 		'paddysun_ns_ads_group',
 		'paddysun_ns_ads',
@@ -207,7 +219,7 @@ function paddysun_ns_ads_admin_init() {
 		)
 	);
 }
-add_action( 'admin_init', 'paddysun_ns_ads_admin_init' );
+add_action( 'init', 'paddysun_ns_ads_register_setting' );
 
 /**
  * 后台页：标准 .wrap 版式（同 llms-settings 页），每槽位含 桌面端/平板端/手机端

@@ -6,6 +6,10 @@
  * 每个 li 是一条评论，其内层 ol 是该评论的回复串。
  * 选择器用「ol 的后代 ol」——只折叠回复串；一级评论列表自身永不折叠
  * （0.7.0 修复：此前 .np-comments ol 会把第 3 条起的一级评论也折进按钮）。
+ * 评论正文里访客写的嵌套列表（.wp-block-comment-content 内）同样命中该
+ * 选择器但不许折叠（1.2.0 修复周期 K-1，与 style.css 的 :not() 口径同款）：
+ * JS 侧不用 :not()——querySelectorAll 对不支持的选择器会抛 SyntaxError
+ * 打断整个脚本（CSS 整条丢弃则无害），改为循环里 closest() 过滤。
  */
 (function () {
 	'use strict';
@@ -15,6 +19,9 @@
 	var foldLabel = L.fold || '收起来信';
 
 	document.querySelectorAll('.np-comments ol ol').forEach(function (ol) {
+		/* 评论正文（.wp-block-comment-content）内的嵌套列表跳过；结构性
+		 * 回信串的 ol 不在该容器内，照旧折叠。 */
+		if (ol.closest('.wp-block-comment-content')) return;
 		var lis = Array.prototype.filter.call(
 			ol.children,
 			function (li) { return li.tagName === 'LI'; }

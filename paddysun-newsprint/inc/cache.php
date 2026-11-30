@@ -257,6 +257,21 @@ add_action( 'comment_post', 'paddysun_ns_touch_content_stamp', 10 );
 add_action( 'edit_comment', 'paddysun_ns_touch_content_stamp', 10 );
 add_action( 'wp_set_comment_status', 'paddysun_ns_touch_content_stamp', 10, 2 );
 
+// 导航菜单渲染进页面（nav-menus 区块），但 post_max 只认 post/page、save_post
+// 钩子也滤掉 nav_menu_item → 菜单保存不推进任何验证器原料，条件请求仍可 304
+// （S1b P3-2 半闭合，站长定案⑥）。挂核心 nav-menu 的尾部动作推进戳记：
+//  - wp_update_nav_menu：wp_update_nav_menu_object() 更新分支尾部触发（后台
+//    「保存菜单」整份保存走此路径）；
+//  - wp_create_nav_menu：同函数新建分支尾部触发（后台新建菜单 / wp_create_nav_menu）；
+//  - wp_update_nav_menu_item：wp_update_nav_menu_item() 尾部触发（后台逐项新增/
+//    修改时随整存一并触发；wp-cli wp menu item add-* 只走这一支）。
+// 例外：wp-cli 的 `wp menu create` 用 wp_insert_term 直建词，不经核心 nav-menu API
+// （无对应动作可挂）；空菜单本就不渲染，首个菜单项保存时已覆盖。
+// 戳记只增不减，同一次请求内重复触发无害。
+add_action( 'wp_update_nav_menu', 'paddysun_ns_touch_content_stamp', 10 );
+add_action( 'wp_create_nav_menu', 'paddysun_ns_touch_content_stamp', 10 );
+add_action( 'wp_update_nav_menu_item', 'paddysun_ns_touch_content_stamp', 10 );
+
 /* ------------------------------------------------------------
  * 3. 多语言环境探测
  * ---------------------------------------------------------- */

@@ -57,7 +57,13 @@ function paddysun_ns_json_ld() {
 		$data['description'] = $excerpt;
 	}
 	if ( has_post_thumbnail( $post ) ) {
-		$data['image'] = get_the_post_thumbnail_url( $post, 'large' );
+		/* get_the_post_thumbnail_url() 返回 false|string：缩略图附件元数据残缺
+		   （如附件已删/size meta 缺失）时返回 false，直接赋值会输出非法的
+		   "image": false（P3-1）——仅在取得合法 URL 时设置 image 键 */
+		$image = get_the_post_thumbnail_url( $post, 'large' );
+		if ( is_string( $image ) && '' !== $image ) {
+			$data['image'] = $image;
+		}
 	}
 
 	/* P2-F：标签 → keywords；首个分类 → articleSection；字数 → wordCount */

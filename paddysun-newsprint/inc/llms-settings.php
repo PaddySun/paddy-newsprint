@@ -10,8 +10,9 @@
  * 既没有这些约束，风格也与「设置 → 阅读」一致。
  *
  * 存储：单个 option `paddysun_ns_llms`（数组），经 register_setting() + options.php
- * 保存，nonce、权限、重定向与错误提示全部交由核心处理。默认值与 0.10.12 现有行为
- * 完全一致，升级不写迁移、不注册激活钩子。
+ * 保存，nonce、重定向与错误提示交由核心处理；清洗回调自带 manage_options 能力守卫
+ * （1.2.0 修复，CLI / REST 等语境无当前用户时写入被拦、不落库）。默认值与 0.10.12
+ * 现有行为完全一致，升级不写迁移、不注册激活钩子。
  *
  * @package Paddysun_Newsprint
  */
@@ -25,7 +26,6 @@ const PADDYSUN_NS_LLMS_GROUP           = 'paddysun_ns_llms_group';
 const PADDYSUN_NS_LLMS_SLUG            = 'paddysun-llms';
 const PADDYSUN_NS_LLMS_TEXT_MAX_BYTES  = 1048576; // 手动文本上限 1 MiB，防失控
 
-/* 输入框里的规范格式提示（中英双语，按 llms.txt v2 的结构）。 */
 /*
  * 输入框里的规范格式提示（中英双语，按 llms.txt v2 的结构）。
  * 以取值函数承载：gettext 为运行时调用，不能进编译期 const。
@@ -114,16 +114,17 @@ function paddysun_ns_llms_settings() {
 
 /**
  * 手动文本清洗：纯文本原样存档（与 post meta `_paddysun_source_md` 同口径），
- * 仅去 NUL 与超限截断；输出面是 text/plain，不做 HTML 解析。
+ * 仅去 NUL 与超限截断；输出面是 text/plain，不做 HTML 解析。核心保存路径
+ * （options.php → sanitize_option）交进来前已去斜杠，这里不再 wp_unslash。
  *
- * @param mixed $value 原始文本（来自 $_POST，已加斜杠）。
+ * @param mixed $value 原始文本（核心已去斜杠）。
  * @return string
  */
 function paddysun_ns_llms_clean_text( $value ) {
 	if ( ! is_string( $value ) ) {
 		return '';
 	}
-	$text = str_replace( "\0", '', wp_unslash( $value ) );
+	$text = str_replace( "\0", '', $value );
 	if ( strlen( $text ) > PADDYSUN_NS_LLMS_TEXT_MAX_BYTES ) {
 		$text = paddysun_ns_safe_cut_bytes( $text, PADDYSUN_NS_LLMS_TEXT_MAX_BYTES );
 	}
@@ -133,10 +134,18 @@ function paddysun_ns_llms_clean_text( $value ) {
 /**
  * register_setting 的 sanitize_callback。
  *
+ * 能力守卫与 ads 同款（1.2.0 修复口径统一）：无当前用户（wp-cli / REST 等语境）
+ * 或无 manage_options 用户时不落库——清洗后原样回返存量归一化值，update_option
+ * 判等即不写。HTTP 表单路径不受影响：options.php 对白名单选项本就要求
+ * manage_options，管理员保存时守卫恒过。
+ *
  * @param mixed $input 表单输入。
  * @return array
  */
 function paddysun_ns_llms_sanitize( $input ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return paddysun_ns_llms_settings();
+	}
 	$input  = is_array( $input ) ? $input : array();
 	$stored = paddysun_ns_llms_settings();
 	foreach ( array( 'index_intro', 'index_manual' ) as $key ) {
@@ -163,9 +172,20 @@ function paddysun_ns_llms_sanitize( $input ) {
 			'warning'
 		);
 	}
+	if ( $settings !== $stored ) {
+		// 有实质变化才推进单调内容戳记（Last-Modified 验证器组成部分，S1b P3-2
+		// 半闭合口径）；读整组原样写回时值不变，不推。戳记内部只增不减。
+		paddysun_ns_touch_content_stamp();
+	}
 	return $settings;
 }
 
+/**
+ * 注册设置与清洗过滤器。挂 init 而非 admin_init（1.2.0 修复，审计 F-S4-2 同款口径）：
+ * admin_init 在 wp-cli / REST 等非后台语境不触发，`wp option update paddysun_ns_llms`
+ * 会绕过清洗与能力守卫裸写落库；init 在所有完整请求语境都触发，CLI 写入同样
+ * 过 sanitize_option 过滤器（无 manage_options 用户时被守卫拦下）。
+ */
 function paddysun_ns_llms_register_setting() {
 	register_setting(
 		PADDYSUN_NS_LLMS_GROUP,
@@ -177,7 +197,7 @@ function paddysun_ns_llms_register_setting() {
 		)
 	);
 }
-add_action( 'admin_init', 'paddysun_ns_llms_register_setting' );
+add_action( 'init', 'paddysun_ns_llms_register_setting' );
 
 /**
  * 手动内容是否缺少规范要求的首个 H1（仅提示，不阻断保存、不改写站长内容）。

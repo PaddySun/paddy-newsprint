@@ -1,6 +1,6 @@
 {
   "schema": "paddy-newsprint-resource-license-manifest/v2",
-  "version": "0.10.12",
+  "version": "1.2.0",
   "status": "PASS",
   "scope": "Actual resources, 75 identified dependency versions and original notices; exact font and icon sources verified; remaining specific rights-chain and distribution-route review explicitly recorded",
   "unresolved": [],
@@ -2082,13 +2082,13 @@
     },
     {
       "path": "inc/block-hooks.php",
-      "bytes": 36336,
-      "sha256": "29afda92239d33861eedec743e8547b85cfac5ff5e9231c890da43f4b563f937"
+      "bytes": 42642,
+      "sha256": "89c44bfcd7d7df9a678f5c71d3fccaa4919f92d574216851e5eebdc18cb84ec6"
     },
     {
       "path": "inc/content-filters.php",
-      "bytes": 25371,
-      "sha256": "038d18732274e98dadad11dbec9701530dc922d05a58c106d030ba00ae21534c"
+      "bytes": 30626,
+      "sha256": "dfef9b856e38d474b9738531c97e967964299d9de76ed5cfd3438f1e6c26c7ea"
     },
     {
       "path": "parts/footer.html",
@@ -2107,8 +2107,8 @@
     },
     {
       "path": "readme.txt",
-      "bytes": 33982,
-      "sha256": "0ae3da2b7aa7bc5b23e0fc0dfe0b27e542527204495cdc75899a5ecaba03f2d7"
+      "bytes": 49874,
+      "sha256": "a0a483fe88e711ed8f950402aacd2cc3fd92ae436f3c62834319c579fa7c744e"
     },
     {
       "path": "screenshot.png",

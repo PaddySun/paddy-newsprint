@@ -3,15 +3,15 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Paddysun Newsprint 1.1.0\n"
+"Project-Id-Version: Paddysun Newsprint 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/paddysun-newsprint\n"
 "Last-Translator: Paddy\n"
 "Language-Team: English (United States)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-20T13:47:52+00:00\n"
-"PO-Revision-Date: 2026-10-15 23:55+0800\n"
+"POT-Creation-Date: 2026-11-30T17:11:00+00:00\n"
+"PO-Revision-Date: 2026-12-01 10:30+0800\n"
 "X-Generator: hand-authored\n"
 "X-Domain: paddysun-newsprint\n"
 "Language: en_US\n"
@@ -20,12 +20,12 @@ msgstr ""
 #. Theme Name of the theme
 #: style.css
 msgid "Paddysun Newsprint"
-msgstr ""
+msgstr "Paddysun Newsprint"
 
 #. Theme URI of the theme
 #: style.css
 msgid "https://www.paddysun.top/paddy-newsprint"
-msgstr ""
+msgstr "https://www.paddysun.top/paddy-newsprint"
 
 #. Description of the theme
 #: style.css
@@ -35,299 +35,916 @@ msgstr "A minimalist newspaper-style block theme for text-first blogs. The front
 #. Author of the theme
 #: style.css
 msgid "Paddy"
-msgstr ""
+msgstr "Paddy"
 
 #. Author URI of the theme
 #: style.css
 msgid "https://www.paddysun.top/about-us"
-msgstr ""
+msgstr "https://www.paddysun.top/about-us"
 
-#: functions.php:54
+#: functions.php:58
 msgid "主导航（报头下方）"
 msgstr "Primary Menu (below the masthead)"
 
-#: functions.php:89
+#: functions.php:98
 msgid "宽表已收起 · 展开全表"
 msgstr "Table collapsed · expand the full table"
 
-#: functions.php:90
+#: functions.php:99
 msgid "收起全表"
 msgstr "Collapse the full table"
 
-#: functions.php:110
+#: functions.php:119
 msgid "转换中…"
 msgstr "Converting…"
 
-#: functions.php:111
+#: functions.php:120
 msgid "Markdown 已复制"
 msgstr "Markdown copied"
 
-#: functions.php:112
-#: functions.php:207
+#: functions.php:121
+#: functions.php:236
 msgid "复制失败，请重试"
 msgstr "Copy failed — please try again"
 
-#: functions.php:131
+#. translators: {n} 为前端脚本替换的条数占位符。
+#: functions.php:141
 msgid "展开{n}条来信"
 msgstr "Show {n} letters"
 
-#: functions.php:132
+#: functions.php:142
 msgid "收起来信"
 msgstr "Collapse letters"
 
-#: functions.php:166
+#: functions.php:159
+msgid "投递中…"
+msgstr "Sending…"
+
+#: functions.php:160
+msgid "正在投递，请稍候…"
+msgstr "Sending your letter, please wait…"
+
+#: functions.php:161
+msgid "请先填写邮箱，回信才能送达。点此转到邮箱"
+msgstr "Add your email address so replies can reach you. Click to go to the email field."
+
+#: functions.php:195
 msgid "展开"
 msgstr "Expand"
 
-#: functions.php:167
-#: inc/content-filters.php:546
+#: functions.php:196
+#: inc/content-filters.php:711
 msgid "收起"
 msgstr "Collapse"
 
-#: functions.php:206
+#: functions.php:235
 msgid "代码已复制"
 msgstr "Code copied"
 
 #. translators: %s: 作者名
-#: functions.php:286
+#: functions.php:315
 #, php-format
 msgid "%s 的头像"
 msgstr "%s's avatar"
 
 #. translators: %s: 作者名
-#: functions.php:286
+#: functions.php:315
 msgid "访客头像"
 msgstr "Guest avatar"
 
-#: functions.php:316
+#: functions.php:343
 msgid "报纸版面"
 msgstr "Newspaper layouts"
 
-#: functions.php:317
+#: functions.php:344
 msgid "Paddysun Newsprint 的报头、头条、要目、订阅框、文章头尾、评论区等版面组件。"
 msgstr "Newspaper building blocks for Paddysun Newsprint: masthead, leads, Inside This Edition, subscribe box, article header and footer, letters (comments) and more."
 
-#: functions.php:328
+#: functions.php:355
 msgid "书卷式（段首缩进 + 两端对齐）"
 msgstr "Bookish (indented paragraphs, justified)"
 
-#: functions.php:335
+#: functions.php:362
 msgid "双规线"
 msgstr "Double rule"
 
-#: functions.php:342
+#: functions.php:369
 msgid "框线盒"
 msgstr "Boxed frame"
 
-#: functions.php:362
+#: functions.php:389
 msgid "文章内容（目录 · 头部）"
 msgstr "Article content (TOC · in-body box)"
 
-#: functions.php:363
+#: functions.php:390
 msgid "正文前显示「目 录」盒（二级标题 ≥ 3 个时）。"
 msgstr "Shows the Contents box before the body (when there are 3 or more H2 headings)."
 
-#: functions.php:369
+#: functions.php:396
 msgid "文章内容（目录 · 右侧悬浮）"
 msgstr "Article content (TOC · floating right)"
 
-#: functions.php:370
+#: functions.php:397
 msgid "宽屏时目录固定右侧，滚动跟随当前阅读章节；窄屏回退头部目录盒。"
 msgstr "On wide screens the table of contents docks on the right and tracks the current section while scrolling; narrow screens fall back to the in-body Contents box."
 
-#: functions.php:376
+#: functions.php:403
 msgid "文章内容（无目录）"
 msgstr "Article content (no TOC)"
 
-#: functions.php:377
+#: functions.php:404
 msgid "不注入目录。"
 msgstr "No table of contents is injected."
 
-#: inc/ads.php:190
-#: inc/ads.php:243
+#: inc/ads.php:196
+#: inc/ads.php:257
 msgid "广告位设置"
 msgstr "Ad slot settings"
 
-#: inc/ads.php:191
-#: inc/ads.php:411
+#: inc/ads.php:197
+#: inc/ads.php:426
 msgid "广告位"
 msgstr "Ad slot"
 
-#: inc/ads.php:224
+#: inc/ads.php:238
 msgid "首页横幅位"
 msgstr "Front-page banner slot"
 
-#: inc/ads.php:225
+#: inc/ads.php:239
 msgid "输出在首页「订阅栏」与「本期要目」之间，宽度与整版分隔线一致（自适应缩放）；三端均输出。"
 msgstr "Output between the front page's Subscribe bar and Inside This Edition, spanning the full edition rules (responsive); rendered on all devices."
 
-#: inc/ads.php:228
+#: inc/ads.php:242
 msgid "文章页侧栏位（方形，桌面端专属）"
 msgstr "Article sidebar slot (square, desktop only)"
 
-#: inc/ads.php:229
+#: inc/ads.php:243
 msgid "仅桌面端（≥1240px）：固定右栏，随悬浮目录（有目录贴其下方并整体较目录右移，未开启目录时替代其固定位）。手机/平板不输出——页末位由「读者来信上方」槽位承担。设备框 300×250。"
 msgstr "Desktop only (≥1240px): fixed in the right rail beneath the floating TOC (offset further right when the TOC is on, replacing its fixed spot when the TOC is off). Not rendered on mobile or tablet — the above-Letters slot covers the page end there. Box size 300×250."
 
-#: inc/ads.php:232
+#: inc/ads.php:246
 msgid "文章页 · 读者来信上方"
 msgstr "Article · above Letters"
 
-#: inc/ads.php:233
+#: inc/ads.php:247
 msgid "三端均输出在「读者来信」上方，宽度一律与文章尾双规线一致（正文栏自适应）。"
 msgstr "Output above the Letters (comments) section on all devices, width matching the article-footer double rule (responsive to the article column)."
 
-#: inc/ads.php:237
+#: inc/ads.php:251
 msgid "桌面端"
 msgstr "Desktop"
 
-#: inc/ads.php:238
+#: inc/ads.php:252
 msgid "平板端"
 msgstr "Tablet"
 
-#: inc/ads.php:239
+#: inc/ads.php:253
 msgid "手机端"
 msgstr "Mobile"
 
-#: inc/ads.php:247
+#: inc/ads.php:261
 msgid "加载失败后的处理"
 msgstr "When loading fails"
 
-#: inc/ads.php:250
+#: inc/ads.php:264
 msgid "清理语义（全局）"
 msgstr "Fallback behavior (global)"
 
-#: inc/ads.php:252
+#: inc/ads.php:266
 msgid "换回占位图"
 msgstr "Swap back to the placeholder"
 
-#: inc/ads.php:253
+#: inc/ads.php:267
 msgid "整块不输出（该槽位从页面移除）"
 msgstr "Output nothing (remove the slot from the page)"
 
-#: inc/ads.php:254
+#: inc/ads.php:268
 msgid "对所有槽位统一生效：广告容器内脚本出错，或联盟状态标记显示未填充时，在超时检查点（加载完成后 2.5 秒，可经 paddysun_ns_ad_deadline_ms 过滤器调整）按此设置处理。"
 msgstr "Applies to every slot: if a script inside the ad container errors, or the partner status flag reports unfilled, the slot is handled per this setting at the checkpoint (2.5 seconds after page load; adjustable via the paddysun_ns_ad_deadline_ms filter)."
 
-#: inc/ads.php:262
+#: inc/ads.php:276
 msgid "启用槽位"
 msgstr "Enable slot"
 
-#: inc/ads.php:264
+#: inc/ads.php:278
 msgid "在前台输出该槽位（未启用 = 整块不输出）"
 msgstr "Render this slot on the front end (disabled = nothing is output)"
 
-#: inc/ads.php:269
+#: inc/ads.php:283
 msgid "广告代码"
 msgstr "Ad code"
 
-#: inc/ads.php:272
+#: inc/ads.php:286
 msgid "留空 = 只显示占位。填入的内容按受信管理员内容原样输出（不做标记清洗）；脚本的注入方式由站点自行决定，主题不代注入。各端占位框比例即该端预留高度（占位 ↔ 广告 ↔ 清理回占位零跳动），请填与框规格一致的固定尺寸单元以避免布局跳动。"
 msgstr "Leave empty to show only the placeholder. Content is output as trusted-administrator markup (no tag sanitizing); script injection is the site's responsibility — the theme does not inject it. Each device's placeholder box ratio is that device's reserved height (placeholder ↔ ad ↔ fallback: zero layout shift), so use fixed-size units matching the box to avoid layout jumps."
 
-#: inc/ads.php:278
+#: inc/ads.php:292
 msgid "方形占位图（桌面端）"
 msgstr "Square placeholder image (desktop)"
 
-#: inc/ads.php:287
-#: inc/ads.php:315
+#: inc/ads.php:301
+#: inc/ads.php:329
+#: inc/mail-settings.php:536
 msgid "从媒体库选择"
 msgstr "Choose from the media library"
 
-#: inc/ads.php:288
-#: inc/ads.php:316
+#: inc/ads.php:302
+#: inc/ads.php:330
 msgid "清除（回内置占位图）"
 msgstr "Clear (back to the built-in placeholder)"
 
-#: inc/ads.php:290
+#: inc/ads.php:304
 msgid "占位图跳转链接（选填）："
 msgstr "Placeholder link (optional):"
 
 #. translators: 1: width, 2: height
-#: inc/ads.php:294
-#: inc/ads.php:322
+#: inc/ads.php:308
+#: inc/ads.php:336
 #, php-format
 msgid "框规格 %1$d×%2$d；选图在框内自动拉伸铺满，超出比例部分裁切；未自定义时用内置占位图。"
 msgstr "Box size %1$d×%2$d; a chosen image is stretched to fill the box and cropped to its ratio; the built-in placeholder is used when nothing is set."
 
-#: inc/ads.php:299
+#: inc/ads.php:313
 msgid "分端自定义框（开关 / 占位图 / 独立链接）"
 msgstr "Per-device overrides (toggle / image / separate link)"
 
-#: inc/ads.php:311
+#: inc/ads.php:325
 msgid "在该端输出此槽位（关掉 = 该端整块不输出）"
 msgstr "Render this slot on this device (off = nothing on this device)"
 
-#: inc/ads.php:318
+#: inc/ads.php:332
 msgid "占位图跳转链接（本端独立，选填）："
 msgstr "Placeholder link (separate for this device, optional):"
 
-#: inc/ads.php:342
+#: inc/ads.php:356
 msgid "选择占位图"
 msgstr "Select placeholder image"
 
-#: inc/block-hooks.php:103
-#: patterns/article-header.php:23
+#. translators: PHP 日期格式串。
+#: inc/block-hooks.php:104
+#: inc/email-style.php:400
+#: patterns/article-header.php:32
 msgid "Y年n月j日"
 msgstr "F j, Y"
 
-#: inc/block-hooks.php:211
+#: inc/block-hooks.php:212
 msgid "阅读全文 →"
 msgstr "Read the full story →"
 
 #. translators: %d: 分钟数
-#: inc/block-hooks.php:489
+#: inc/block-hooks.php:490
 #, php-format
 msgid "约 %d 分钟"
 msgstr "%d min read"
 
 #. translators: %s: 评论数
-#: inc/block-hooks.php:517
+#: inc/block-hooks.php:518
 #, php-format
 msgid "读者来信（%s）"
 msgstr "Letters (%s)"
 
-#: inc/block-hooks.php:539
+#: inc/block-hooks.php:540
 msgid "作者"
 msgstr "Author"
 
 #. translators: %s: 检索词
-#: inc/block-hooks.php:559
+#: inc/block-hooks.php:560
 #, php-format
 msgid "检索「%s」"
 msgstr "Search results for “%s”"
 
-#: inc/block-hooks.php:576
+#: inc/block-hooks.php:581
 msgid "复制代码"
 msgstr "Copy code"
 
-#: inc/block-hooks.php:740
+#: inc/block-hooks.php:745
 msgid "提醒确认"
 msgstr "Notice"
 
-#: inc/block-hooks.php:789
+#: inc/block-hooks.php:796
 msgid "显示名称"
 msgstr "Display name"
 
-#: inc/block-hooks.php:790
+#: inc/block-hooks.php:797
+#: inc/email-style.php:1157
+#: inc/email-style.php:1186
+#: inc/email-style.php:1304
+#: inc/email-style.php:1400
+#: inc/email-style.php:1603
+#: inc/email-style.php:1710
 msgid "邮箱"
 msgstr "Email"
 
-#: inc/block-hooks.php:791
+#: inc/block-hooks.php:798
 msgid "网站"
 msgstr "Website"
 
-#: inc/content-filters.php:543
+#. translators: %s: 本文已批准的评论数。
+#: inc/block-hooks.php:846
+#, php-format
+msgid "已刊 %s 封"
+msgstr "%s published"
+
+#: inc/block-hooks.php:850
+msgid "读者来信 · 投递凭单"
+msgstr "Letters · Submission slip"
+
+#: inc/block-hooks.php:866
+msgid "写下您的看法、补充或更正……"
+msgstr "Write your view, addition or correction…"
+
+#: inc/block-hooks.php:881
+msgid "寄出来信"
+msgstr "Send the letter"
+
+#: inc/block-hooks.php:886
+msgid "寄件人"
+msgstr "From"
+
+#: inc/block-hooks.php:926
+msgid "在此浏览器中保存我的显示名称、邮箱地址和网站地址，以便下次评论时使用。"
+msgstr "Save my display name, email address, and website in this browser for the next time I comment."
+
+#: inc/block-hooks.php:928
+msgid "记住"
+msgstr "Keep"
+
+#: inc/comment-notify.php:56
+msgid "回执"
+msgstr "R.S.V.P."
+
+#: inc/comment-notify.php:57
+msgid "有人回信时邮件通知我"
+msgstr "Email me when someone replies"
+
+#: inc/comment-notify.php:58
+msgid "可随时退订"
+msgstr "Unsubscribe anytime"
+
+#. translators: 1: 文章标题，2: 来信人，3: 被回复的来信人。
+#: inc/comment-notify.php:276
+#: inc/email-style.php:1680
+msgid "一位读者"
+msgstr "a reader"
+
+#. translators: 日期格式。
+#: inc/comment-notify.php:277
+msgid "n月j日"
+msgstr "M j"
+
+#: inc/comment-notify.php:291
+#: inc/comment-notify.php:358
+#: inc/email-style.php:1615
+msgid "您的来信"
+msgstr "Your letter"
+
+#. translators: %s: 回信人。
+#: inc/comment-notify.php:301
+#: inc/comment-notify.php:359
+#, php-format
+msgid "%s 的回信"
+msgstr "Reply from %s"
+
+#: inc/comment-notify.php:305
+msgid "读者来信 · 回信"
+msgstr "Letters · Reply"
+
+#: inc/comment-notify.php:305
+msgid "有人回复了您的来信"
+msgstr "Someone replied to your letter"
+
+#. translators: 1: 回信人，2: 文章标题链接。
+#: inc/comment-notify.php:307
+#, php-format
+msgid "%1$s 回复了您在《%2$s》下的来信："
+msgstr "%1$s replied to your letter under \"%2$s\":"
+
+#. translators: 指向评论区完整对话的链接文字。
+#: inc/comment-notify.php:311
+msgid "查看完整对话"
+msgstr "View the full conversation"
+
+#: inc/comment-notify.php:312
+msgid "完整对话在原文的评论区："
+msgstr "The full conversation is in the comment section on the post:"
+
+#. translators: %1$s: 评论区链接。
+#: inc/comment-notify.php:315
+#, php-format
+msgid "如需回信，请回到%1$s。"
+msgstr "To reply, please return to %1$s."
+
+#. translators: %1$s: 评论区链接。
+#: inc/comment-notify.php:315
+msgid "原文的评论区"
+msgstr "the comment section on the post"
+
+#. translators: 1: 文章标题。
+#: inc/comment-notify.php:322
+#: inc/comment-notify.php:327
+#, php-format
+msgid "您收到这封邮件，是因为您在《%1$s》下发表评论时勾选了「有人回信时邮件通知我」。"
+msgstr "You received this email because you checked \"Email me when someone replies\" while commenting under \"%1$s\"."
+
+#: inc/comment-notify.php:334
+#: inc/comment-notify.php:364
+msgid "不再接收回信通知"
+msgstr "Unsubscribe from reply notifications"
+
+#. translators: 1: 回信人，2: 文章标题。
+#: inc/comment-notify.php:342
+#, php-format
+msgid "%1$s 回复了您在《%2$s》下的来信。打开邮件可以读到回信全文，并前往原文继续对话。"
+msgstr "%1$s replied to your letter under \"%2$s\". Open this email to read the full reply and continue the conversation on the post."
+
+#. translators: 1: 回信人，2: 文章标题。
+#: inc/comment-notify.php:354
+#, php-format
+msgid "%1$s 回复了您在文章《%2$s》下的来信："
+msgstr "%1$s replied to your letter on the post \"%2$s\":"
+
+#: inc/comment-notify.php:361
+msgid "如需回信，请回到原文的评论区"
+msgstr "To reply, please return to the comment section on the post"
+
+#. translators: 1: 站点名，2: 回信人。
+#: inc/comment-notify.php:369
+#, php-format
+msgid "[%1$s] %2$s 回复了您的来信"
+msgstr "[%1$s] %2$s replied to your letter"
+
+#: inc/comment-notify.php:400
+msgid "发送失败"
+msgstr "Send failed"
+
+#: inc/comment-notify.php:487
+msgid "退订链接无效或已过期。"
+msgstr "This unsubscribe link is invalid or has expired."
+
+#: inc/comment-notify.php:488
+msgid "退订失败"
+msgstr "Unsubscribe failed"
+
+#: inc/comment-notify.php:502
+#: inc/comment-notify.php:511
+msgid "确认退订"
+msgstr "Confirm unsubscribe"
+
+#. translators: 1: 邮箱地址，2: 站点名。
+#: inc/comment-notify.php:507
+#, php-format
+msgid "您正在退订 %1$s 在「%2$s」的回信通知。退订只作用于这条评论，点击下面的按钮才会生效。"
+msgstr "You are unsubscribing from reply notifications to %1$s on \"%2$s\". Unsubscribing affects only this comment and takes effect once you click the button below."
+
+#. translators: 1: 邮箱地址，2: 站点名。
+#: inc/comment-notify.php:522
+#, php-format
+msgid "%1$s 在「%2$s」的回信通知已退订。此前的评论与本次操作不受影响。"
+msgstr "Reply notifications to %1$s on \"%2$s\" have been unsubscribed. Earlier comments and this action are not affected."
+
+#: inc/comment-notify.php:526
+msgid "已退订"
+msgstr "Unsubscribed"
+
+#: inc/content-filters.php:708
 msgid "文章目录"
 msgstr "Table of contents"
 
-#: inc/content-filters.php:545
+#: inc/content-filters.php:710
 msgid "目 录"
 msgstr "Contents"
 
-#: inc/content-filters.php:546
+#: inc/content-filters.php:711
 msgid "拉出"
 msgstr "Open"
+
+#. translators: %d: 媒体库附件 ID。
+#: inc/email-style.php:346
+#, php-format
+msgid "所选的 LOGO 图片（附件 ID %d）在媒体库里不存在。"
+msgstr "The selected logo image (attachment ID %d) does not exist in the media library."
+
+#: inc/email-style.php:361
+msgid "LOGO 图片不在本站域名下，邮件里不加载外域图片。"
+msgstr "The logo image is not on this site's domain; emails do not load images from other domains."
+
+#: inc/email-style.php:364
+msgid "LOGO 图片的传输协议（http/https）与本站不同。"
+msgstr "The logo image uses a different scheme (http/https) than this site."
+
+#: inc/email-style.php:382
+msgid "LOGO 图片的端口与本站不同。"
+msgstr "The logo image uses a different port than this site."
+
+#. translators: 1: 卷号，2: 期号。
+#: inc/email-style.php:604
+#: inc/email-style.php:738
+#, php-format
+msgid "第 %1$s 卷 · 第 %2$s 期"
+msgstr "Vol. %1$s · No. %2$s"
+
+#. translators: %s: 站长邮箱地址。
+#: inc/email-style.php:643
+#: inc/email-style.php:759
+#, php-format
+msgid "站长邮箱：%s"
+msgstr "Webmaster email: %s"
+
+#. translators: %s: 站点名。
+#: inc/email-style.php:648
+#: inc/email-style.php:762
+#, php-format
+msgid "本邮件由 %s 自动发出。"
+msgstr "This email was sent automatically by %s."
+
+#: inc/email-style.php:982
+msgid "账号 · 密码重设"
+msgstr "Account · Password reset"
+
+#: inc/email-style.php:983
+msgid "有人请求重设您的密码"
+msgstr "Someone has requested a reset of your password"
+
+#: inc/email-style.php:985
+#: inc/email-style.php:1018
+msgid "有人请求重设以下账号的密码："
+msgstr "Someone has requested a password reset for the following account:"
+
+#: inc/email-style.php:988
+#: inc/email-style.php:1019
+#: inc/email-style.php:1230
+#: inc/email-style.php:1252
+#: inc/mail-settings.php:841
+msgid "站点名"
+msgstr "Site name"
+
+#: inc/email-style.php:989
+#: inc/email-style.php:1020
+#: inc/email-style.php:1156
+#: inc/email-style.php:1185
+#: inc/email-style.php:1231
+#: inc/email-style.php:1253
+#: inc/mail-settings.php:629
+msgid "用户名"
+msgstr "Username"
+
+#: inc/email-style.php:993
+#: inc/email-style.php:1021
+msgid "若这不是您本人操作的，请忽略此邮件。"
+msgstr "If this was not you, please ignore this email."
+
+#: inc/email-style.php:994
+#: inc/email-style.php:1022
+msgid "若要重置密码，请访问以下地址："
+msgstr "To reset your password, visit the following address:"
+
+#. translators: %s: 发起重设请求的 IP 地址。
+#: inc/email-style.php:1003
+#, php-format
+msgid "此密码重设请求来自 IP 地址 %s。"
+msgstr "This password reset request originated from the IP address %s."
+
+#. translators: %s: 站点名。
+#: inc/email-style.php:1011
+#, php-format
+msgid "有人请求重设您在「%s」的密码。若这不是您本人的操作，忽略此邮件即可。"
+msgstr "Someone has requested a password reset for your account on \"%s\". If this was not you, just ignore this email."
+
+#. translators: %s: 站点名。
+#: inc/email-style.php:1030
+#, php-format
+msgid "[%s] 密码重设"
+msgstr "[%s] Password Reset"
+
+#. translators: %d: 小时数。
+#: inc/email-style.php:1052
+#: inc/email-style.php:1062
+#, php-format
+msgid "%d 小时"
+msgid_plural "%d 小时"
+msgstr[0] "%d hour"
+msgstr[1] "%d hours"
+
+#. translators: %d: 天数。
+#: inc/email-style.php:1057
+#, php-format
+msgid "%d 天"
+msgid_plural "%d 天"
+msgstr[0] "%d day"
+msgstr[1] "%d days"
+
+#. translators: %d: 分钟数。
+#: inc/email-style.php:1067
+#, php-format
+msgid "%d 分钟"
+msgid_plural "%d 分钟"
+msgstr[0] "%d minute"
+msgstr[1] "%d minutes"
+
+#: inc/email-style.php:1091
+msgid "账号 · 新读者注册"
+msgstr "Account · New reader"
+
+#: inc/email-style.php:1092
+msgid "请设置您的登录密码"
+msgstr "Please set your login password"
+
+#: inc/email-style.php:1094
+#: inc/email-style.php:1110
+msgid "若要设置密码，请访问以下地址："
+msgstr "To set your password, visit the following address:"
+
+#. translators: %s: 有效时长。
+#: inc/email-style.php:1099
+#: inc/email-style.php:1113
+#, php-format
+msgid "此链接 %s内有效。"
+msgstr "This link is valid for %s."
+
+#. translators: %s: 站点名。
+#: inc/email-style.php:1105
+#, php-format
+msgid "您的「%s」账号已建好，首次登录前请先设置密码。打开邮件里的地址即可完成。"
+msgstr "Your account on \"%s\" is ready. Set your password before signing in for the first time — the address in this email does it."
+
+#. translators: %s: 站点名，由核心灌入。主题行保留占位符（核心在过滤器后 还会 sprintf 一次站名；自行 sprintf 的话，站名含 % 会触发 ValueError）。
+#: inc/email-style.php:1120
+#, php-format
+msgid "[%s] 登录信息"
+msgstr "[%s] Login Details"
+
+#: inc/email-style.php:1162
+msgid "登记信息"
+msgstr "Registration"
+
+#: inc/email-style.php:1167
+msgid "编辑部 · 新用户注册"
+msgstr "Newsroom · New user"
+
+#: inc/email-style.php:1168
+msgid "站点有新用户注册"
+msgstr "Your site has a new user"
+
+#. translators: %s: 站点名。
+#: inc/email-style.php:1171
+#, php-format
+msgid "新用户注册于您的站点「%s」："
+msgstr "A new user registered on your site \"%s\":"
+
+#. translators: 1: 用户名，2: 站点名，3: 邮箱。
+#: inc/email-style.php:1177
+#, php-format
+msgid "新用户 %1$s 注册了您的站点「%2$s」，邮箱 %3$s。若这不是您创建的账号，请到用户列表核实。"
+msgstr "New user %1$s registered on your site \"%2$s\" with the email %3$s. If you did not create this account, verify it in the users list."
+
+#. translators: %s: 站点名。
+#: inc/email-style.php:1183
+#, php-format
+msgid "新用户注册于您的站点 %s："
+msgstr "New user registration on your site %s:"
+
+#. translators: %s: 站点名，由核心灌入。格式串只含这一个占位符，其余 % 一律不进译文。
+#: inc/email-style.php:1191
+#, php-format
+msgid "[%s] 新用户注册"
+msgstr "[%s] New User Registration"
+
+#: inc/email-style.php:1223
+#: inc/email-style.php:1259
+msgid "密码已修改"
+msgstr "Password Changed"
+
+#: inc/email-style.php:1224
+msgid "您的账号密码已修改"
+msgstr "Your account password was changed"
+
+#. translators: %s: 站点名。
+#: inc/email-style.php:1227
+#: inc/email-style.php:1250
+#, php-format
+msgid "您在「%s」的账号密码刚刚被修改。"
+msgstr "The password of your account on \"%s\" was just changed."
+
+#: inc/email-style.php:1236
+#: inc/email-style.php:1254
+msgid "若这不是您本人的操作，请立即联系站长："
+msgstr "If this was not you, please contact the site owner immediately:"
+
+#. translators: 1: 用户名，2: 站点名。
+#: inc/email-style.php:1244
+#, php-format
+msgid "%1$s 的密码在「%2$s」上被修改。若这不是您本人的操作，请立即联系站长。"
+msgstr "The password of %1$s on \"%2$s\" was just changed. If this was not you, contact the site owner immediately."
+
+#: inc/email-style.php:1298
+#: inc/email-style.php:1600
+msgid "来信人"
+msgstr "From"
+
+#. translators: 1: 来信人，2: IP 地址。
+#: inc/email-style.php:1300
+#, php-format
+msgid "%1$s（IP 地址 %2$s）"
+msgstr "%1$s (IP address %2$s)"
+
+#: inc/email-style.php:1308
+#: inc/email-style.php:1403
+#: inc/email-style.php:1606
+#: inc/email-style.php:1713
+msgid "网址"
+msgstr "Website"
+
+#. translators: %s: 来信人（父评论作者名或 #父评论ID）。
+#: inc/email-style.php:1317
+#: inc/email-style.php:1619
+#, php-format
+msgid "%s 的来信"
+msgstr "Letter from %s"
+
+#: inc/email-style.php:1321
+#: inc/email-style.php:1406
+#: inc/email-style.php:1624
+#: inc/email-style.php:1716
+msgid "回复给"
+msgstr "In reply to"
+
+#: inc/email-style.php:1333
+#: inc/email-style.php:1639
+msgid "移入回收站"
+msgstr "Move to Trash"
+
+#: inc/email-style.php:1333
+#: inc/email-style.php:1639
+msgid "永久删除"
+msgstr "Delete permanently"
+
+#: inc/email-style.php:1341
+#: inc/email-style.php:1411
+#: inc/email-style.php:1643
+#: inc/email-style.php:1644
+msgid "标为垃圾"
+msgstr "Mark as spam"
+
+#. translators: 1: 待审条数，2: 审核面板链接。
+#: inc/email-style.php:1347
+#, php-format
+msgid "目前有 %1$s 条评论待审，请前往%2$s。"
+msgstr "There are currently %1$s comments waiting for approval. Please visit %2$s."
+
+#: inc/email-style.php:1349
+msgid "审核面板"
+msgstr "moderation panel"
+
+#: inc/email-style.php:1353
+msgid "处理方式"
+msgstr "Moderation"
+
+#: inc/email-style.php:1354
+msgid "批准"
+msgstr "Approve"
+
+#: inc/email-style.php:1360
+msgid "读者来信 · 待审"
+msgstr "Letters · Pending"
+
+#: inc/email-style.php:1361
+msgid "一条新评论等待审核"
+msgstr "A comment is waiting for your review"
+
+#. translators: %s: 文章标题链接。
+#: inc/email-style.php:1364
+#, php-format
+msgid "文章《%s》有一条新评论正在等待审核："
+msgstr "The post \"%s\" has a new comment waiting for your review:"
+
+#. translators: 1: 来信人，2: 文章标题。
+#: inc/email-style.php:1369
+#, php-format
+msgid "%1$s 在《%2$s》下发表了一条评论，等待您审核。"
+msgstr "%1$s left a comment under \"%2$s\" that is waiting for your review."
+
+#. translators: %s: 待审条数。
+#: inc/email-style.php:1375
+#, php-format
+msgid "另有 %s 条评论待审。"
+msgstr "%s more comments are waiting."
+
+#. translators: %s: 文章标题。
+#: inc/email-style.php:1390
+#, php-format
+msgid "文章「%s」有一条新评论正在等待审核。"
+msgstr "A new comment on the post \"%s\" is waiting for your review."
+
+#. translators: 1: 来信人，2: IP 地址。
+#: inc/email-style.php:1395
+#: inc/email-style.php:1705
+#, php-format
+msgid "作者：%1$s（IP 地址：%2$s）"
+msgstr "Author: %1$s (IP address: %2$s)"
+
+#: inc/email-style.php:1408
+#: inc/email-style.php:1718
+msgid "评论"
+msgstr "Comment"
+
+#: inc/email-style.php:1409
+msgid "批准它"
+msgstr "Approve it"
+
+#. translators: %s: 待审条数。
+#: inc/email-style.php:1414
+#, php-format
+msgid "目前有 %s 条评论等待审核。请前往审核面板："
+msgstr "Currently %s comments are waiting for approval. Please visit the moderation panel:"
+
+#. translators: 1: 站点名，2: 文章标题。
+#: inc/email-style.php:1443
+#, php-format
+msgid "[%1$s] 请审核：《%2$s》"
+msgstr "[%1$s] Please moderate: \"%2$s\""
+
+#: inc/email-style.php:1635
+msgid "查看本文全部评论"
+msgstr "View all comments on this post"
+
+#: inc/email-style.php:1647
+msgid "前往"
+msgstr "Go to"
+
+#: inc/email-style.php:1648
+msgid "查看这条评论"
+msgstr "View this comment"
+
+#: inc/email-style.php:1653
+msgid "读者来信 · 新评论"
+msgstr "Letters · New comment"
+
+#: inc/email-style.php:1654
+msgid "您的文章有新来信"
+msgstr "Your post has a new letter"
+
+#. translators: %s: 文章标题链接。
+#: inc/email-style.php:1657
+#, php-format
+msgid "《%s》有新评论。"
+msgstr "There is a new comment under \"%s\"."
+
+#: inc/email-style.php:1661
+#: inc/email-style.php:1728
+msgid "您收到这封邮件，是因为您是这篇文章的作者。"
+msgstr "You received this email because you are the author of this post."
+
+#. translators: %s: 「设置 → 讨论」页的链接。
+#: inc/email-style.php:1667
+#, php-format
+msgid "您收到这封邮件，是因为您是这篇文章的作者。评论通知的开关在%s。"
+msgstr "You received this email because you are the author of this post. The comment notification toggle lives at %s."
+
+#: inc/email-style.php:1668
+msgid "「设置 → 讨论」"
+msgstr "\"Settings → Discussion\""
+
+#. translators: 1: 文章标题，2: 来信人。
+#: inc/email-style.php:1677
+#, php-format
+msgid "《%1$s》有新评论。来信人是%2$s，回复的是您之前的那条评论。"
+msgstr "There is a new comment under \"%1$s\". The commenter is %2$s, replying to your own comment."
+
+#. translators: 1: 文章标题，2: 来信人，3: 被回复的来信人。
+#: inc/email-style.php:1680
+#, php-format
+msgid "《%1$s》有新评论。来信人是%2$s，回复的是%3$s的来信。"
+msgstr "There is a new comment under \"%1$s\". The commenter is %2$s, replying to the letter from %3$s."
+
+#. translators: 1: 文章标题，2: 来信人。
+#: inc/email-style.php:1684
+#, php-format
+msgid "《%1$s》有新评论。来信人是%2$s。"
+msgstr "There is a new comment under \"%1$s\". The commenter is %2$s."
+
+#. translators: %s: 文章标题。
+#: inc/email-style.php:1700
+#, php-format
+msgid "文章「%s」有新评论。"
+msgstr "There is a new comment on the post \"%s\"."
+
+#: inc/email-style.php:1719
+msgid "您可以查看本文的所有评论："
+msgstr "You can view all comments on this post:"
+
+#: inc/email-style.php:1720
+msgid "永久链接"
+msgstr "Permalink"
+
+#: inc/email-style.php:1726
+msgid "您收到这封邮件，是因为您是这篇文章的作者。相关设置在「设置 → 讨论」："
+msgstr "You received this email because you are the author of this post. Related settings live in Settings → Discussion:"
+
+#. translators: 1: 站点名，2: 文章标题。
+#: inc/email-style.php:1755
+#, php-format
+msgid "[%1$s] 评论：《%2$s》"
+msgstr "[%1$s] Comment: \"%2$s\""
 
 #. translators: %s: 作品名
 #: inc/img-fallback.php:146
@@ -340,10 +957,7 @@ msgid ""
 "> 一句话简介 / One-line summary\n"
 "\n"
 "可选补充段落 / optional context paragraph"
-msgstr ""
-"> One-line summary\n"
-"\n"
-"Optional context paragraph"
+msgstr "> One-line summary\n\nOptional context paragraph"
 
 #: inc/llms-settings.php:38
 msgid ""
@@ -354,131 +968,124 @@ msgid ""
 "## 章节名 / Section\n"
 "\n"
 "- [标题 / Title](https://example.com/page)：说明 / note"
-msgstr ""
-"# Site name\n"
-"\n"
-"> One-line summary\n"
-"\n"
-"## Section\n"
-"\n"
-"- [Title](https://example.com/page): note"
+msgstr "# Site name\n\n> One-line summary\n\n## Section\n\n- [Title](https://example.com/page): note"
 
-#: inc/llms-settings.php:155
+#: inc/llms-settings.php:164
 msgid "llms.txt 已关闭：/llms.txt 与 /llms-full.txt 均返回 403，全量开关一并关闭。"
 msgstr "llms.txt is off: both /llms.txt and /llms-full.txt return 403, and the full-text switch is disabled as well."
 
-#: inc/llms-settings.php:162
+#: inc/llms-settings.php:171
 msgid "全文手动模式的内容为空，当前回退为自动生成。"
 msgstr "Manual full-text mode is empty; falling back to auto-generation for now."
 
-#: inc/llms-settings.php:203
-#: inc/llms-settings.php:204
-#: inc/llms-settings.php:221
+#: inc/llms-settings.php:223
+#: inc/llms-settings.php:224
+#: inc/llms-settings.php:241
 msgid "llms.txt 设置"
 msgstr "llms.txt settings"
 
-#: inc/llms-settings.php:225
+#: inc/llms-settings.php:245
 msgid "面向 AI 读者的纯文本索引（llms.txt v2 惯例）。当前地址："
 msgstr "A plain-text index for machine readers (llms.txt v2 convention). Current addresses:"
 
-#: inc/llms-settings.php:227
+#: inc/llms-settings.php:247
 msgid "与"
 msgstr "and"
 
-#: inc/llms-settings.php:229
+#: inc/llms-settings.php:249
 msgid "若两者都返回 404，请到「设置 → 固定链接」点一次「保存更改」刷新重写规则。"
 msgstr "If both return 404, open Settings → Permalinks and click Save Changes once to refresh the rewrite rules."
 
-#: inc/llms-settings.php:236
+#: inc/llms-settings.php:256
 msgid "llms.txt"
-msgstr ""
+msgstr "llms.txt"
 
-#: inc/llms-settings.php:240
+#: inc/llms-settings.php:260
 msgid "开启 /llms.txt 索引"
 msgstr "Enable the /llms.txt index"
 
-#: inc/llms-settings.php:242
+#: inc/llms-settings.php:262
 msgid "关闭后 /llms.txt 与 /llms-full.txt 一律返回 403，并停止广播 rel=\"describedby\"。"
 msgstr "When off, both /llms.txt and /llms-full.txt return 403 and the rel=\"describedby\" link is no longer broadcast."
 
-#: inc/llms-settings.php:247
+#: inc/llms-settings.php:267
 msgid "内容来源"
 msgstr "Content source"
 
-#: inc/llms-settings.php:251
+#: inc/llms-settings.php:271
 msgid "自动更新生成（站点名 + 简介 + 按分类的最新文章列表）"
 msgstr "Auto-generated (site name + tagline + latest posts grouped by category)"
 
-#: inc/llms-settings.php:252
+#: inc/llms-settings.php:272
 msgid "部分手动：自动列表不变，站点介绍文字由我填写"
 msgstr "Semi-manual: keep the automatic list, I write the site intro"
 
-#: inc/llms-settings.php:253
+#: inc/llms-settings.php:273
 msgid "全部手动：整份内容由我填写，不再自动生成"
 msgstr "Fully manual: I write the entire file, nothing is auto-generated"
 
-#: inc/llms-settings.php:267
+#: inc/llms-settings.php:287
 msgid "当前为「自动更新生成」，不需要手填内容。改选「部分手动」或「全部手动」并保存后，这里会出现对应的输入框。"
 msgstr "Auto mode is active, so no manual content is needed. Switch to semi-manual or fully manual and save, and the matching input will appear here."
 
-#: inc/llms-settings.php:275
+#: inc/llms-settings.php:295
 msgid "站点介绍文字"
 msgstr "Site intro text"
 
-#: inc/llms-settings.php:278
+#: inc/llms-settings.php:298
 msgid "原样替换站点名之后的介绍段落；留空则回退为站点的自动简介。"
 msgstr "Replaces the intro paragraph after the site name verbatim; leave empty to fall back to the site's automatic tagline."
 
-#: inc/llms-settings.php:283
+#: inc/llms-settings.php:303
 msgid "手动全文"
 msgstr "Manual full text"
 
-#: inc/llms-settings.php:286
+#: inc/llms-settings.php:306
 msgid "内容原样输出、不做改写；留空则回退为自动生成。"
 msgstr "The content is output verbatim with no rewriting; leave empty to fall back to auto-generation."
 
-#: inc/llms-settings.php:288
+#: inc/llms-settings.php:308
 msgid "当前首行不是「# 」开头的一级标题；llms.txt 规范要求首个 H1，建议补上（保存不会被拒绝）。"
 msgstr "The first line does not start with an “# ” H1 heading; the llms.txt spec requires a leading H1, so adding one is recommended (saving is not blocked)."
 
-#: inc/llms-settings.php:296
-#: inc/llms-settings.php:335
+#: inc/llms-settings.php:316
+#: inc/llms-settings.php:355
 msgid "llms-full.txt"
-msgstr ""
+msgstr "llms-full.txt"
 
-#: inc/llms-settings.php:300
+#: inc/llms-settings.php:320
 msgid "开启 /llms-full.txt 全量正文"
 msgstr "Enable the /llms-full.txt full text"
 
-#: inc/llms-settings.php:302
+#: inc/llms-settings.php:322
 msgid "关闭后该地址返回 403；聚合总量仍有 4 MiB 上限，超出即止并附单篇接口指引。"
 msgstr "When off, the address returns 403; when on, the aggregate response is still capped at 4 MiB, stopping there with a pointer to the per-post endpoint."
 
-#: inc/llms-settings.php:306
+#: inc/llms-settings.php:326
 msgid "全量篇数"
 msgstr "Full-text post count"
 
-#: inc/llms-settings.php:309
+#: inc/llms-settings.php:329
 msgid "等于「设置 → 阅读」里的 Feed 篇数语义：取最新的 N 篇（1–500，默认 100）。"
 msgstr "Same semantics as the feed count in Settings → Reading: the latest N posts (1–500, default 100)."
 
-#: inc/llms-settings.php:313
+#: inc/llms-settings.php:333
 msgid "全量内容"
 msgstr "Full-text content"
 
-#: inc/llms-settings.php:317
+#: inc/llms-settings.php:337
 msgid "全文（转换后的 Markdown）"
 msgstr "Full text (converted Markdown)"
 
-#: inc/llms-settings.php:318
+#: inc/llms-settings.php:338
 msgid "仅摘要（与 Feed 摘要同口径）"
 msgstr "Excerpt only (same rules as the feed excerpt)"
 
-#: inc/llms-settings.php:336
+#: inc/llms-settings.php:356
 msgid "llms.txt 关闭时全量端点一并不可用，因此不提供单独开关。"
 msgstr "When llms.txt is off, the full-text endpoint is unavailable too, so there is no separate switch."
 
-#: inc/llms-settings.php:340
+#: inc/llms-settings.php:360
 msgid "保存 llms 设置"
 msgstr "Save llms settings"
 
@@ -534,6 +1141,404 @@ msgstr "# %s — Full text"
 #: inc/llms.php:214
 msgid "（全量导出已达字节预算，其余文章请用单篇接口 /wp-json/paddysun/v1/posts/{id}/markdown 获取）"
 msgstr "(The byte budget for the full export has been reached; fetch the remaining posts via /wp-json/paddysun/v1/posts/{id}/markdown)"
+
+#. translators: %s: 邮箱地址。
+#: inc/mail-settings.php:308
+#, php-format
+msgid "「%s」不是合法的邮箱地址，已保留原值。"
+msgstr "\"%s\" is not a valid email address; the previous value was kept."
+
+#: inc/mail-settings.php:352
+msgid "已清除库内保存的 SMTP 密码。"
+msgstr "The stored SMTP password has been cleared."
+
+#: inc/mail-settings.php:355
+msgid "SMTP 密码已由 wp-config 常量接管，本次输入未保存。"
+msgstr "The SMTP password is managed by the wp-config constant; this input was not saved."
+
+#: inc/mail-settings.php:357
+msgid "服务器缺少 sodium 扩展，无法加密保存密码；请在 wp-config.php 定义 PADDYSUN_NS_SMTP_PASSWORD 常量。"
+msgstr "The server lacks the sodium extension; the password cannot be stored. Define the PADDYSUN_NS_SMTP_PASSWORD constant in wp-config.php."
+
+#: inc/mail-settings.php:377
+msgid "加密失败，密码未保存；请在 wp-config.php 定义 PADDYSUN_NS_SMTP_PASSWORD 常量。"
+msgstr "Encryption failed; the password was not saved. Define the PADDYSUN_NS_SMTP_PASSWORD constant in wp-config.php."
+
+#: inc/mail-settings.php:380
+msgid "SMTP 密码已加密保存（页面不回显；留空即保持不变）。"
+msgstr "The SMTP password is stored encrypted (never shown on this page; leave blank to keep the current one)."
+
+#: inc/mail-settings.php:395
+msgid "已勾选「启用 SMTP」但主机为空：为避免整站出站邮件失败，本次保存不启用 SMTP（其余设置已保存）；请填写主机后重新保存。"
+msgstr "\"Enable SMTP\" is checked but the host is empty: to avoid breaking outgoing mail site-wide, SMTP is not enabled by this save (all other settings were saved); fill in the host and save again."
+
+#: inc/mail-settings.php:399
+msgid "SMTP 已开启且要求认证，但密码不可得（未保存或解密失败）：出站邮件实际仍走 PHP mail()，密码保存成功后才会真正改走 SMTP。"
+msgstr "SMTP is enabled and authentication is required, but the password is unavailable (not saved or decryption failed): outgoing mail actually still goes through PHP mail(); SMTP only takes effect once the password is saved."
+
+#: inc/mail-settings.php:436
+#: inc/mail-settings.php:437
+#: inc/mail-settings.php:489
+msgid "邮件"
+msgstr "Mail"
+
+#: inc/mail-settings.php:483
+msgid "无"
+msgstr "None"
+
+#: inc/mail-settings.php:484
+msgid "STARTTLS"
+msgstr "STARTTLS"
+
+#: inc/mail-settings.php:485
+msgid "SSL"
+msgstr "SSL"
+
+#: inc/mail-settings.php:492
+msgid "检测到其他组件已接管出站邮件内容（pre_wp_mail / wp_mail / wp_mail_content_type 过滤器），主题的邮件外观模板暂不生效。"
+msgstr "Another component has taken over outgoing email content (pre_wp_mail / wp_mail / wp_mail_content_type filters); the theme's email appearance template is inactive for now."
+
+#: inc/mail-settings.php:498
+msgid "邮件外观"
+msgstr "Mail appearance"
+
+#: inc/mail-settings.php:501
+msgid "调色板"
+msgstr "Palette"
+
+#: inc/mail-settings.php:503
+msgid "出站邮件是报纸风信纸，颜色跟随主题调色板（含风格变体与站点编辑器的自定义）。当前解析："
+msgstr "Outgoing mail is a newspaper-style letter; its colors follow the theme palette (including style variations and Site Editor customizations). Currently resolved:"
+
+#: inc/mail-settings.php:508
+#: inc/mail-settings.php:804
+#: theme.json
+#: styles/01-plain-white.json
+msgctxt "Color name"
+msgid "纸面"
+msgstr "Paper"
+
+#: inc/mail-settings.php:509
+#: inc/mail-settings.php:805
+msgctxt "Color name"
+msgid "纸影"
+msgstr "Paper shade"
+
+#: inc/mail-settings.php:510
+#: inc/mail-settings.php:806
+#: theme.json
+#: styles/01-plain-white.json
+msgctxt "Color name"
+msgid "纸晕"
+msgstr "Paper blur"
+
+#: inc/mail-settings.php:511
+#: inc/mail-settings.php:807
+#: theme.json
+#: styles/01-plain-white.json
+msgctxt "Color name"
+msgid "墨"
+msgstr "Ink"
+
+#: inc/mail-settings.php:512
+#: inc/mail-settings.php:808
+#: theme.json
+#: styles/01-plain-white.json
+msgctxt "Color name"
+msgid "墨·淡"
+msgstr "Ink · pale"
+
+#: inc/mail-settings.php:513
+#: inc/mail-settings.php:809
+#: theme.json
+#: styles/01-plain-white.json
+msgctxt "Color name"
+msgid "深红"
+msgstr "Deep red"
+
+#: inc/mail-settings.php:514
+#: inc/mail-settings.php:810
+#: theme.json
+#: styles/01-plain-white.json
+msgctxt "Color name"
+msgid "规线"
+msgstr "Rule"
+
+#: inc/mail-settings.php:529
+msgid "报头 LOGO 方图"
+msgstr "Masthead logo image"
+
+#: inc/mail-settings.php:537
+msgid "清除（回站点图标）"
+msgstr "Clear (back to the site icon)"
+
+#: inc/mail-settings.php:538
+msgid "显示为 48×48 的方图（取媒体库「缩略图」尺寸，天然正方形裁切）；只接受本站域名下的图片；未选时用站点图标，都没有则退回纯文字报头。收件客户端默认拦截图片，报头不依赖它。"
+msgstr "Shown as a 48×48 square (the media library \"thumbnail\" size, naturally square-cropped); only images hosted on this site are accepted. Without a custom image the site icon is used; with neither, the masthead falls back to the text-only site name. Mail clients block images by default, so the masthead does not depend on it."
+
+#: inc/mail-settings.php:542
+#: inc/mail-settings.php:843
+msgid "站长邮箱"
+msgstr "Webmaster email"
+
+#: inc/mail-settings.php:545
+msgid "选填。填了以后，所有邮件页脚统一显示「站长邮箱：…」；出站邮件本身没有 Reply-To 时也设为站长邮箱。留空则页脚显示「本邮件由站点自动发出」。"
+msgstr "Optional. Once set, every email footer shows \"Webmaster email: …\"; outgoing mail without its own Reply-To also gets this address. When blank, footers read \"This email was sent automatically by the site.\""
+
+#: inc/mail-settings.php:549
+msgid "发件人"
+msgstr "From"
+
+#: inc/mail-settings.php:551
+msgid "名称"
+msgstr "Name"
+
+#: inc/mail-settings.php:554
+msgid "地址"
+msgstr "Address"
+
+#: inc/mail-settings.php:557
+msgid "留空用站点默认；填了以后整站出站邮件都用它（不限于 SMTP）。多数邮件服务商要求发件地址与 SMTP 认证账号一致：SMTP 实际接管发信且地址留空时，主题默认取 SMTP 用户名（须是邮箱）。"
+msgstr "Leave blank for the site default; once filled it applies to all outgoing mail site-wide (not limited to SMTP). Most providers require the From address to match the SMTP account: when SMTP is actually sending and this is blank, the theme falls back to the SMTP username (must be an email address)."
+
+#: inc/mail-settings.php:562
+msgid "回复通知"
+msgstr "Reply notification"
+
+#: inc/mail-settings.php:565
+msgid "回信通知"
+msgstr "Reply notifications"
+
+#: inc/mail-settings.php:569
+msgid "开启评论回信通知"
+msgstr "Enable comment reply notifications"
+
+#: inc/mail-settings.php:571
+msgid "评论者在评论区勾选「有人回信时邮件通知我」后，其评论收到已批准的回复时收到一封通知（默认开；只通知直接被回复的那条评论，可一键退订）。"
+msgstr "When a commenter checks \"Email me when someone replies\" in the comment form, they receive one notification when their comment gets an approved reply (on by default; only the directly-replied comment is notified, with one-click unsubscribe)."
+
+#: inc/mail-settings.php:576
+msgid "SMTP"
+msgstr "SMTP"
+
+#: inc/mail-settings.php:578
+msgid "检测到其他组件已接管出站邮件（phpmailer_init），主题的 SMTP 设置暂不生效。"
+msgstr "Another component has taken over outgoing email (phpmailer_init); the theme's SMTP settings are inactive for now."
+
+#: inc/mail-settings.php:581
+msgid "当前状态：SMTP 已开启且要求认证，但密码不可得（未保存或解密失败）——出站邮件实际仍走 PHP mail()，保存密码后才会真正改走 SMTP。"
+msgstr "Current status: SMTP is enabled and authentication is required, but the password is unavailable (not saved or decryption failed) — outgoing mail actually still goes through PHP mail(); SMTP only takes effect once the password is saved."
+
+#: inc/mail-settings.php:585
+msgid "启用 SMTP"
+msgstr "Enable SMTP"
+
+#: inc/mail-settings.php:589
+msgid "开启后整站出站邮件改走 SMTP"
+msgstr "Route all outgoing site email through SMTP"
+
+#: inc/mail-settings.php:591
+msgid "默认关闭。配置错误会连密码重设邮件也发不出，请先用「发送测试邮件」验证。连接超时 10 秒；同一请求内首次连接失败后不再重试。"
+msgstr "Off by default. A misconfiguration can keep even password-reset emails from going out, so verify with \"Send test email\" first. The connection timeout is 10 seconds; after one failed connection in the same request, no further attempts are made."
+
+#: inc/mail-settings.php:595
+msgid "主机"
+msgstr "Host"
+
+#: inc/mail-settings.php:599
+msgid "端口"
+msgstr "Port"
+
+#: inc/mail-settings.php:602
+msgid "默认 465（SSL）。"
+msgstr "Defaults to 465 (SSL)."
+
+#: inc/mail-settings.php:606
+msgid "加密方式"
+msgstr "Encryption"
+
+#: inc/mail-settings.php:616
+msgid "无明文发信；证书校验不可关闭。端口 465 配 SSL，587 通常配 STARTTLS。"
+msgstr "Plain-text sending is not offered; certificate verification cannot be turned off. Port 465 pairs with SSL, 587 usually with STARTTLS."
+
+#: inc/mail-settings.php:620
+msgid "认证"
+msgstr "Authentication"
+
+#: inc/mail-settings.php:624
+msgid "需要账号密码认证"
+msgstr "Require account and password authentication"
+
+#: inc/mail-settings.php:632
+msgid "多数服务商是完整邮箱地址。"
+msgstr "For most providers this is the full email address."
+
+#: inc/mail-settings.php:636
+msgid "密码"
+msgstr "Password"
+
+#: inc/mail-settings.php:639
+msgid "已由 wp-config 常量 PADDYSUN_NS_SMTP_PASSWORD 接管：密码不进数据库，此页不显示、也无法修改。"
+msgstr "Managed by the wp-config constant PADDYSUN_NS_SMTP_PASSWORD: the password never touches the database and cannot be viewed or changed here."
+
+#: inc/mail-settings.php:643
+msgid "本服务器缺少 sodium 扩展，无法加密保存密码；请在 wp-config.php 定义 PADDYSUN_NS_SMTP_PASSWORD 常量。"
+msgstr "This server lacks the sodium extension; the password cannot be stored. Define the PADDYSUN_NS_SMTP_PASSWORD constant in wp-config.php."
+
+#: inc/mail-settings.php:646
+msgid "清除已保存的密码"
+msgstr "Clear the saved password"
+
+#: inc/mail-settings.php:651
+msgid "已加密保存（sodium，密钥由站点密钥派生）。为安全起见页面不回显：留空即保持不变。"
+msgstr "Saved encrypted (sodium, key derived from the site secrets). Not shown on this page for safety: leave blank to keep it."
+
+#: inc/mail-settings.php:653
+msgid "尚未保存。加密入库，绝不存明文；也可在 wp-config.php 定义 PADDYSUN_NS_SMTP_PASSWORD 常量（密码完全不进数据库）。"
+msgstr "Not saved yet. Stored encrypted, never in plain text; you can also define the PADDYSUN_NS_SMTP_PASSWORD constant in wp-config.php (the password then never touches the database)."
+
+#: inc/mail-settings.php:662
+msgid "保存邮件设置"
+msgstr "Save mail settings"
+
+#: inc/mail-settings.php:665
+#: inc/mail-settings.php:678
+msgid "发送测试邮件"
+msgstr "Send test email"
+
+#: inc/mail-settings.php:671
+msgid "收件地址"
+msgstr "Recipient address"
+
+#: inc/mail-settings.php:674
+msgid "显式发送一封展示全部构件与当前色样的测试信（不随保存自动发送）。"
+msgstr "Explicitly send a test email showing every component of the template plus the current palette swatches (never sent automatically on save)."
+
+#: inc/mail-settings.php:681
+msgid "发送记录"
+msgstr "Send log"
+
+#: inc/mail-settings.php:683
+msgid "暂无记录（最近 20 条出站邮件的结果会记在这里）。"
+msgstr "No entries yet (the results of the last 20 outgoing emails are logged here)."
+
+#: inc/mail-settings.php:687
+msgid "时间（UTC）"
+msgstr "Time (UTC)"
+
+#: inc/mail-settings.php:687
+msgid "收件人"
+msgstr "Recipient"
+
+#: inc/mail-settings.php:687
+msgid "主题"
+msgstr "Subject"
+
+#: inc/mail-settings.php:687
+msgid "结果"
+msgstr "Result"
+
+#: inc/mail-settings.php:697
+msgid "成功"
+msgstr "Sent"
+
+#: inc/mail-settings.php:699
+msgid "失败"
+msgstr "Failed"
+
+#: inc/mail-settings.php:710
+msgid "清空记录"
+msgstr "Clear the log"
+
+#: inc/mail-settings.php:728
+msgid "选择报头 LOGO"
+msgstr "Choose masthead logo"
+
+#: inc/mail-settings.php:766
+#: inc/mail-settings.php:889
+msgid "无权操作。"
+msgstr "You are not allowed to do this."
+
+#. translators: %s: 收件地址。
+#: inc/mail-settings.php:777
+#, php-format
+msgid "「%s」不是合法的收件邮箱地址，测试邮件未发送。"
+msgstr "\"%s\" is not a valid recipient email address; the test email was not sent."
+
+#. translators: %s: 图片地址。
+#: inc/mail-settings.php:824
+#, php-format
+msgid "当前报头 LOGO：%s"
+msgstr "Current masthead logo: %s"
+
+#. translators: %s: 图片地址。
+#: inc/mail-settings.php:825
+msgid "当前无 LOGO 方图（未选自定义图且未设站点图标）：报头退回纯文字站名。"
+msgstr "No logo image right now (no custom image and no site icon): the masthead falls back to the text-only site name."
+
+#: inc/mail-settings.php:827
+msgid "编辑部 · 测试"
+msgstr "Newsroom · Test"
+
+#: inc/mail-settings.php:827
+msgid "这是一封测试邮件"
+msgstr "This is a test email"
+
+#. translators: %s: 站点名。
+#: inc/mail-settings.php:832
+#, php-format
+msgid "「%s」的出站邮件模板工作正常。这封信展示模板的全部构件与当前调色板色样。"
+msgstr "The outgoing email template on \"%s\" works. This email shows every component of the template plus the current palette swatches."
+
+#: inc/mail-settings.php:838
+msgid "这是一段来信摘录：实线竖条加纸晕底，表示已经刊出的评论。"
+msgstr "This is a quoted letter: a solid bar on a tinted ground, marking a published comment."
+
+#: inc/mail-settings.php:844
+msgid "未填写"
+msgstr "not set"
+
+#: inc/mail-settings.php:848
+msgid "链接样式与页脚一致："
+msgstr "Link styling matches the footer:"
+
+#: inc/mail-settings.php:848
+msgid "回到站点"
+msgstr "Back to the site"
+
+#. translators: %s: 站点名。
+#: inc/mail-settings.php:854
+#, php-format
+msgid "「%s」的一封测试邮件：模板全部构件与当前色样。"
+msgstr "A test email from \"%s\": every component of the template plus the current palette swatches."
+
+#. translators: %s: 站点名。
+#: inc/mail-settings.php:860
+#, php-format
+msgid "「%s」的出站邮件模板工作正常。"
+msgstr "The outgoing email template on \"%s\" works."
+
+#. translators: %s: 站点名。
+#: inc/mail-settings.php:864
+#, php-format
+msgid "[%s] 测试邮件"
+msgstr "[%s] Test Email"
+
+#. translators: %s: 收件地址。
+#: inc/mail-settings.php:867
+#, php-format
+msgid "测试邮件已发往 %s。"
+msgstr "The test email was sent to %s."
+
+#. translators: %s: 收件地址。
+#: inc/mail-settings.php:869
+#, php-format
+msgid "测试邮件发送失败（收件人 %s），失败原因见「发送记录」。"
+msgstr "The test email failed (recipient %s); the reason is in the send log."
+
+#: inc/mail-smtp.php:203
+msgid "同一请求内此前已有 SMTP 发送失败，本次不再重试。"
+msgstr "An earlier SMTP send failed in this request; no further attempts are made."
 
 #: inc/markdown-support.php:43
 msgid "原文 MD（选填）"
@@ -680,9 +1685,96 @@ msgctxt "Pattern description"
 msgid "Typora Newsprint 文章头：分类眉题、底线标题，署名行（日期 · 作者 · 阅读时间）右侧带浅色「复制 MD」小按钮；署名行下方为特色题图（无图自动不输出，0.10.4 站长反馈补）。"
 msgstr "The Typora Newsprint article header: category kicker, ruled title, byline (date · author · reading time) with a light Copy MD button on the right; the featured image sits below the byline (omitted automatically when absent — added per the site owner's 0.10.4 feedback)."
 
-#: patterns/article-header.php:32
+#: patterns/article-header.php:42
 msgid "复制 MD"
 msgstr "Copy MD"
+
+#: patterns/blog-archive.php
+msgctxt "Pattern title"
+msgid "档案馆（全量文章索引）"
+msgstr "Archive (full post index)"
+
+#: patterns/blog-archive.php
+msgctxt "Pattern description"
+msgid "档案馆页版面：栏目导览（分类网格）+ 热门版签与月度字数双栏 + 按年份分组的全量文章清单（年历，滚动懒渲染）；整段结果 transient 缓存，SQL 走批量聚合，多语言环境自动退回 WP API 取数。配「档案馆」页面模板（/blog）使用。"
+msgstr "Archive page layout: section guide (category grid), popular tags & monthly word-count duo, and a year-by-year full post index (lazy-rendered); transient-cached with batched SQL (multilingual setups fall back to the WP API). Use with the Archive page template (/blog)."
+
+#: patterns/blog-archive.php:18
+msgid "无题"
+msgstr "(Untitled)"
+
+#: patterns/blog-archive.php:290
+#: patterns/post-list.php:39
+msgid "本版暂无稿目"
+msgstr "Nothing on this page yet"
+
+#: patterns/blog-archive.php:294
+msgid "还没有发表过文章，先去写一篇吧。"
+msgstr "No posts published yet — go write one."
+
+#: patterns/blog-archive.php:306
+msgid "栏目导览"
+msgstr "Sections"
+
+#. translators: %s: 该分类下的文章篇数
+#: patterns/blog-archive.php:316
+#, php-format
+msgid "%s 篇"
+msgstr "%s posts"
+
+#. translators: %s: 日期（Y-m-d）。
+#: patterns/blog-archive.php:322
+#, php-format
+msgid "最近 %s 更新"
+msgstr "updated %s"
+
+#: patterns/blog-archive.php:336
+msgid "热门版签"
+msgstr "Popular Tags"
+
+#: patterns/blog-archive.php:346
+msgid "全部版签 →"
+msgstr "All tags →"
+
+#: patterns/blog-archive.php:352
+msgid "月度字数"
+msgstr "Monthly Words"
+
+#: patterns/blog-archive.php:353
+msgid "近 24 个月每月更新字数条状图"
+msgstr "Bar chart of words written per month over the last 24 months"
+
+#: patterns/blog-archive.php:357
+msgid "字"
+msgstr "chars"
+
+#: patterns/blog-archive.php:358
+msgid "篇"
+msgstr "posts"
+
+#. translators: 1: 起始年月（Y-m），2: 结束年月（Y-m）。
+#: patterns/blog-archive.php:374
+#, php-format
+msgid "从 %1$s 到 %2$s"
+msgstr "from %1$s to %2$s"
+
+#. translators: %s: 文章篇数。
+#: patterns/blog-archive.php:376
+#, php-format
+msgid "更新了 %s 篇文章"
+msgstr "published %s posts"
+
+#. translators: %s: 字数
+#: patterns/blog-archive.php:381
+#, php-format
+msgid "共计 %s 字"
+msgstr "%s chars in total"
+
+#. translators: %s: 当年文章篇数
+#: patterns/blog-archive.php:398
+#, php-format
+msgid "共 %s 篇"
+msgstr "%s posts in total"
 
 #: patterns/buttons-wall.php
 msgctxt "Pattern title"
@@ -809,10 +1901,6 @@ msgstr "« Newer"
 msgid "较早 »"
 msgstr "Older »"
 
-#: patterns/post-list.php:39
-msgid "本版暂无稿目"
-msgstr "Nothing on this page yet"
-
 #: patterns/post-list.php:43
 msgid "该版面下还没有文章，换个关键词或分类试试。"
 msgstr "No posts on this page yet — try another keyword or category."
@@ -857,29 +1945,39 @@ msgstr "Subscribe via RSS in any reader; llms.txt serves machine readers — AI 
 msgid "RSS 订阅"
 msgstr "RSS feed"
 
-#: theme.json
-#: styles/01-plain-white.json
-msgctxt "Color name"
-msgid "纸面"
-msgstr "Paper"
+#: patterns/tag-index.php
+msgctxt "Pattern title"
+msgid "版签总目（按栏目分组的标签索引）"
+msgstr "Tag Index (grouped by section)"
+
+#: patterns/tag-index.php
+msgctxt "Pattern description"
+msgid "全站标签的统计与展示索引：统计行 + 以一级分类为组的标签清单（组内按篇数排序，行内排布）；不属于任何栏目的标签归入「散签」。两条批量聚合 SQL 取数（多语言环境退回 WP API），整段结果 transient 缓存。配「版签总目」页面模板（/tags）使用。"
+msgstr "Site-wide tag index with stats: a stats line plus tags grouped by top-level category (sorted by count within each group); tags outside any section fall into Ungrouped. Two batched SQL queries (multilingual setups fall back to the WP API); the whole fragment is transient-cached. Use with the Tag Index page template (/tags)."
+
+#: patterns/tag-index.php:44
+msgid "尚无版签"
+msgstr "No tags yet"
+
+#: patterns/tag-index.php:48
+msgid "给文章加上标签后，这里会出现标签总目。"
+msgstr "Tag posts and the tag index will appear here."
+
+#. translators: 1: 标签总数，2: 被标签覆盖的文章篇数
+#: patterns/tag-index.php:211
+#, php-format
+msgid "共 %1$s 个版签 · 覆盖 %2$s 篇"
+msgstr "%1$s tags · covering %2$s posts"
+
+#: patterns/tag-index.php:224
+msgid "散签"
+msgstr "Ungrouped"
 
 #: theme.json
 #: styles/01-plain-white.json
 msgctxt "Color name"
 msgid "纸影（桌面 / 代码底）"
 msgstr "Paper shadow (desk / code background)"
-
-#: theme.json
-#: styles/01-plain-white.json
-msgctxt "Color name"
-msgid "纸晕"
-msgstr "Paper blur"
-
-#: theme.json
-#: styles/01-plain-white.json
-msgctxt "Color name"
-msgid "墨"
-msgstr "Ink"
 
 #: theme.json
 #: styles/01-plain-white.json
@@ -902,18 +2000,6 @@ msgstr "Ink · faded"
 #: theme.json
 #: styles/01-plain-white.json
 msgctxt "Color name"
-msgid "墨·淡"
-msgstr "Ink · pale"
-
-#: theme.json
-#: styles/01-plain-white.json
-msgctxt "Color name"
-msgid "深红"
-msgstr "Deep red"
-
-#: theme.json
-#: styles/01-plain-white.json
-msgctxt "Color name"
 msgid "古金（墨底反白）"
 msgstr "Old gold (reverse on ink)"
 
@@ -922,12 +2008,6 @@ msgstr "Old gold (reverse on ink)"
 msgctxt "Color name"
 msgid "眉题棕"
 msgstr "Kicker brown"
-
-#: theme.json
-#: styles/01-plain-white.json
-msgctxt "Color name"
-msgid "规线"
-msgstr "Rule"
 
 #: theme.json
 #: styles/01-plain-white.json
@@ -1047,6 +2127,16 @@ msgid "关于页"
 msgstr "About page"
 
 #: theme.json
+msgctxt "Custom template name"
+msgid "档案馆页"
+msgstr "Archive page"
+
+#: theme.json
+msgctxt "Custom template name"
+msgid "版签总目页"
+msgstr "Tag index page"
+
+#: theme.json
 msgctxt "Template part name"
 msgid "报头（完整）"
 msgstr "Masthead (full)"
@@ -1070,76 +2160,3 @@ msgstr "Notice dialog"
 msgctxt "Style variation name"
 msgid "素白（高对比印张）"
 msgstr "Plain white (high-contrast print)"
-
-msgid "栏目导览"
-msgstr "Sections"
-
-msgid "热门版签"
-msgstr "Popular Tags"
-
-msgid "月度字数"
-msgstr "Monthly Words"
-
-msgid "全部版签 →"
-msgstr "All tags →"
-
-msgid "近 24 个月每月更新字数条状图"
-msgstr "Bar chart of words written per month over the last 24 months"
-
-msgid "从 %1$s 到 %2$s"
-msgstr "from %1$s to %2$s"
-
-msgid "更新了 %s 篇文章"
-msgstr "published %s posts"
-
-msgid "共计 %s 字"
-msgstr "%s chars in total"
-
-msgid "字"
-msgstr "chars"
-
-msgid "篇"
-msgstr "posts"
-
-msgid "%s 篇"
-msgstr "%s posts"
-
-msgid "共 %s 篇"
-msgstr "%s posts in total"
-
-msgid "最近 %s 更新"
-msgstr "updated %s"
-
-msgid "无题"
-msgstr "(Untitled)"
-
-msgid "还没有发表过文章，先去写一篇吧。"
-msgstr "No posts published yet — go write one."
-
-msgid "尚无版签"
-msgstr "No tags yet"
-
-msgid "给文章加上标签后，这里会出现标签总目。"
-msgstr "Tag posts and the tag index will appear here."
-
-msgid "散签"
-msgstr "Ungrouped"
-
-msgid "共 %1$s 个版签 · 覆盖 %2$s 篇"
-msgstr "%1$s tags · covering %2$s posts"
-
-msgctxt "Pattern title"
-msgid "档案馆（全量文章索引）"
-msgstr "Archive (full post index)"
-
-msgctxt "Pattern description"
-msgid "档案馆页版面：栏目导览（分类网格）+ 热门版签与月度字数双栏 + 按年份分组的全量文章清单（年历，滚动懒渲染）；整段结果 transient 缓存，SQL 走批量聚合。配「档案馆」页面模板（/blog）使用。"
-msgstr "Archive page layout: section guide (category grid), popular tags & monthly word-count duo, and a year-by-year full post index (lazy-rendered); the whole fragment is transient-cached with batched SQL. Use with the Archive page template (/blog)."
-
-msgctxt "Pattern title"
-msgid "版签总目（按栏目分组的标签索引）"
-msgstr "Tag Index (grouped by section)"
-
-msgctxt "Pattern description"
-msgid "全站标签的统计与展示索引：统计行 + 以一级分类为组的标签清单（组内按篇数排序，行内排布）；不属于任何栏目的标签归入「散签」。两条批量聚合 SQL 取数，整段结果 transient 缓存。配「版签总目」页面模板（/tags）使用。"
-msgstr "Site-wide tag index with stats: a stats line plus tags grouped by top-level category (sorted by count within each group); tags outside any section fall into Ungrouped. Two batched SQL queries, transient-cached. Use with the Tag Index page template (/tags)."

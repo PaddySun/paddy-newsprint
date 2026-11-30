@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PADDYSUN_NS_VERSION', '1.1.2' );
+define( 'PADDYSUN_NS_VERSION', '1.2.0' );
 define( 'PADDYSUN_NS_DIR', get_template_directory() );
 define( 'PADDYSUN_NS_URI', get_template_directory_uri() );
 
@@ -28,6 +28,9 @@ require_once PADDYSUN_NS_DIR . '/inc/toc-settings.php';
 require_once PADDYSUN_NS_DIR . '/inc/img-fallback.php';
 require_once PADDYSUN_NS_DIR . '/inc/ads.php';
 require_once PADDYSUN_NS_DIR . '/inc/email-style.php';
+require_once PADDYSUN_NS_DIR . '/inc/mail-settings.php';
+require_once PADDYSUN_NS_DIR . '/inc/mail-smtp.php';
+require_once PADDYSUN_NS_DIR . '/inc/comment-notify.php';
 require_once PADDYSUN_NS_DIR . '/inc/login-style.php';
 require_once PADDYSUN_NS_DIR . '/inc/cache.php';
 
@@ -137,6 +140,25 @@ function paddysun_ns_assets() {
 						/* translators: {n} 为前端脚本替换的条数占位符。 */
 						'expand' => __( '展开{n}条来信', 'paddysun-newsprint' ),
 						'fold'   => __( '收起来信', 'paddysun-newsprint' ),
+					)
+				);
+
+				// 评论表单（投递凭单）：与折叠同条件；自增高 / 提交反馈 / 邮箱为空提示，
+				// 渐进增强——无 JS 时表单照常可用（1.2.0）。
+				wp_enqueue_script(
+					'paddysun-comments-form',
+					PADDYSUN_NS_URI . '/assets/js/comments-form.js',
+					array(),
+					PADDYSUN_NS_VERSION,
+					true
+				);
+				wp_localize_script(
+					'paddysun-comments-form',
+					'PADDYSUN_COMMENT_FORM',
+					array(
+						'busy'      => __( '投递中…', 'paddysun-newsprint' ),
+						'sending'   => __( '正在投递，请稍候…', 'paddysun-newsprint' ),
+						'needEmail' => __( '请先填写邮箱，回信才能送达。点此转到邮箱', 'paddysun-newsprint' ),
 					)
 				);
 			}

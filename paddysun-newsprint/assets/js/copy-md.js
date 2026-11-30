@@ -10,6 +10,11 @@
 	var btn = document.querySelector('.np-copymd .wp-block-button__link') || document.getElementById('paddysun-copymd');
 	if (!btn || !window.PADDYSUN_MD) return;
 
+	// 渐进增强现身（S2 P3-3）：服务端渲染带 np-copymd-boot（style.css 默认隐藏），
+	// 脚本就绪才解除——无 JS 时按钮不出现，href="#" 死链不可点。
+	var boot = btn.closest('.np-copymd-boot');
+	if (boot) boot.classList.add('np-copymd--on');
+
 	var toastEl = null;
 	function toast(msg) {
 		if (!toastEl) {

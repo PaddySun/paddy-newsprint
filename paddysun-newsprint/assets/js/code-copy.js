@@ -2,6 +2,8 @@
  * 代码块一键复制（V-10）：.np-code-copy 按钮把兄弟 <pre><code> 文本
  * 写入剪贴板。与「复制 MD」共用 np-toast 提示样式。
  * 仅在正文含（非 mermaid）代码块的文章页加载。
+ * 渐进增强（S2 P3-3）：服务端注入的按钮带 hidden，初始化时移除现身——
+ * 无 JS 时按钮不出现；现身按钮可聚焦，键盘可达性不受损。
  */
 (function () {
 	'use strict';
@@ -42,6 +44,7 @@
 	Array.prototype.forEach.call(
 		document.querySelectorAll('.np-code-copy'),
 		function (btn) {
+			btn.hidden = false; // S2 P3-3：脚本就绪才现身
 			btn.addEventListener('click', function () {
 				var wrap = btn.closest('.np-code-wrap');
 				var code = wrap && wrap.querySelector('pre code');

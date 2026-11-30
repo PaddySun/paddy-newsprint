@@ -4,7 +4,7 @@ Theme URI: https://www.paddysun.top/paddy-newsprint
 Author: Paddy
 Author URI: https://www.paddysun.top/about-us
 Description: 报纸风格的极简中文博客块主题。首页全量移植 Broadside 报纸版面（报头三件套、三栏头条、本期要目），文章页保持 Typora Newsprint 阅读体验；英文内容采用 Broadside 字体方案（Source Serif 4 / Libre Caslon / Unifraktur）。全部模板区块化，色板/字体/间距由 theme.json 提供，站点编辑器所见即所得。内置 KaTeX、Mermaid、代码高亮按需加载与一键复制 Markdown。零外部请求。
-Version: 1.1.2
+Version: 1.2.0
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -1249,6 +1249,12 @@ a.np-icon-link {
     gap: 3px;
     height: 88px;
     padding: 0 2px;
+    /* S2 P3-4：柱的悬停气泡（nowrap、锚点居中）会横向伸出图框，把文档
+       scrollWidth 撑出约 8-26px（320-1024px 视口实测）。overflow-x: clip
+       单向裁剪（overflow-y 保持 visible——气泡向上伸出不受影响；clip 不
+       产生滚动容器），气泡右缘超出图框时贴边截断，页面不再出横向滚动条。 */
+    overflow-x: clip;
+    overflow-y: visible;
 }
 .np-blogchart__bar {
     position: relative;
@@ -1421,6 +1427,15 @@ a.np-icon-link {
     .np-blogitem__meta {
         flex-basis: 100%;
         padding-left: calc(2.4em + 1rem);
+        /* S2 P3-4（320/375px 溢出 26px）：meta 是 content-box，flex-basis:100%
+           不含缩进 padding，元素自身恒溢出约一个缩进宽。计入 padding 后
+           整行不再溢出；chips 放不下时整组换行，内容保持可达。 */
+        box-sizing: border-box;
+        flex-wrap: wrap;
+    }
+    /* chips 组自身也允许换行：超长标签名不至于把 meta 行再度撑出视口 */
+    .np-blogitem__tags {
+        flex-wrap: wrap;
     }
 }
 @media (max-width: 430px) {
@@ -2037,6 +2052,11 @@ pre,
     opacity: 0;
     transition: opacity var(--np-motion-dur) var(--np-motion-ease), color var(--np-motion-dur) var(--np-motion-ease), border-color var(--np-motion-dur) var(--np-motion-ease);
 }
+/* 渐进增强（S2 P3-3）：PHP 注入的按钮带 hidden，脚本就绪才现身。
+   本类自身设了 display，会盖掉 UA 的 [hidden]{display:none}，需显式兜底。 */
+.np-code-copy[hidden] {
+    display: none;
+}
 .np-code-copy .np-icon {
     width: 13px;
     height: 13px;
@@ -2546,6 +2566,18 @@ pre .hljs-comment, pre .hljs-quote {
     border-top: 3px double var(--np-ink);
     padding-top: 1.25em;
 }
+/* 渐进增强（S2 P3-3）：JS 就绪前不渲染可点控件——无 JS 时「复制 MD」不出现，
+   href="#" 死链不可点；copy-md.js 初始化后补 np-copymd--on 现身。display:none
+   不占位，现身前后署名行几何不变。选择器带 .wp-block-buttons 提到 (0,2,0)：
+   core 块样式/布局样式的 .wp-block-buttons{display:flex} 与本规则同特异度，
+   且其在级联中后置，不提特异度压不住。现身态 (0,3,0) 还原 core 默认 flex。
+   编辑器画布同受此规则（见主题报告备注）。 */
+.wp-block-buttons.np-copymd-boot {
+    display: none;
+}
+.wp-block-buttons.np-copymd-boot.np-copymd--on {
+    display: flex;
+}
 .np-copymd .wp-block-button__link {
     display: inline-flex;
     align-items: center;
@@ -2651,12 +2683,20 @@ pre .hljs-comment, pre .hljs-quote {
     margin: 0;
     padding: 0;
 }
+/* 1.2.0 楼中楼修正：一级来信的 3px 规线从 li 挪到 li > .np-comment 上（只陪
+   正文一段），回信串（li > ol）自己带一条 2px 淡线接在下面——同一条竖线往下
+   转淡，不再父子并排。原内层规则要求 ol 带 .wp-block-comment-template 类，
+   核心输出的内层 ol 没有类，从未生效（设计稿 §L3）。 */
 .wp-block-comment-template > li {
-    border-left: 3px solid var(--np-rule);
+    border-left: 0;
     border-bottom: 1px solid var(--np-rule-faint);   /* 条目分隔：阅读来信不串行 */
-    padding: 0.6em 0.4em 0.8em 1em;
+    padding: 0.6em 0.4em 0.8em 0;
     margin: 1em 0;
     transition: background-color var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-comments .wp-block-comment-template > li > .np-comment {
+    border-left: 3px solid var(--np-rule);
+    padding-left: 1em;
 }
 .wp-block-comment-template > li:last-child {
     border-bottom-color: transparent;
@@ -2688,125 +2728,715 @@ pre .hljs-comment, pre .hljs-quote {
 .np-comment__actions {
     gap: 1em;
 }
-.wp-block-post-comments-form input:not([type="submit"]):not([type="checkbox"]),
-.wp-block-post-comments-form textarea {
-    width: 100%;
-    box-sizing: border-box;
-    border: 1px solid var(--np-ink);
-    background: var(--np-paper);
-    color: var(--np-ink);
-    font-family: var(--np-body);
-    font-size: var(--np-fs-compact);
-    padding: 8px 10px;
-}
-.wp-block-post-comments-form label {
-    display: block;
-    font-size: var(--np-fs-meta);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--np-ink-ghost);
-    margin-bottom: 4px;
+/* ==========================================================================
+   F-04 → 1.2.0「投递凭单」：评论区输入块整体重排（设计稿候选样式 v2 定稿）。
+   表单部分替换原 2691–2796 的旧规则；写法约定：颜色、动效、字号全部取主题
+   令牌（--np-*），换色板 / 切「素白」风格变体随之生效。结构上核心
+   comment_form() 的字段、id、name 一处没动（票头 ← comment_form_top；
+   回执 ← comment_form_default_fields 自定义键；cookies 键重排；logged_in_as
+   加「寄件人」前缀）；全表 DOM 顺序 = 视觉顺序 = Tab 顺序，没有 CSS order。
+   ========================================================================== */
+
+/* 标记色注册为可插值的颜色：四角标记由「墨·淡」过渡到「深红」时才能平滑变色。
+   不支持 @property 的浏览器退化为中途换色，功能不受影响。 */
+@property --np-slip-mark {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: #6b645a;
 }
 
-/* F-04 评论区深化：表单报纸化 / 层级视觉 / 折叠 / 本地头像 */
-.np-comments .comment-form {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 18px;
+/* ---------- A. 表单容器：四角裁切标记（平时） ---------- */
+.np-comments .comment-respond {
+    margin-top: 2.75em;
 }
-.np-comments .comment-form > .comment-form-comment,
-.np-comments .comment-form > .comment-form-cookies-consent,
-.np-comments .comment-form > .form-submit,
-.np-comments .comment-form > .comment-notes,
-.np-comments .comment-form > .logged-in-as {
+.np-comments .comment-form {
+    /* R2-06：最后一行（回执 + 寄出来信）怎么排按表单实际宽度决定，不按视口——
+       回复态核心 comment-reply.js 把 #respond 挪进楼中楼，表单变窄而视口不变。
+       容器设在表单本体上（查询作用于表单的子项，合法）：若设在 .comment-respond
+       上，其 contain: layout 会挡住标题 h3 上边距的外向折叠，全站表单上方
+       凭空多出 2.5em（量尺实测 +38.5px），所以不能设在那里。
+       container-type 属渐进增强：不支持的旧浏览器退回按视口排的现状。 */
+    container-type: inline-size;
+    /* —— 凭单局部令牌 —— */
+    --np-slip-arm: 14px;                 /* 裁切标记臂长（平时） */
+    --np-slip-lw: 1px;                   /* 标记线宽（平时） */
+    --np-slip-mark: var(--np-ink-ghost); /* 标记色（平时）：墨·淡，对纸面 5.09:1 */
+    --np-slip-fill: var(--np-ink-ghost); /* 填写行底线色（控件边界须 ≥ 3:1） */
+    --np-slip-gap: 22px;                 /* 三栏填写行的栏距 */
+    /* 凹底：墨色掺进纸面。轻档 3.5%（站长定案：未表态按轻）——灰底上的占位文字（墨·淡）仍有 4.7:1 以上 */
+    --np-slip-well-a: 3.5%;
+    --np-slip-well: color-mix(in srgb, var(--np-ink) var(--np-slip-well-a), var(--np-paper));
+    --np-slip-well-edge: color-mix(in srgb, var(--np-ink) 6%, transparent);  /* 凹底上沿的一线暗边 */
+    --np-slip-well-line: color-mix(in srgb, var(--np-ink) 3%, transparent);  /* 凹底四周的发丝线 */
+    /* 「记住／回执」按钮面（勾选态）的布局宽度（R2-20）：「邮箱为空」提示
+       只在勾选态出现，缩进 = 面宽 + 面的右外边距 10px。面宽随面文字不同，
+       英文界面由 :lang(en) 另给值（勾选态离线量尺实测：中文面 80.5px、
+       英文 R.S.V.P. 面 112px）；窄屏字号不变，同值通用。 */
+    --np-opt-face-w: 80.5px;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0;                      /* 不设栏距：最后一行「回信通知 + 寄出来信」各自的顶线才能连成一整条撕票线 */
+    padding: 18px 20px 16px;
+
+    /* 八个矩形色块 = 四个 L 形角标（每角一横一竖）。只动 background-size，
+       两个值都是长度/百分比，浏览器原生可插值，不需要 JS、伪元素或额外标记。 */
+    background-color: transparent;
+    background-image:
+        linear-gradient(var(--np-slip-mark), var(--np-slip-mark)),
+        linear-gradient(var(--np-slip-mark), var(--np-slip-mark)),
+        linear-gradient(var(--np-slip-mark), var(--np-slip-mark)),
+        linear-gradient(var(--np-slip-mark), var(--np-slip-mark)),
+        linear-gradient(var(--np-slip-mark), var(--np-slip-mark)),
+        linear-gradient(var(--np-slip-mark), var(--np-slip-mark)),
+        linear-gradient(var(--np-slip-mark), var(--np-slip-mark)),
+        linear-gradient(var(--np-slip-mark), var(--np-slip-mark));
+    background-repeat: no-repeat;
+    background-position:
+        left top, left top,
+        right top, right top,
+        right bottom, right bottom,
+        left bottom, left bottom;
+    background-size:
+        var(--np-slip-arm) var(--np-slip-lw), var(--np-slip-lw) var(--np-slip-arm),
+        var(--np-slip-arm) var(--np-slip-lw), var(--np-slip-lw) var(--np-slip-arm),
+        var(--np-slip-arm) var(--np-slip-lw), var(--np-slip-lw) var(--np-slip-arm),
+        var(--np-slip-arm) var(--np-slip-lw), var(--np-slip-lw) var(--np-slip-arm);
+    transition:
+        background-size var(--np-motion-dur) var(--np-motion-ease),
+        --np-slip-mark var(--np-motion-dur) var(--np-motion-ease);
+}
+/* 不支持 color-mix 的老浏览器：凹底退回色板里的「纸晕（轻底）」 */
+@supports not (background-color: color-mix(in srgb, red 10%, blue)) {
+    .np-comments .comment-form {
+        --np-slip-well: var(--np-paper-tint);
+        --np-slip-well-edge: transparent;
+        --np-slip-well-line: transparent;
+    }
+}
+/* 英文界面：面文字是 R.S.V.P.，勾选态面比中文宽约四成（R2-20；
+   :lang() 前缀匹配 html 的 lang="en-US"，其余语言回落中文值）。 */
+:lang(en) .np-comments .comment-form {
+    --np-opt-face-w: 112px;
+}
+/* 子元素默认独占一行；填写行三栏各占一格（见 G） */
+.np-comments .comment-form > * {
     grid-column: 1 / -1;
+    min-width: 0;
+}
+
+/* 指针悬停（仅真鼠标）：标记加深一档，提示「这里可以写」 */
+@media (hover: hover) {
+    .np-comments .comment-form:hover {
+        --np-slip-mark: var(--np-ink-faded);
+    }
+}
+
+/* 聚焦态：四臂各长到半边、线宽加倍、转深红——在边的中点相接，合拢成完整
+   规线框。提交中（.is-submitting）按钮一禁用就失焦，凭单要保持合拢。 */
+.np-comments .comment-form:is(:focus-within, .is-submitting) {
+    --np-slip-arm: calc(50% + 1px);
+    --np-slip-lw: 2px;
+    --np-slip-mark: var(--np-accent);
+}
+
+/* ---------- B. 票头：眉题居左，右侧呼应「已刊 N 封」（comment_form_top 输出） ---------- */
+.np-comments .np-slip__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    margin: 0 0 10px;
+}
+.np-comments .np-slip__eyebrow {
+    font-size: var(--np-fs-caption);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;     /* 拉丁站点按主题眉题惯例转大写；中文无影响 */
+    color: var(--np-accent);
+}
+.np-comments .np-slip__no {
+    font-family: var(--np-display);
+    font-size: var(--np-fs-meta);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    color: var(--np-ink-ghost);
+    white-space: nowrap;
+}
+.np-comments .comment-form:is(:focus-within, .is-submitting) .np-slip__no {
+    color: var(--np-accent);
+}
+
+/* ---------- C. 寄件人一行（登录态）：核心 .logged-in-as 前面加一个小标「寄件人」 ---------- */
+/* 文字与两个链接是核心原句；「寄件人」三字经 comment_form_defaults['logged_in_as']
+   用字符串替换插在 <p> 开头。上下各一道细规线，像凭单上的寄件人栏。
+   小标是行内块，后面接核心原句；悬挂缩进让换行后的文字与句子开头对齐。 */
+.np-comments .comment-form > .logged-in-as {
+    --np-slip-sender-w: calc(var(--np-fs-meta) * 3.6 + 14px);   /* 小标宽度 + 与句子的间距 */
+    display: block;
+    margin: 0 0 12px;
+    padding: 7px 0 8px var(--np-slip-sender-w);
+    border-top: 1px solid var(--np-rule-faint);
+    border-bottom: 1px solid var(--np-rule-faint);
+    font-size: var(--np-fs-small);
+    line-height: 1.6;
+    text-indent: calc(-1 * var(--np-slip-sender-w));
+    color: var(--np-ink-muted);
+}
+.np-comments .np-slip__sender {
+    display: inline-block;
+    min-width: calc(var(--np-fs-meta) * 3.6);
+    margin-right: 14px;
+    text-indent: 0;                 /* text-indent 会被继承，小标自己不能再缩 */
+    font-size: var(--np-fs-meta);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--np-accent);
+}
+.np-comments .comment-form > .logged-in-as a {
+    color: var(--np-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+.np-comments .comment-form > .logged-in-as a:hover {
+    color: var(--np-ink);
+}
+/* 核心把「必填项已用 * 标注」接在身份句后面：另起一行，当小字处理 */
+.np-comments .comment-form > .logged-in-as .required-field-message {
+    display: block;
+    margin-top: 2px;
+    text-indent: 0;
+    font-size: var(--np-fs-meta);
+    color: var(--np-ink-ghost);
+}
+
+/* ---------- D. 一行小字（游客态）：核心 .comment-notes，原位（紧跟票头）未改 ---------- */
+.np-comments .comment-form > .comment-notes {
+    margin: 0 0 12px;
+    font-size: var(--np-fs-small);
+    line-height: 1.6;
+    color: var(--np-ink-ghost);
+}
+
+/* ---------- E. 标签与必填星号 ---------- */
+.np-comments .comment-form > .comment-form-comment > label,
+.np-comments .comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) > label {
+    display: block;
+    margin: 0 0 2px;
+    font-size: var(--np-fs-meta);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+    text-transform: none;
+    color: var(--np-ink-ghost);
+}
+.np-comments .comment-form .required {
+    margin-left: 0.18em;
+    font-weight: 700;
+    color: var(--np-accent);
+}
+
+/* ---------- F. 正文区：淡灰凹底 + 楷体占位（comment_form_defaults → comment_field） ---------- */
+.np-comments .comment-form > .comment-form-comment {
+    margin: 0;
 }
 .np-comments .comment-form-comment textarea {
-    min-height: 120px;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 142px;               /* 基准高度；JS 自增高改写的是内联 height */
+    min-height: 142px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;   /* 常驻的透明底线：聚焦时只换颜色，不跳版 */
+    border-radius: 0;
+    background-color: var(--np-slip-well);
+    /* 纸上压出的浅凹：上沿一线暗边 + 四周发丝线 */
+    box-shadow:
+        inset 0 1px 0 var(--np-slip-well-edge),
+        inset 0 0 0 1px var(--np-slip-well-line);
+    color: var(--np-ink);
+    font-family: var(--np-body);
+    font-size: var(--np-fs-base);
+    line-height: 1.7;
     resize: vertical;
+    overflow: auto;
+    transition:
+        background-color var(--np-motion-dur) var(--np-motion-ease),
+        border-color var(--np-motion-dur) var(--np-motion-ease),
+        box-shadow var(--np-motion-dur) var(--np-motion-ease);
 }
-.np-comments .comment-form input:not([type="submit"]):not([type="checkbox"]):hover,
-.np-comments .comment-form textarea:hover {
-    border-color: var(--np-ink-muted);
+.np-comments .comment-form-comment textarea::placeholder {
+    color: var(--np-ink-ghost);
+    opacity: 1;
+    font-family: var(--np-kai);
 }
-.np-comments .comment-form input:not([type="submit"]):not([type="checkbox"]),
-.np-comments .comment-form textarea {
-    transition: border-color var(--np-motion-dur) var(--np-motion-ease), background-color var(--np-motion-dur) var(--np-motion-ease);
+/* JS 接管自增高后去掉手动拖拽柄；无 JS 保留 resize: vertical */
+.np-comments .comment-form.np-autogrow textarea {
+    resize: none;
+    overflow: hidden;
 }
-.np-comments .comment-form input:not([type="submit"]):not([type="checkbox"]):focus-visible,
-.np-comments .comment-form textarea:focus-visible {
+.np-comments .comment-form-comment textarea:hover {
+    border-color: transparent;
+    background-color: color-mix(in srgb, var(--np-ink) calc(var(--np-slip-well-a) + 1.5%), var(--np-paper));
+}
+/* 正文区的焦点：外圈「凭单框合拢」是整圈 2px 的焦点环；凹底退回纸面、常驻
+   底线点亮成 2px 深红，指明是哪一个字段。不再叠画内层矩形轮廓，避免框中框。
+   合拢框那条规则的选择器含 :is()（见上），不支持 :is() 的浏览器整条丢弃——
+   这里的 outline: none 若无条件声明，老浏览器正文区就没有任何焦点指示
+   （R2-19）。所以 outline: none 包进 @supports selector(:is(*))，其余
+   声明与 :is() 无关、保持在外；老浏览器退回默认 outline 兜底。 */
+.np-comments .comment-form-comment textarea:focus-visible {
+    border-bottom-color: var(--np-accent);
+    background-color: var(--np-paper);
+    box-shadow: none;
+}
+@supports selector(:is(*)) {
+    .np-comments .comment-form-comment textarea:focus-visible {
+        outline: none;
+    }
+}
+
+/* ---------- G. 填写行：显示名称 / 邮箱 / 网站（淡灰凹底 + 底线，结构与核心一致） ---------- */
+.np-comments .comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) {
+    grid-column: span 1;
+    margin: 18px 0 0;
+}
+/* 三栏之间的间距做在格内（右内边距），网格本身不留栏距 */
+.np-comments .comment-form > :is(.comment-form-author, .comment-form-email) {
+    padding-right: var(--np-slip-gap);
+}
+.np-comments .comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) > input:not([type="submit"]):not([type="checkbox"]) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 10px 10px;
+    border: 0;
+    border-bottom: 1px solid var(--np-slip-fill);
+    border-radius: 0;
+    background-color: var(--np-slip-well);
+    box-shadow:
+        inset 0 1px 0 var(--np-slip-well-edge),
+        inset 0 0 0 1px var(--np-slip-well-line);
+    color: var(--np-ink);
+    font-family: var(--np-body);
+    font-size: var(--np-fs-base);
+    line-height: 1.4;
+    transition:
+        background-color var(--np-motion-dur) var(--np-motion-ease),
+        border-color var(--np-motion-dur) var(--np-motion-ease),
+        box-shadow var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-comments .comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) > input:not([type="submit"]):not([type="checkbox"]):hover {
+    border-bottom-color: var(--np-ink);
+    background-color: color-mix(in srgb, var(--np-ink) calc(var(--np-slip-well-a) + 1.5%), var(--np-paper));
+}
+.np-comments .comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) > input:not([type="submit"]):not([type="checkbox"]):focus-visible {
     outline: 2px solid var(--np-accent);
-    outline-offset: 0;
-    border-color: var(--np-accent);
-    background: color-mix(in srgb, var(--np-accent) 3%, transparent);   /* 极淡红晕：焦点可感知（边框+轮廓同时表意） */
+    outline-offset: 2px;
+    border-color: var(--np-slip-fill);
+    border-bottom-width: 2px;                 /* 底线加粗到 2px，内边距同步减 1px，不跳版 */
+    border-bottom-color: var(--np-accent);
+    padding-bottom: 9px;
+    background-color: var(--np-paper);        /* 凹底退回纸面 */
+    box-shadow: none;
 }
-.np-comments .comment-form-cookies-consent {
+/* 浏览器自动填充不再整块泛蓝：保持凹底与墨字 */
+.np-comments .comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) > input:-webkit-autofill {
+    -webkit-text-fill-color: var(--np-ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--np-slip-well) inset;
+    transition: background-color 99999s ease-out;
+}
+
+/* ---------- H. 选项行：撕票线 + 按钮式勾选（「记住」/「回执」） ---------- */
+.np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) {
+    position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 2px 12px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
     font-size: var(--np-fs-small);
+    line-height: 1.5;
     color: var(--np-ink-faded);
 }
-.np-comments .comment-form-cookies-consent label {
-    text-transform: none;
-    letter-spacing: 0.02em;
-    color: inherit;
-    margin: 0;
-    font-size: inherit;
+/* 撕票线画在第一行选项之上：
+   · 有「记住」行时，由它整行画出，后面的「回执」行与提交钮不再重复；
+   · 没有时（登录态），由最后一行「回执（左两格）+ 寄出来信（右一格）」各自画一段——
+     网格不留栏距，两段在格子交界处首尾相接，连成一整条。 */
+.np-comments .comment-form > .comment-form-cookies-consent {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--np-rule);
 }
-.np-comments .comment-form .submit,
+.np-comments .comment-form > .comment-form-cookies-consent ~ :is(.comment-form-notify, .form-submit) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+/* 最后一行：回信通知占左两格，提交钮占右一格（二者在 DOM 里相邻，顺序不变） */
+.np-comments .comment-form > .comment-form-notify {
+    grid-column: 1 / 3;
+    margin-top: 16px;
+    padding: 14px 18px 0 0;
+    border-top: 1px dashed var(--np-rule);
+}
+.np-comments .comment-form > .form-submit {
+    grid-column: 3 / 4;
+    /* 登录态撕票线由本格与「回执」格各画一段：格子必须铺满轨道（justify-self:end
+       会把 <p> 缩到按钮宽，两段之间出现缺口），按钮本体再在格内右对齐。 */
+    justify-self: stretch;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--np-rule);
+    white-space: nowrap;
+}
+/* R2-07：登录态本就没有「记住」行；设置页再关掉回信通知时，「回执」行也
+   不输出——撕票线只剩提交格上方一小段。此时提交行独占整行，自己把线画满。
+   游客态与「回执」行存在时本规则不命中（:not 排除了有前序选项行的情形）。
+   渐进增强：:not() 内含后续兄弟组合是较新语法，旧浏览器整条丢弃，退回
+   「线只剩一小段」的现状。 */
+.np-comments .comment-form > .form-submit:not(.comment-form-cookies-consent ~ *, .comment-form-notify ~ *) {
+    grid-column: 1 / -1;
+}
+/* R2-06：容器（表单本体）比单列手机还窄时（回复态表单被挪进楼中楼，
+   边盒二级约 537px、三级约 502px），三列排法的第三格放不下英文提交钮
+   （约 200px），会压住「回执」标签文字。此时改排：「回执」行独占整行
+   （撕票线由它整行画），提交行另起一行靠右、不再画线（与窄屏同款）。
+   阈值按容器查询的口径（容器的内容盒，容器上表单有左右内边距 20px×2）：
+   量尺实测间隙零点在内容盒 498.2px（桌面 520px → 间隙 +21.8px、二级
+   497.4px → −0.8px），取 498px——三列仅留在间隙 ≥ 0 的宽度上。
+   渐进增强：不支持容器查询的旧浏览器忽略本块，退回三列现状（回复态会重叠）。 */
+@container (max-width: 498px) {
+    .np-comments .comment-form > .comment-form-notify {
+        grid-column: 1 / -1;
+        padding-right: 0;
+    }
+    .np-comments .comment-form > .comment-form-notify ~ .form-submit {
+        grid-column: 1 / -1;
+        margin-top: 10px;
+        padding-top: 0;
+        border-top: 0;
+    }
+}
+/* 原生勾选框透明铺满整行：整行都是点击 / 触控区域（≥ 44px 高），键盘与读屏行为全是原生 */
+.np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > label {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    /* R2-08：label 抬到透明勾选框（z-index: 1、铺满整行）之上，悬停判定才能
+       落在 label 上——章面与标签文字范围内才点亮悬停态，行内右侧空白不亮。
+       点击区域不变：点空白仍落在勾选框上，点章面/文字落在 label 上、由
+       label 原生转发勾选（提示 span 的 z-index 同为 2，随 DOM 顺序盖在上方）。 */
+    z-index: 2;
+    font-size: var(--np-fs-small);
+    font-weight: 400;
+    letter-spacing: 0;                  /* 核心那句保存信息很长：不加字距，桌面上刚好放一行 */
+    line-height: 1.5;
+    text-transform: none;
+    color: var(--np-ink-faded);
+    cursor: pointer;
+    transition: color var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-comments .np-opt__text {
+    display: flex;                  /* 标签句与灰字并排；窄屏放不下时灰字整段换到下一行、缩进对齐 */
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6em;
+    min-width: 0;
+}
+/* 「可随时退订」：写在标签文字流里的一段灰色小字，随标签一起念给读屏 */
+.np-comments .np-opt__note {
+    font-size: var(--np-fs-meta);
+    letter-spacing: 0.02em;
+    color: var(--np-ink-ghost);
+    white-space: nowrap;
+}
+/* 按钮面：只是外观。标记是 <span aria-hidden="true">，读屏只念后面的标签原句。
+   1.2.0 验收反馈（版本号笔误「1.2.1」已改，R2-16）：面要一眼是「可点的章」
+   ——加高到 32px、双线描边、纸底；勾选后整章「盖下去」（实底 + ✓ 章文 +
+   微转角，「记住」「回执」都转，以实现为准）。 */
+.np-comments .np-opt__face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    height: 32px;
+    min-width: 52px;
+    margin-right: 10px;
+    padding: 0 7px 0 12px;          /* 字距会让末字右侧多出一段，右内边距扣回来 */
+    border: 2px dashed var(--np-ink-ghost);
+    border-radius: 0;
+    background-color: var(--np-paper);
+    color: var(--np-ink-ghost);
+    box-shadow: inset 0 0 0 3px var(--np-paper);
+    font-size: var(--np-fs-meta);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    user-select: none;
+    transition:
+        background-color var(--np-motion-dur) var(--np-motion-ease),
+        border-color var(--np-motion-dur) var(--np-motion-ease),
+        color var(--np-motion-dur) var(--np-motion-ease),
+        box-shadow var(--np-motion-dur) var(--np-motion-ease),
+        transform var(--np-motion-dur) var(--np-motion-ease);
+}
+/* 勾选后：✓ 章文出现在按钮面上（纯装饰，读屏状态由原生 checkbox 报告） */
+.np-comments .np-opt__face::before {
+    content: "";
+    display: none;
+}
+.np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > input[type="checkbox"]:checked + label .np-opt__face::before {
+    content: "\2713\2002";         /* ✓ + en space */
+    display: inline-block;
+    margin-right: 2px;
+    font-size: var(--np-fs-small);
+    line-height: 1;
+}
+/* 「回执」：深红邮戳。未盖 = 虚线描边的「待盖章位」；已盖 = 深红实底 + ✓ 章文
+   + 内圈纸色细线 + 微转角，像一枚盖下去的章（勾选态规则在下方与「记住」
+   合并声明——R2-16 之前写了两遍、再靠后面的规则互相压回来）。 */
+.np-comments .np-opt__face--stamp {
+    padding: 0 9px 0 14px;
+    border: 2px dashed var(--np-accent);
+    background-color: var(--np-paper);
+    color: var(--np-accent);
+    box-shadow: inset 0 0 0 3px var(--np-paper);
+}
+/* 悬停（R2-08）：判定改落在 label 上（label 已抬到勾选框之上，见上）。
+   1.2.0 曾用铺满整行的透明勾选框触发——离章 300px 的行内空白也会把章面
+   点亮，观感像误触；整行可点是设计意图，保留的是点击区域，不是悬停视觉。
+   触屏没有真悬停，用 hover/pointer 媒体特性限定，顺带避免点按后的粘滞
+   悬停；不支持的触屏环境退回「无悬停视觉」，点击行为不变。 */
+@media (hover: hover) and (pointer: fine) {
+    .np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > label:hover .np-opt__face {
+        border-color: var(--np-ink);
+        border-style: dashed;
+        background-color: var(--np-zebra);
+        color: var(--np-ink);
+        box-shadow: inset 0 0 0 3px var(--np-paper);
+    }
+    .np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > label:hover .np-opt__face--stamp {
+        border-color: var(--np-accent);
+        border-style: dashed;
+        background-color: color-mix(in srgb, var(--np-accent) 7%, var(--np-paper));
+        color: var(--np-accent);
+        box-shadow: inset 0 0 0 3px var(--np-paper);
+    }
+}
+/* 勾选（R2-16 合并）：先写通用动作——虚线改实线、字转纸色、内圈留出 2px
+   线位（墨色环是「记住」的配色，与两个面共用的公共部分）；转角与面色由
+   两个面各自补齐。「回执」的勾选态原先写了两遍、再靠声明顺序互相压回来
+   （1.2.0 检查报告 R2-16），合并后每个状态的最终计算样式与原来逐项一致
+   （量尺对照见 docs/paddy-newsprint-1.2.0-fix/d/）。 */
+.np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > input[type="checkbox"]:checked + label .np-opt__face {
+    border-style: solid;
+    color: var(--np-paper);
+    box-shadow:
+        inset 0 0 0 2px var(--np-ink),
+        inset 0 0 0 3px var(--np-paper);
+}
+/* 「记住」补色：墨章 + 微转角。 */
+.np-comments .comment-form > .comment-form-cookies-consent > input[type="checkbox"]:checked + label .np-opt__face {
+    border-color: var(--np-ink);
+    background-color: var(--np-ink);
+    transform: rotate(-3deg);
+}
+/* 「回执」补色：深红章（含内圈深红）+ 微转角。 */
+.np-comments .comment-form > .comment-form-notify > input[type="checkbox"]:checked + label .np-opt__face--stamp {
+    border-color: var(--np-accent);
+    background-color: var(--np-accent);
+    box-shadow:
+        inset 0 0 0 2px var(--np-accent),
+        inset 0 0 0 3px var(--np-paper);
+    transform: rotate(-3deg);
+}
+.np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > input[type="checkbox"]:checked + label {
+    color: var(--np-ink);
+}
+/* 键盘焦点：环画在按钮面上（原生 input 已透明，自身的 outline 看不见） */
+.np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > input[type="checkbox"]:focus-visible + label .np-opt__face {
+    outline: 2px solid var(--np-accent);
+    outline-offset: 3px;
+}
+/* 勾了回信通知却没填邮箱时的提示：服务端输出一个空 <span>（随缓存页一起存），
+   JS 填字并经 aria-describedby / role=status 播报；无 JS 时保持为空。
+   提到透明勾选框之上：点提示是去填邮箱，而不是误把勾去掉。 */
+.np-comments .np-opt__hint:empty {
+    display: none;
+}
+.np-comments .np-opt__hint {
+    position: relative;
+    z-index: 2;
+    flex-basis: 100%;
+    margin: -4px 0 6px calc(var(--np-opt-face-w) + 10px);   /* 与按钮面右侧的标签文字左缘对齐（面宽做成变量，中英文各给值——R2-20；提示只在勾选态出现，故取勾选态面宽） */
+    font-size: var(--np-fs-meta);
+    line-height: 1.5;
+    color: var(--np-accent);
+    cursor: pointer;
+}
+
+/* ---------- I. 提交钮：主题的描边按钮，撑到 44px 高；文案「寄出来信」 ---------- */
 .np-comments .comment-form .form-submit .wp-block-button__link {
-    padding: 9px 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 26px;
+    padding-right: calc(26px - 0.14em);
     border: 1px solid var(--np-accent);
+    border-radius: 0;
     background: transparent;
     color: var(--np-accent);
     font-family: var(--np-body);
-    font-size: var(--np-fs-meta);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: var(--np-fs-small);
     font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--np-motion-dur) var(--np-motion-ease), color var(--np-motion-dur) var(--np-motion-ease);
+    transition:
+        background-color var(--np-motion-dur) var(--np-motion-ease),
+        color var(--np-motion-dur) var(--np-motion-ease),
+        opacity var(--np-motion-dur) var(--np-motion-ease);
 }
-.np-comments .comment-form .submit:hover,
 .np-comments .comment-form .form-submit .wp-block-button__link:hover,
 .np-comments .comment-form .form-submit .wp-block-button__link:focus-visible {
     background: var(--np-accent);
     color: var(--np-paper);
+    text-decoration: none;
 }
-.np-comments .comment-reply-title,
-.np-comments .comment-reply-title a {
+.np-comments .comment-form .form-submit .wp-block-button__link:focus-visible {
+    outline: 2px solid var(--np-accent);
+    outline-offset: 3px;
+}
+/* 提交中：按钮禁用、文案「投递中…」（JS 写入），整张凭单保持合拢态 */
+.np-comments .comment-form.is-submitting .form-submit .wp-block-button__link,
+.np-comments .comment-form .form-submit .wp-block-button__link:disabled {
+    opacity: 0.55;
+    background: transparent;
+    color: var(--np-accent);
+    cursor: wait;
+}
+
+/* ---------- J. 标题行：「发表回复 / 回复给 X」居左，「取消回复」居右 ---------- */
+/* h3 的第一个子节点必须保持为文本节点（核心 comment-reply.js 靠它改写标题），
+   所以这里只把 h3 排成弹性行，不往里面包任何新元素。 */
+.np-comments .comment-reply-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1em;
+    margin: 2.5em 0 0.9em;
+    padding: 0;
+    border: 0;
     font-family: var(--np-display);
     font-weight: 400;
     font-size: 19px;
-    color: var(--np-ink);
+    line-height: 1.4;
     letter-spacing: 0.02em;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--np-rule);
+    color: var(--np-ink);
 }
-.np-comments .comment-notes,
-.np-comments .logged-in-as {
+.np-comments .comment-reply-title :where(small) {
+    margin-left: 0;
+    font-family: var(--np-body);
+    font-weight: 400;
     font-size: var(--np-fs-small);
-    color: var(--np-ink-ghost);
+    letter-spacing: 0.04em;
 }
-@media (max-width: 600px) {
-    .np-comments .comment-form {
-        grid-template-columns: 1fr;
-    }
+.np-comments .comment-reply-title a {
+    padding: 0;
+    border: 0;
+    font: inherit;
+    letter-spacing: 0.04em;
+    color: var(--np-accent);
+    text-decoration: none;
+}
+.np-comments .comment-reply-title a:hover {
+    color: var(--np-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+/* 「取消回复」在触屏上把点击区撑到 44px 高（负外边距抵消，位置不变） */
+.np-comments .comment-reply-title small a {
+    display: inline-block;
+    margin: -14px 0;
+    padding: 14px 0;
 }
 
-/* 回复层级视觉：二级起规线转淡、字号递减（一级评论为基准）；
-   子层级分隔线用虚线，与一级的实线拉开层级 */
-.wp-block-comment-template ol .wp-block-comment-template > li {
+/* 回复层级视觉（1.2.0 修正）：回信串一条 2px 淡线接在一级来信的 3px 粗线
+   下面，左缘对齐、中间不断开——同一条竖线往下转淡；回信之间虚线分隔、
+   字号递减。原规则要求内层 ol 带 .wp-block-comment-template 类，核心输出的
+   内层 ol 没有类（wp-includes/blocks/comment-template.php:76），从未生效。
+   R2-05：本组规则只许命中结构性的回信串，不许命中评论正文里的列表
+   （访客评论经 kses 仍可写 ol/ul/li，正文里的列表被画上淡线、虚线分隔并
+   缩小字号）。用 :not() 排除 .wp-block-comment-content 的后代；:not() 内写
+   复杂选择器是较新语法，旧浏览器整条丢弃，退回正文被误伤的现状。
+   comments-fold.js 的 .np-comments ol ol 同样只许命中结构性回信串：JS 侧
+   不用 :not()（querySelectorAll 对不支持的选择器整段抛错），改在循环内用
+   closest('.wp-block-comment-content') 过滤（1.2.0 修复周期 K 批同款口径）。 */
+.np-comments .wp-block-comment-template li > ol:not(.wp-block-comment-content ol) {
+    margin: 0;
+    padding: 0.7em 0 0 calc(1em + 1px);
     border-left: 2px solid var(--np-rule-faint);
-    border-bottom: 1px dashed var(--np-rule-faint);
-    font-size: 0.95em;
 }
-.wp-block-comment-template ol .wp-block-comment-template > li:last-child {
+.np-comments .wp-block-comment-template ol > li:not(.wp-block-comment-content li) {
+    margin: 0;
+    padding: 0.55em 0.4em 0.7em 0;
+    border-bottom: 1px dashed var(--np-rule-faint);
+    font-size: 0.95em;                 /* 14px → 约 13.3px */
+}
+/* 正文、署名、回复链接在 theme.json 里是写死的 px，要跟着这一级改成相对值才真的递减 */
+.np-comments .wp-block-comment-template ol > li:not(.wp-block-comment-content li) :is(.wp-block-comment-content, .wp-block-comment-author-name, .comment-reply-link, .wp-block-comment-edit-link > a) {
+    font-size: 1em;
+}
+.np-comments .wp-block-comment-template ol > li:not(.wp-block-comment-content li):last-child {
     border-bottom-color: transparent;
 }
-.wp-block-comment-template ol .wp-block-comment-template .wp-block-comment-content p {
-    margin: 0.3em 0;
+/* 三级起每层再缩进 1em，各带一条淡线 */
+.np-comments .wp-block-comment-template ol li > ol:not(.wp-block-comment-content ol) {
+    margin-left: 1em;
+}
+/* 折叠按钮（comments-fold.js 插在回信串里）跟着回信串的缩进，不再额外缩
+   （按钮只存在于结构性回信串里，不会出现在正文列表中，无须排除） */
+.np-comments .wp-block-comment-template ol .np-replies-toggle {
+    margin-left: 0;
 }
 
 /* 作者徽章：与文章作者同人的评论，署名后缀描边小徽（block-hooks 注入） */
@@ -2823,16 +3453,45 @@ pre .hljs-comment, pre .hljs-quote {
     vertical-align: 1px;
 }
 
-/* 回复/编辑链接：hover 淡红晕底，令牌过渡（核心链接自带 aria-label「回复给 x」） */
+/* 回复/编辑链接（1.2.0 协调版）：点击区用伪元素上下各外扩 11px
+   （链接框约 27px → 约 49px），版面间距不变；两个链接之间留栏距，
+   外扩区不会互相重叠。核心 comment-edit-link 区块输出的锚点没有
+   .comment-edit-link 类（那是 edit_comment_link() 的标记），按容器选。 */
 .np-comments .comment-reply-link,
+.np-comments .wp-block-comment-edit-link > a,
+.np-comments .comment-edit-link {
+    position: relative;
+}
+.np-comments .comment-reply-link::before,
+.np-comments .wp-block-comment-edit-link > a::before,
+.np-comments .comment-edit-link::before {
+    content: "";
+    position: absolute;
+    inset: -11px -4px;                  /* 链接框约 27px 高 → 点击区约 49px */
+}
+/* 「编辑」与「回复」并排：回复是读者的动作（深红）；编辑是管理动作，平时用
+   墨·淡，悬停才转深红。两者之间一条细竖线分隔。 */
+.np-comments .np-comment__actions > .wp-block-comment-edit-link {
+    display: inline-flex;
+    align-items: center;
+}
+.np-comments .np-comment__actions > .wp-block-comment-edit-link::before {
+    content: "";
+    width: 1px;
+    height: 12px;
+    margin-right: 1em;
+    background-color: var(--np-rule);
+}
+.np-comments .wp-block-comment-edit-link > a,
 .np-comments .comment-edit-link {
     display: inline-block;
     padding: 1px 8px;
     border: 1px solid transparent;
     text-decoration: none;
+    color: var(--np-ink-ghost);
     transition: color var(--np-motion-dur) var(--np-motion-ease), background-color var(--np-motion-dur) var(--np-motion-ease), border-color var(--np-motion-dur) var(--np-motion-ease);
 }
-.np-comments .comment-reply-link:hover,
+.np-comments .wp-block-comment-edit-link > a:hover,
 .np-comments .comment-edit-link:hover {
     color: var(--np-accent);
     background: color-mix(in srgb, var(--np-accent) 7%, transparent);
@@ -2873,6 +3532,105 @@ pre .hljs-comment, pre .hljs-quote {
 img.local-avatar {
     display: block;
     border-radius: 0;
+}
+
+/* ---------- K. 回复态：核心 comment-reply.js 把 #respond 挪进列表、插到被回复来信的后面 ---------- */
+.np-comments .wp-block-comment-template > #respond,
+.np-comments .wp-block-comment-template li > #respond {
+    margin: 1.5em 0 1em calc(3px + 1em);   /* 与一级来信的正文左缘对齐（左规线 3px + 内边距 1em） */
+}
+.np-comments .wp-block-comment-template li > ol > #respond,
+.np-comments .wp-block-comment-template li > ol li > #respond {
+    margin-left: 0;                        /* 回复楼中楼里的来信时，已在回信串的内边距里 */
+}
+
+/* ---------- M. 窄屏（≤ 600px）：单栏；触屏输入 16px 防 iOS 聚焦缩放 ---------- */
+@media (max-width: 600px) {
+    .np-comments .comment-form {
+        grid-template-columns: minmax(0, 1fr);
+        column-gap: 0;
+        padding: 14px 14px 12px;
+        --np-slip-arm: 12px;
+    }
+    .np-comments .comment-form > :is(.comment-notes, .logged-in-as) {
+        margin-bottom: 10px;
+    }
+    .np-comments .comment-form-comment textarea {
+        height: 124px;
+        min-height: 124px;
+        padding: 10px;
+        font-size: 16px;
+    }
+    .np-comments .comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) {
+        grid-column: 1 / -1;
+        margin-top: 12px;
+        padding-right: 0;
+    }
+    .np-comments .comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) > input:not([type="submit"]):not([type="checkbox"]) {
+        min-height: 44px;
+        padding: 8px 10px 10px;
+        font-size: 16px;
+    }
+    /* 回信通知独占一行（整行可点），按钮另起一行靠右 */
+    .np-comments .comment-form > .comment-form-notify {
+        grid-column: 1 / -1;
+        padding-right: 0;
+    }
+    .np-comments .comment-form > .form-submit.wp-block-button {
+        grid-column: 1 / -1;
+        margin-top: 10px;
+        padding-top: 0;
+        border-top: 0;
+    }
+    .np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > label {
+        font-size: var(--np-fs-compact);
+    }
+}
+
+/* ---------- N. 可访问性 ---------- */
+/* 减少动效：四角标记与颜色直接到位（§11 已有全局归零，这里再显式声明一次，
+   以免将来全局规则调整后遗漏）。 */
+@media (prefers-reduced-motion: reduce) {
+    .np-comments .comment-form,
+    .np-comments .comment-form *,
+    .np-comments .comment-form *::before,
+    .np-comments .comment-form *::after {
+        transition: none;
+    }
+}
+/* 强制色彩（Windows 高对比）：自绘的按钮面会被系统配色抹掉、勾选态看不出差别，
+   改回系统原生勾选框，按钮面隐藏。 */
+@media (forced-colors: active) {
+    .np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) {
+        padding-left: 0;
+    }
+    .np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > input[type="checkbox"] {
+        position: static;
+        width: 1.25em;
+        height: 1.25em;
+        opacity: 1;
+    }
+    .np-comments .comment-form > :is(.comment-form-cookies-consent, .comment-form-notify) > label {
+        min-height: 0;
+        padding-left: 0;
+    }
+    .np-comments .np-opt__face {
+        display: none;
+    }
+    .np-comments .comment-form {
+        forced-color-adjust: none;
+        background-image: none;
+        border: 1px solid CanvasText;
+    }
+    .np-comments .comment-form:is(:focus-within, .is-submitting) {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+    .np-comments .comment-form-comment textarea,
+    .np-comments .comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) > input:not([type="submit"]):not([type="checkbox"]) {
+        background-color: Canvas;
+        box-shadow: none;
+    }
 }
 
 /* 页脚：哥特体小字标 + 版权行 */

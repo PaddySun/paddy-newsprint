@@ -100,7 +100,7 @@ function paddysun_ns_dynamic_tokens() {
 		'{issue}'   => esc_html( number_format_i18n( $issue ) ),
 		'{volume}'  => esc_html( number_format_i18n( max( 1, $year - $est + 1 ) ) ),
 		'{est}'     => esc_html( (string) $est ),
-		/* translators: PHP 日期格式串（date_i18n）。 */
+		/* translators: PHP 日期格式串。 */
 		'{date}'    => esc_html( date_i18n( __( 'Y年n月j日', 'paddysun-newsprint' ) ) ),
 		'{weekday}' => esc_html( date_i18n( 'l' ) ),
 		'{year}'    => esc_html( (string) $year ),
@@ -566,6 +566,10 @@ add_filter( 'render_block_core/query-title', 'paddysun_ns_render_search_title', 
  * 11. 代码块一键复制（V-10）：前台文章页为代码块右上角注入「复制」按钮。
  *     走 render_block 过滤（非 the_content），REST / 复制 MD / llms-full
  *     的内容管线不受影响；mermaid 代码块（图表容器）不注入。
+ *     S2 P3-3：按钮服务端渲染带 hidden——注入属前台输出层（非块标记），
+ *     不受区块校验约束；code-copy.js 初始化时移除现身，无 JS 不出现死按钮。
+ *     style.css 用 .np-code-copy[hidden]{display:none} 兜底（主题对该类
+ *     设了 display，仅靠 HTML hidden 语义会被作者样式盖掉）。
  * ---------------------------------------------------------- */
 function paddysun_ns_code_copy_button( $content, $block ) {
 	if ( ! is_singular() || '' === trim( $content ) ) {
@@ -574,7 +578,7 @@ function paddysun_ns_code_copy_button( $content, $block ) {
 	if ( false !== stripos( $content, 'language-mermaid' ) ) {
 		return $content; // mermaid 渲染为图表容器，无复制按钮
 	}
-	$button = '<button type="button" class="np-code-copy" aria-label="' . esc_attr__( '复制代码', 'paddysun-newsprint' ) . '">'
+	$button = '<button type="button" class="np-code-copy" hidden aria-label="' . esc_attr__( '复制代码', 'paddysun-newsprint' ) . '">'
 		. '<svg class="np-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><polyline points="168 168 216 168 216 40 88 40 88 88" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="40" y="88" width="128" height="128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg></button>';
 	return '<div class="np-code-wrap">' . $button . $content . '</div>';
 }
@@ -817,6 +821,115 @@ function paddysun_ns_comment_field_labels( $fields ) {
 	return $fields;
 }
 add_filter( 'comment_form_default_fields', 'paddysun_ns_comment_field_labels' );
+
+/* ------------------------------------------------------------
+ * 12b. 投递凭单（1.2.0）：票头 / 正文占位 / 提交钮文案 / 寄件人小标 /
+ *      「记住」重排为按钮式（样式见 style.css §9；「回执」选项在
+ *      inc/comment-notify.php 经同一过滤器新增自定义键）。
+ *      核心标记不动，只做钩子增量；DOM 顺序 = 视觉顺序 = Tab 顺序。
+ * ------------------------------------------------------------ */
+
+/**
+ * 票头：眉题「读者来信 · 投递凭单」居左，「已刊 N 封」居右。
+ * N = get_comments_number()，与列表标题同一个数；无逐用户内容，页面可缓存。
+ *
+ * @return void
+ */
+function paddysun_ns_comment_slip_head() {
+	$post_id = get_the_ID();
+	if ( ! $post_id ) {
+		$post_id = get_queried_object_id();
+	}
+	$no = '';
+	if ( $post_id ) {
+		/* translators: %s: 本文已批准的评论数。 */
+		$no = esc_html( sprintf( __( '已刊 %s 封', 'paddysun-newsprint' ), number_format_i18n( (int) get_comments_number( $post_id ) ) ) );
+	}
+	printf(
+		'<div class="np-slip__head"><span class="np-slip__eyebrow">%1$s</span><span class="np-slip__no">%2$s</span></div>',
+		esc_html__( '读者来信 · 投递凭单', 'paddysun-newsprint' ),
+		$no
+	);
+}
+add_action( 'comment_form_top', 'paddysun_ns_comment_slip_head' );
+
+/**
+ * 正文区占位（只给 comment_field 的 textarea 加一个 placeholder 属性）、
+ * 提交钮文案「寄出来信」、登录态「寄件人」小标（核心原句与两个链接原样）。
+ *
+ * @param array $defaults comment_form_defaults。
+ * @return array
+ */
+function paddysun_ns_comment_slip_defaults( $defaults ) {
+	/* 占位文字（楷体渲染见 CSS ::placeholder）；已有 placeholder 不重复注入。 */
+	if ( isset( $defaults['comment_field'] ) && is_string( $defaults['comment_field'] ) && false === strpos( $defaults['comment_field'], 'placeholder=' ) ) {
+		$placeholder = esc_attr__( '写下您的看法、补充或更正……', 'paddysun-newsprint' );
+		$replaced    = preg_replace_callback(
+			'/(<textarea\b[^>]*>)/s',
+			function ( $m ) use ( $placeholder ) {
+				return '<textarea placeholder="' . $placeholder . '"' . substr( $m[1], strlen( '<textarea' ) );
+			},
+			$defaults['comment_field'],
+			1,
+			$count
+		);
+		if ( $count ) {
+			$defaults['comment_field'] = $replaced;
+		}
+	}
+	/* 提交钮文案（只换这一项；提交钮标记与隐藏域不动。「投递中…」由脚本写入）。 */
+	$defaults['label_submit'] = __( '寄出来信', 'paddysun-newsprint' );
+	/* 登录态身份行前插「寄件人」小标：核心句子与两个链接原样保留。 */
+	if ( isset( $defaults['logged_in_as'] ) && is_string( $defaults['logged_in_as'] ) && false !== strpos( $defaults['logged_in_as'], '<p class="logged-in-as">' ) ) {
+		$defaults['logged_in_as'] = str_replace(
+			'<p class="logged-in-as">',
+			'<p class="logged-in-as"><span class="np-slip__sender">' . esc_html__( '寄件人', 'paddysun-newsprint' ) . '</span>',
+			$defaults['logged_in_as']
+		);
+	}
+	return $defaults;
+}
+add_filter( 'comment_form_defaults', 'paddysun_ns_comment_slip_defaults', 20 );
+
+/**
+ * 「记住」重排为按钮式（保存信息复选框）。结构与「回执」相同；
+ * input 与标签句一律从核心原串里原样取出复用（1.2.0 检查报告 P1-6 / R2-02、
+ * R2-17）：核心声明 html5 后输出的预勾选属性是不带值的「 checked」
+ * （wp-includes/comment-template.php），1.2.0 重新拼串只认
+ * checked='checked' / checked="checked"，把回访访客的预勾选丢了；标签句
+ * 也因此改回核心原句，主题不再用文本域重写一遍（核心改译文时跟着走）。
+ * 主题只在外面补盖章面的 span 与类；input 的 id / name / value / checked
+ * 一字不动（wp_set_comment_cookies 靠 name 取值）。
+ *
+ * @param array $fields 字段表。
+ * @return array
+ */
+function paddysun_ns_comment_cookie_face( $fields ) {
+	if ( ! isset( $fields['cookies'] ) || ! is_string( $fields['cookies'] ) ) {
+		return $fields;
+	}
+	/* 整个 <input …> 标签原样取出复用（含核心按访客 cookie 写入的预勾选属性）。 */
+	if ( ! preg_match( '#<input\b[^>]*>#', $fields['cookies'], $m_input ) ) {
+		return $fields; /* 核心标记变了：整段退回原串，宁可缺样式也不改语义。 */
+	}
+	/* 标签句取核心 <label> 的原文复用。核心渲染串里的文字是未转义原文，
+	 * 整段复用最稳——不再过 esc_html，免得把译文里已有的实体二次转义；
+	 * <label> 开标签（含 for 属性）也一并复用。 */
+	$label_open = '<label for="wp-comment-cookies-consent">';
+	$label_text = null;
+	if ( preg_match( '#(<label\b[^>]*>)(.*?)(</label>)#s', $fields['cookies'], $m_label ) ) {
+		$label_open = $m_label[1];
+		$label_text = $m_label[2];
+	}
+	if ( null === $label_text ) {
+		/* 兜底：核心 <label> 没取到（核心标记变了）才退回主题文本域的原句。 */
+		$label_text = esc_html__( '在此浏览器中保存我的显示名称、邮箱地址和网站地址，以便下次评论时使用。', 'paddysun-newsprint' );
+	}
+	$label = $label_open . '<span class="np-opt__face" aria-hidden="true">' . esc_html__( '记住', 'paddysun-newsprint' ) . '</span><span class="np-opt__text">' . $label_text . '</span></label>';
+	$fields['cookies'] = '<p class="comment-form-cookies-consent">' . $m_input[0] . ' ' . $label . '</p>';
+	return $fields;
+}
+add_filter( 'comment_form_default_fields', 'paddysun_ns_comment_cookie_face', 20 );
 
 /* ------------------------------------------------------------
  * 13.（0.10.5 移除）首页卡片 follow 去重：近期文章板块已按站长裁决

@@ -127,10 +127,18 @@ function paddysun_ns_md_block_element( DOMElement $el, $depth = 0 ) {
 	switch ( $tag ) {
 		case 'p':
 		case 'div':
-			// div.np-mermaid → 还原 ```mermaid 源码
+			// div.np-mermaid → 还原 ```mermaid 源码（围栏按内容最长 ``` run
+			// 自适应加长，防止提前闭合——与 fenced_code 同款，P3-3）
 			if ( false !== strpos( $el->getAttribute( 'class' ), 'np-mermaid' ) ) {
-				$src = $el->getAttribute( 'data-src' );
-				return "```mermaid\n" . $src . "\n```\n\n";
+				$src     = $el->getAttribute( 'data-src' );
+				$max_run = 0;
+				if ( preg_match_all( '/`{3,}/', $src, $fm ) ) {
+					foreach ( $fm[0] as $run ) {
+						$max_run = max( $max_run, strlen( $run ) );
+					}
+				}
+				$fence = str_repeat( '`', max( 3, $max_run + 1 ) );
+				return $fence . "mermaid\n" . $src . "\n" . $fence . "\n\n";
 			}
 			$inner = paddysun_ns_md_inline_children( $el );
 			$inner = trim( $inner );
@@ -390,7 +398,8 @@ function paddysun_ns_md_footnote_defs( DOMElement $ol ) {
 		if ( ! ( $li instanceof DOMElement ) || 'li' !== strtolower( $li->tagName ) ) {
 			continue;
 		}
-		$id   = $li->getAttribute( 'id' );
+		// id 与 sup 分支同款消毒：只留 [\w-]，防 ]/换行等改写导出结构（P3-5）
+		$id   = preg_replace( '/[^\w-]/', '', $li->getAttribute( 'id' ) );
 		$text = trim( paddysun_ns_md_inline_children( $li ) );
 		// 去掉尾部的回链（裸 ↩︎ 或 [↩︎](#anchor) 形态）
 		$text = preg_replace( '/\s*(?:\[↩︎\]\([^)]*\)|↩︎)\s*$/u', '', $text );
@@ -439,9 +448,21 @@ function paddysun_ns_md_inline_node( DOMElement $el, $depth = 0 ) {
 			$t = trim( paddysun_ns_md_inline_children( $el, $depth + 1 ) );
 			return '' === $t ? '' : '~~' . $t . '~~';
 		case 'code':
-			$t = paddysun_ns_md_inline_children( $el, $depth + 1 );
-			$t = str_replace( '`', '\`', trim( $t ) );
-			return '`' . $t . '`';
+			$t = trim( paddysun_ns_md_inline_children( $el, $depth + 1 ) );
+			/* GFM code span：反斜杠转义在 span 内是字面量（`a\`b` 渲染为
+			   "a\"+断开的 span），不符语义（P3-4）。改按内容最长反引号 run
+			   选定界符（run 长度 + 1）；首尾是反引号时两侧补一个空格（GFM
+			   渲染时自动剥离）。普通内容（无反引号）定界符仍为单反引号，
+			   输出与旧实现逐字节一致（含空 code 的 `` 形态）。 */
+			$max_run = 0;
+			if ( preg_match_all( '/`+/', $t, $bm ) ) {
+				foreach ( $bm[0] as $run ) {
+					$max_run = max( $max_run, strlen( $run ) );
+				}
+			}
+			$delim = str_repeat( '`', $max_run + 1 );
+			$pad   = preg_match( '/^`|`$/s', $t ) ? ' ' : '';
+			return $delim . $pad . $t . $pad . $delim;
 		case 'a':
 			$href = $el->getAttribute( 'href' );
 			$text = trim( paddysun_ns_md_inline_children( $el, $depth + 1 ) );
