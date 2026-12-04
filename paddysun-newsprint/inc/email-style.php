@@ -846,15 +846,13 @@ function paddysun_ns_mail_header_content_type( $headers ) {
 }
 
 /**
- * wp_mail 过滤器：三路分流。先看调用方 headers 里的 Content-Type：
- *  - 声明 text/plain → 一律按纯文本转义（整信豁免不适用：纯文本正文可能
- *    携带用户输入，含 <body 字样时原样放行会被客户端按 HTML 渲染，形成
- *    邮件内容注入——1.2.0 审计修复）；再看是不是整信（含 <!DOCTYPE /
- *    <html / <body，适配器生成的报纸信与第三方自带信都算，未声明
- *    text/plain 的整信原样放行；<body 线索补回基线口径（1.2.0 修复周期
- *    K-4：以 <body 开头、无 DOCTYPE/html 的第三方整信落 text/plain 支路
- *    会以可见源码示人））：
+ * wp_mail 过滤器：三路分流。先看是不是整信（含 <!DOCTYPE / <html / <body，
+ * 适配器生成的报纸信与第三方自带信都算——核心给评论通知声明的 text/plain 头
+ * 拦不住它，整信原样放行；<body 线索补回基线口径（1.2.0 修复周期 K-4：以
+ * <body 开头、无 DOCTYPE/html 的第三方整信落 text/plain 支路会以可见源码
+ * 示人））；再看调用方 headers 里的 Content-Type：
  *  - 声明 text/html → 按 HTML 走（片段套壳）；
+ *  - 声明 text/plain → 一律按纯文本转义；
  *  - 没有声明 → 只有正文去掉首尾空白后以「<」开头才按 HTML 走，其余转义。
  * 纯文本 → 转义 + 自动链接 + 保留换行，套报纸壳并登记纯文本降级（从核心
  * 原文生成，不从 HTML 剥）；HTML 片段 → 只套壳。
@@ -876,20 +874,15 @@ function paddysun_ns_email_wrap( $atts ) {
 	}
 
 	/* 完整 HTML（含本主题适配器生成的整信与第三方插件自带的信）→ 原样放行
-	 * （纯文本降级由适配器自行登记）。但已声明 text/plain 的信不享受该豁免：
-	 * 纯文本正文可能携带用户输入（如含 '<body' 字样的评论摘录），原样放行
-	 * 会被客户端按 HTML 渲染，形成邮件内容注入——一律走下方转义支路。 */
-	$content_type = paddysun_ns_mail_header_content_type( isset( $atts['headers'] ) ? $atts['headers'] : '' );
-	$is_full_letter = 'text/plain' !== $content_type
-		&& ( false !== stripos( $message, '<html' ) || false !== stripos( $message, '<!doctype' ) || false !== stripos( $message, '<body' ) );
+	 * （纯文本降级由适配器自行登记）。 */
+	$is_full_letter = false !== stripos( $message, '<html' ) || false !== stripos( $message, '<!doctype' ) || false !== stripos( $message, '<body' );
 	if ( $is_full_letter ) {
 		return $atts;
 	}
 
-	$trimmed    = ltrim( $message );
-	/* 以 '<' 开头仅在本信未声明 text/plain 时才视为 HTML 片段（启发式没有白名单，
-	 * 对 '<测试>' 这类以尖括号开头的纯文本提示语，声明了 text/plain 就按文本转义）。 */
-	$looks_html = ( '' !== $trimmed && '<' === $trimmed[0] && 'text/plain' !== $content_type ) || 'text/html' === $content_type;
+	$content_type = paddysun_ns_mail_header_content_type( isset( $atts['headers'] ) ? $atts['headers'] : '' );
+	$trimmed      = ltrim( $message );
+	$looks_html   = ( '' !== $trimmed && '<' === $trimmed[0] ) || 'text/html' === $content_type;
 
 	if ( $looks_html && 'text/plain' !== $content_type ) {
 		/* HTML 片段：套壳，不生成纯文本降级（无法从来源还原）。 */

@@ -258,35 +258,33 @@ function paddysun_ns_flush_index_cache_on_save( $post_id, $post = null ) {
 	if ( $post && isset( $post->post_type ) && ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
 		return;
 	}
-	/* 仅对外可见的状态推进索引版本：草稿/待审不出现在任何索引里，
-	 * 写作过程中的频繁保存不应触发下一次请求的全量重建。回收站
-	 * （trash）是例外：内容已从前台消失，与 publish 一并放行，
-	 * 避免已删文章在索引 transient 里残留到 TTL 到期。 */
-	if ( $post && isset( $post->post_status ) && ! in_array( $post->post_status, array( 'publish', 'private', 'future', 'trash' ), true ) ) {
-		return;
-	}
+	/* 各状态一律推进（含草稿）：发布后转回草稿等「降级」不触发任何其他
+	 * 推进事件，按状态过滤会让前台残留已下线内容且条件请求永久 304。
+	 * 写作期频繁保存的重建成本由重建互斥锁与 10 分钟 TTL 兜底。 */
 	paddysun_ns_bump_index_version();
 }
 add_action( 'save_post', 'paddysun_ns_flush_index_cache_on_save', 10, 2 );
 
 /**
- * after_delete_post：wp_delete_post（回收站彻底删除/直接硬删）不触发 save_post，
- * 不挂此钩则已删文章在索引 transient 里残留到 TTL 到期，且 MAX(modified) 回退
- * 会让 Last-Modified 倒退、持较新 If-Modified-Since 的客户端/CDN 拿到误 304。
+ * delete_post：wp_delete_post（回收站彻底删除/直接硬删）不触发 save_post，
+ * 不挂此钩则已删文章在索引 transient 里残留到 TTL 到期；持较新
+ * If-Modified-Since 的客户端/CDN 会对已删内容拿到误 304（戳记保证
+ * Last-Modified 不倒退，但只有推进验证时间才能让它前进）。
+ * 挂 delete_post 而非 after_delete_post：后者在文章行删除之后触发，
+ * get_post_type 已不可用（PR #1 原稿即因类型守卫恒 false 而失效）。
  *
  * @param int $post_id 文章 ID。
  */
 function paddysun_ns_flush_index_cache_on_delete( $post_id ) {
-	if ( wp_is_post_revision( $post_id ) ) {
+	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
 		return;
 	}
-	$type = get_post_type( $post_id );
-	if ( ! in_array( $type, array( 'post', 'page' ), true ) ) {
+	if ( ! in_array( get_post_type( $post_id ), array( 'post', 'page' ), true ) ) {
 		return;
 	}
 	paddysun_ns_bump_index_version();
 }
-add_action( 'after_delete_post', 'paddysun_ns_flush_index_cache_on_delete', 10, 1 );
+add_action( 'delete_post', 'paddysun_ns_flush_index_cache_on_delete', 10, 1 );
 
 /**
  * 词表钩子：仅 category / post_tag 的增删改推进索引版本。

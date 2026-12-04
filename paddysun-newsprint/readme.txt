@@ -3,7 +3,7 @@ Contributors: ispaddy
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: blog, one-column, custom-colors, custom-menu, editor-style, block-styles, block-patterns, full-site-editing, style-variations, translation-ready
@@ -88,6 +88,13 @@ CDN 边缘缓存头的 Last-Modified 验证时间覆盖文章与页面内容、�
 官方标准整改：vendor 库随包附未压缩原始文件；检索词转义、检索表单 action、键盘焦点样式等可移植性/无障碍修正。升级后建议清一次缓存。
 
 == Changelog ==
+
+= 1.2.1 =
+* 安全加固（外部审计 PR #1，合入时经隔离站实测修正）：mermaid 渲染 SVG 的属性与 <style> 清洗加固——data:/blob:/vbscript: 伪协议与 on* 属性拦截、外链 url() 剥除（内部 url(#id) 引用保留，图表外观不变）；Markdown 导出的链接目标编码 CR/LF/TAB，防导出结构逃逸；List-Unsubscribe 退订 URL 剥 CR/LF，信头注入面收口。
+* 修复（外部审计 PR #1）：硬删除文章（wp_delete_post）不触发 save_post，Last-Modified 验证器与索引版本不再推进——已删文章在档案馆/版签索引残留、持较新 If-Modified-Since 的客户端对已删内容拿到误 304（合入时修正了原稿挂 after_delete_post 导致的失效问题）；版签总目多语言路径的标签篇数计入草稿/待审文章，现按发布状态过滤与单语言路径对齐；档案馆/版签总目的 get_term_link 失败（词被并发删除）不再中断整页重建；脚注回链编号状态按文章分区（归档页连续渲染多篇时第二篇起回链失效）；邮件发送记录在选项存在但值为空数组时静默丢条。
+* 变更：回复通知在发送失败时回滚「已通知」去重标记——一次性 SMTP 故障（连接失败、请求内熔断）不再让该条通知永久标记为已发；代价是「SMTP 已接受但响应超时」场景回滚后可能重复投递，取舍为可恢复的重复优先于不可恢复的漏发。
+* 变更：档案馆/版签总目索引重建加互斥锁（30 秒窗口 + 过期抢占），高并发下未拿到锁的请求回退渲染旧版本缓存，避免同一版本被并发全量重查。
+* 未采纳（外部审计建议，隔离站实测后留档）：「声明 text/plain 的信取消整信放行豁免」——核心评论待审/已批准通知的信头即声明 text/plain，取消豁免会使五类核心适配器信被转义为可见源码（默认邮件流回归，实测复现）；「save_post 按状态过滤推进索引版本」——发布后转回草稿的降级不触发任何其他推进事件，过滤会让前台残留已下线内容且条件请求误 304。
 
 = 1.2.0 =
 * 新增：一套报纸风出站邮件模板——表格布局、全部行内样式、系统衬线字体、600px 混合宽度（窄屏收缩，修掉旧壳 320px 横向溢出），颜色跟随主题调色板（含风格变体）；报头可选 LOGO 方图（默认站点图标，仅接受与本站同域名、同协议、同端口的图片），页脚统一显示站长邮箱（选填）。纯文本降级改为从核心原始纯文本生成（修掉旧壳 AltBody 被剥成一行的问题）。

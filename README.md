@@ -1,6 +1,6 @@
 # Paddy Newsprint
 
-![版本 1.2.0](https://img.shields.io/badge/version-1.2.0-6b1f1f)
+![版本 1.2.1](https://img.shields.io/badge/version-1.2.1-6b1f1f)
 ![WordPress 7.1+](https://img.shields.io/badge/WordPress-7.1%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
 ![许可证 GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
@@ -10,10 +10,10 @@
 ## 下载与安装
 
 - [GitHub 仓库](https://github.com/PaddySun/paddy-newsprint)
-- 国内下载（1.2.0）：[cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.2.0.zip](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.2.0.zip)（**待上传**，上传后请核验与发布工件字节一致）
-- 安装包文件名：`paddy-newsprint-1.2.0.zip`；包内目录：`paddysun-newsprint/`。
-- SHA-256：`2ae237f2a129f17ef1168032d3100c431dd4030882fe48d34f1164eab9ac94b8`（5,454,558 字节，242 个主题文件）。验证过程见本仓库 `RELEASE-1.2.0.md`。不要将 GitHub 的仓库源码 ZIP 当作可直接安装的主题包。
-- 1.1.2 仍可下载：[cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.1.2.zip](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.1.2.zip)（SHA-256 `0bd592e7…0a58111e`，2026-11-29 经 ETag 核验线上字节一致）；更早版本未上传过 COS，变更说明见仓库 RELEASE 文档，安装包由 GitHub Releases 归档提供。
+- 国内下载（1.2.1）：[cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.2.1.zip](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.2.1.zip)（**待上传**，上传后请核验与发布工件字节一致）
+- 安装包文件名：`paddy-newsprint-1.2.1.zip`；包内目录：`paddysun-newsprint/`。
+- SHA-256：`fdf71d930583315816f7f84bea1f411164dc49e1efa44048421f3e3eb5ab047e`（5,458,447 字节，242 个主题文件）。验证过程见本仓库 `RELEASE-1.2.1.md`。不要将 GitHub 的仓库源码 ZIP 当作可直接安装的主题包。
+- 1.2.0 当日即被 1.2.1 取代（未上传过 COS，变更并入 1.2.1 说明）；1.1.2 仍可下载：[cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.1.2.zip](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.1.2.zip)（SHA-256 `0bd592e7…0a58111e`，2026-11-29 经 ETag 核验线上字节一致）；更早版本未上传过 COS，变更说明见仓库 RELEASE 文档，安装包由 GitHub Releases 归档提供。
 
 在 WordPress 后台选择「外观 → 主题 → 上传主题」，安装并启用主题。升级前备份自己的站点；数据库中已定制的模板不会因主题文件更新自动覆盖。
 
@@ -35,6 +35,16 @@
 - **CDN 友好**：匿名公开视图输出标准 `Cache-Control`（`s-maxage` + `stale-while-revalidate`）与 `Last-Modified`（支持 304），登录态/评论者/带查询串请求自动直通；配合 EdgeOne 等「遵循源站」的 CDN 即可整页缓存。索引页结果层走 transient 缓存（启用 Redis Object Cache 时即 Redis），取数批量化、多语言（Polylang/WPML）自动退回 WP API 路径。
 
 SEO/schema、Markdown 存档与 REST、llms 是保留的产品功能，不需要另装强制插件。本轮为自主分发，不是 WordPress.org 上架版本或官方审核通过声明。
+
+## 1.2.1 更新
+
+- **合入外部审计 PR #1**（PaddyAIBot 提交，12 项建议；合入时经隔离站逐项实测修正，取舍与未采纳项详见 `RELEASE-1.2.1.md`）。
+- 修复：硬删除文章（wp_delete_post）不触发 save_post，Last-Modified 验证器与索引版本不再推进——已删文章在档案馆/版签索引残留、持较新 If-Modified-Since 的客户端对已删内容拿到误 304。
+- 修复：版签总目多语言路径的标签篇数计入草稿/待审文章（现按发布状态过滤，与单语言路径对齐）；档案馆/版签总目的 `get_term_link` 失败（词被并发删除）不再中断整页重建；脚注回链编号状态按文章分区（归档页连续渲染多篇时第二篇起回链失效）；邮件发送记录在选项存在但值为空数组时静默丢条。
+- 安全加固：mermaid 渲染 SVG 的属性与 `<style>` 清洗（data:/blob:/vbscript: 伪协议、on* 属性、外链 url() 剥除；内部 url(#id) 保留）；Markdown 导出链接目标编码 CR/LF/TAB；List-Unsubscribe 退订 URL 剥 CR/LF。
+- 变更：回复通知发送失败时回滚「已通知」去重标记——一次性 SMTP 故障（连接失败、请求内熔断）不再让该条通知永久标记为已发；代价是「SMTP 已接受但响应超时」场景可能重复投递，取舍为可恢复的重复优先于不可恢复的漏发。
+- 变更：档案馆/版签总目索引重建加互斥锁（30 秒窗口 + 过期抢占），高并发下未拿到锁的请求回退渲染旧版本缓存，避免同一版本被并发全量重查。
+- 未采纳（隔离站实测后留档）：「声明 text/plain 的信取消整信放行豁免」会使核心评论待审/已批准通知等五类适配器信被转义为可见源码（默认邮件流回归，实测复现）；「save_post 按状态过滤推进索引版本」会让发布转草稿的降级在前台永久残留且条件请求误 304。
 
 ## 1.2.0 更新
 
@@ -97,7 +107,7 @@ SEO/schema、Markdown 存档与 REST、llms 是保留的产品功能，不需要
 
 ## 兼容性与验证边界
 
-WordPress **7.1+**，PHP **7.4+**。1.2.0 在隔离合成站完成邮件六类适配器矩阵、SMTP 回环实测（超时 / 熔断 / 让位 / sodium 双分支）、退订端到端（含确认页两段式）、三封真实投递（腾讯企业邮箱 465 SSL）核验；第三方全量审计与三路独立复测覆盖功能回归、渗透与修复差异审查。1.1.0 候选包在隔离合成站（导入 108 篇真实量级内容）完成验证：全部公开视图响应头矩阵、304 条件请求、多宽度响应式断点（iframe 实测）、`%author%` 固定链接结构往返、多语言常量模拟回退、索引缓存失效钩子真实触发、暖/冷查询数计量（版签总目 212→8→1）；Theme Check（20260901）0 REQUIRED / 0 WARNING（与 1.0.2 基线一致的两条已知 INFO）；独立 Agent 双重全主题代码审查（PHP 层 + 模板资产层，对照官方手册与编码规范）与渗透测试（36 项，XSS/SQLi/缓存投毒/越权/CSRF/信息泄露面全部闭合）。1.0.2 的四环境安装/升级与 594 项 HTTP 回归结论沿袭有效（见 `RELEASE-1.0.2.md`）。这不表示所有插件组合均已测试。
+WordPress **7.1+**，PHP **7.4+**。1.2.1 的外部审计修复逐项在隔离合成站实测（邮件路由矩阵回归、硬删推进、回滚行为），未采纳项同样以实测留档。1.2.0 在隔离合成站完成邮件六类适配器矩阵、SMTP 回环实测（超时 / 熔断 / 让位 / sodium 双分支）、退订端到端（含确认页两段式）、三封真实投递（腾讯企业邮箱 465 SSL）核验；第三方全量审计与三路独立复测覆盖功能回归、渗透与修复差异审查。1.1.0 候选包在隔离合成站（导入 108 篇真实量级内容）完成验证：全部公开视图响应头矩阵、304 条件请求、多宽度响应式断点（iframe 实测）、`%author%` 固定链接结构往返、多语言常量模拟回退、索引缓存失效钩子真实触发、暖/冷查询数计量（版签总目 212→8→1）；Theme Check（20260901）0 REQUIRED / 0 WARNING（与 1.0.2 基线一致的两条已知 INFO）；独立 Agent 双重全主题代码审查（PHP 层 + 模板资产层，对照官方手册与编码规范）与渗透测试（36 项，XSS/SQLi/缓存投毒/越权/CSRF/信息泄露面全部闭合）。1.0.2 的四环境安装/升级与 594 项 HTTP 回归结论沿袭有效（见 `RELEASE-1.0.2.md`）。这不表示所有插件组合均已测试。
 
 仓库中的导航、备案、服务状态及按钮示例是占位内容，安装后请按站点情况编辑。主题不导入个人数据库或媒体。
 
