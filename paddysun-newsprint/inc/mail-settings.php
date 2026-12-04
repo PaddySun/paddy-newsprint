@@ -223,7 +223,9 @@ function paddysun_ns_mail_log_add( $to, $subject, $ok, $error = '' ) {
 	if ( count( $log ) > PADDYSUN_NS_MAIL_LOG_MAX ) {
 		$log = array_slice( $log, 0, PADDYSUN_NS_MAIL_LOG_MAX );
 	}
-	if ( get_option( PADDYSUN_NS_MAIL_LOG_OPTION ) ) {
+	if ( false !== get_option( PADDYSUN_NS_MAIL_LOG_OPTION ) ) {
+		/* 以「选项存在与否」而非真值判断：选项存在但值为空数组（如被
+		 * 运维直接写库清空）时走 add_option 会失败，该条日志被静默丢弃。 */
 		update_option( PADDYSUN_NS_MAIL_LOG_OPTION, $log, false );
 	} else {
 		add_option( PADDYSUN_NS_MAIL_LOG_OPTION, $log, '', false ); // SQLite dropin 兜底（update_option 建不了新选项）。

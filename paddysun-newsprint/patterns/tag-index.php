@@ -22,6 +22,14 @@ if ( is_array( $np_tags_idx_data ) && isset( $np_tags_idx_data['v'], $np_tags_id
 	return;
 }
 
+/* 重建互斥：没拿到锁时若有旧版本缓存（哪怕版本过期）先渲染旧的，
+ * 避免高并发下同一版本被多个请求并发全量重查（缓存击穿）。 */
+$np_tags_idx_locked = paddysun_ns_index_rebuild_lock( $np_tags_idx_key );
+if ( ! $np_tags_idx_locked && is_array( $np_tags_idx_data ) && isset( $np_tags_idx_data['html'] ) ) {
+	echo $np_tags_idx_data['html'];
+	return;
+}
+
 ob_start();
 
 global $wpdb;
@@ -123,6 +131,20 @@ else :
 				continue;
 			}
 			$np_ml_pids = array_map( 'intval', $np_ml_pids );
+			/* get_objects_in_term 不过滤文章状态：草稿/待审/回收站文章会
+			 * 混入统计（篇数虚高、标签被归入未发布文章的栏目）。与下方
+			 * 单语言路径（SQL 显式限定 publish）对齐，按发布状态过滤。 */
+			$np_ml_pids = array_values(
+				array_filter(
+					$np_ml_pids,
+					static function ( $np_pid ) {
+						return 'publish' === get_post_status( $np_pid );
+					}
+				)
+			);
+			if ( empty( $np_ml_pids ) ) {
+				continue;
+			}
 			$np_tag_pids[ (int) $np_ml_tag->term_id ] = $np_ml_pids;
 			foreach ( $np_ml_pids as $np_ml_pid ) {
 				$np_tagged_pids[ $np_ml_pid ] = true;
@@ -250,4 +272,7 @@ set_transient(
 	),
 	10 * MINUTE_IN_SECONDS
 );
+if ( $np_tags_idx_locked ) {
+	paddysun_ns_index_rebuild_unlock( $np_tags_idx_key );
+}
 echo $np_tags_idx_html;

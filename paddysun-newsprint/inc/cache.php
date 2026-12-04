@@ -186,6 +186,43 @@ function paddysun_ns_bump_index_version() {
 }
 
 /**
+ * 索引重建互斥锁（防缓存击穿）：版本推进后的首个请求拿锁重建，
+ * 未拿到锁的请求回退渲染旧版本 transient（最多旧 10 分钟），避免
+ * 高并发下同一版本被并发重查打满数据库。
+ *
+ * add_option 只在选项不存在时成功，天然互斥；无对象缓存站点落
+ * options 表（autoload=false），锁窗口 30 秒，崩溃残留由过期抢占兜底。
+ *
+ * @param string $key 索引键名（即 transient 键）。
+ * @return bool 是否获得锁。
+ */
+function paddysun_ns_index_rebuild_lock( $key ) {
+	$lock_key = 'paddysun_ns_lock_' . $key;
+	$now      = time();
+	if ( add_option( $lock_key, $now + 30, '', false ) ) {
+		return true;
+	}
+	/* add_option 在选项已存在但值为假值时也可能创建失败，一律取现值判断。 */
+	$existing = get_option( $lock_key, 0 );
+	if ( (int) $existing < $now ) {
+		/* 过期锁抢占：极小概率两请求同时抢占（非原子），最坏结果是
+		 * 两个请求同时重建并各写一份 transient，无害。 */
+		update_option( $lock_key, $now + 30, false );
+		return true;
+	}
+	return false;
+}
+
+/**
+ * 释放索引重建锁（重建完成或异常退出后调用；释放失败只会多等 30 秒）。
+ *
+ * @param string $key 索引键名（即 transient 键）。
+ */
+function paddysun_ns_index_rebuild_unlock( $key ) {
+	delete_option( 'paddysun_ns_lock_' . $key );
+}
+
+/**
  * 推进单调内容戳记（GMT）：Last-Modified 的组成部分，保证验证时间只增不减
  * （删除最新评论/文章导致 MAX 回退时，戳记守住验证时间不倒退）。
  */
@@ -221,9 +258,35 @@ function paddysun_ns_flush_index_cache_on_save( $post_id, $post = null ) {
 	if ( $post && isset( $post->post_type ) && ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
 		return;
 	}
+	/* 仅对外可见的状态推进索引版本：草稿/待审不出现在任何索引里，
+	 * 写作过程中的频繁保存不应触发下一次请求的全量重建。回收站
+	 * （trash）是例外：内容已从前台消失，与 publish 一并放行，
+	 * 避免已删文章在索引 transient 里残留到 TTL 到期。 */
+	if ( $post && isset( $post->post_status ) && ! in_array( $post->post_status, array( 'publish', 'private', 'future', 'trash' ), true ) ) {
+		return;
+	}
 	paddysun_ns_bump_index_version();
 }
 add_action( 'save_post', 'paddysun_ns_flush_index_cache_on_save', 10, 2 );
+
+/**
+ * after_delete_post：wp_delete_post（回收站彻底删除/直接硬删）不触发 save_post，
+ * 不挂此钩则已删文章在索引 transient 里残留到 TTL 到期，且 MAX(modified) 回退
+ * 会让 Last-Modified 倒退、持较新 If-Modified-Since 的客户端/CDN 拿到误 304。
+ *
+ * @param int $post_id 文章 ID。
+ */
+function paddysun_ns_flush_index_cache_on_delete( $post_id ) {
+	if ( wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+	$type = get_post_type( $post_id );
+	if ( ! in_array( $type, array( 'post', 'page' ), true ) ) {
+		return;
+	}
+	paddysun_ns_bump_index_version();
+}
+add_action( 'after_delete_post', 'paddysun_ns_flush_index_cache_on_delete', 10, 1 );
 
 /**
  * 词表钩子：仅 category / post_tag 的增删改推进索引版本。
