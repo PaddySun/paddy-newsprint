@@ -218,12 +218,16 @@ function paddysun_ns_notify_maybe_send( $reply_id ) {
 		return;
 	}
 
-	/* 去重：先写唯一标记，写不进去说明发过（取消批准再批准、回收站恢复等都只发一封）。 */
+	/* 去重：先写唯一标记，写不进去说明发过（取消批准再批准、回收站恢复等都只发一封）。
+	 * 发送失败时回滚标记：一次性 SMTP 故障（请求内熔断、连接失败）不应把通知
+	 * 永久标记为已发，否则后续请求即使恢复也不再补发。 */
 	if ( ! add_comment_meta( $reply_id, PADDYSUN_NS_NOTIFIED_META, 1, true ) ) {
 		return;
 	}
 
-	paddysun_ns_notify_send( $reply, $parent, $recipient );
+	if ( ! paddysun_ns_notify_send( $reply, $parent, $recipient ) ) {
+		delete_comment_meta( $reply_id, PADDYSUN_NS_NOTIFIED_META );
+	}
 }
 
 /* ------------------------------------------------------------
@@ -254,8 +258,10 @@ function paddysun_ns_notify_excerpt( $content ) {
  * 发送失败时保证有一条失败记录可查：异常路径失败由 mail-smtp 的无条件钩子
  * （wp_mail_failed）记录，发送记录最新一条与本信的收件人、主题匹配即视为已记、
  * 不双写；mail() 静默返回 false、pre_wp_mail 短路（熔断器）等没有钩子记录的
- * 路径由本函数兜底补一条（文案「发送失败」）。去重标记**不回滚**——保守取舍：
- * SMTP 已接受但响应超时的场景回滚重发会造成重复发送，宁可漏发不发重。
+ * 路径由本函数兜底补一条（文案「发送失败」）。去重标记**随发送结果回滚**：
+ * 失败即删除（调用处 delete_comment_meta），一次性 SMTP 故障不应把通知永久
+ * 标记为已发；代价是「SMTP 已接受但响应超时」场景回滚后重发可能重复，
+ * 权衡后选可恢复的重复而非不可恢复的漏发。
  *
  * @param WP_Comment $reply     回复评论。
  * @param WP_Comment $parent    被回复的评论。
@@ -378,7 +384,10 @@ function paddysun_ns_notify_send( $reply, $parent, $recipient ) {
 	if ( '' !== $unsub_url ) {
 		$header_site = str_replace( array( "\r", "\n" ), '', $site );
 		$header_host = (string) preg_replace( '/[<>\s]/', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
-		$headers = 'List-Unsubscribe: <' . $unsub_url . ">\r\nList-Id: " . $header_site . ' Comment Reply Notifications <paddysun-ns-reply-notify.' . ( '' !== $header_host ? $header_host : 'invalid' ) . '>';
+		/* 退订 URL 同样剥 CR/LF：当前来源（home_url + 固定参数）不可控换行，
+		 * 但这是该函数最后一个未做头注入防护的拼接出口，与上面口径保持一致。 */
+		$header_unsub = str_replace( array( "\r", "\n" ), '', $unsub_url );
+		$headers = 'List-Unsubscribe: <' . $header_unsub . ">\r\nList-Id: " . $header_site . ' Comment Reply Notifications <paddysun-ns-reply-notify.' . ( '' !== $header_host ? $header_host : 'invalid' ) . '>';
 	}
 
 	$ok = paddysun_ns_mail_deliver( $recipient, $subject, $html, paddysun_ns_mail_plain( $plain ), $headers );
@@ -388,7 +397,7 @@ function paddysun_ns_notify_send( $reply, $parent, $recipient ) {
 		 * 触发）已由 mail-smtp 的无条件钩子记过——发送记录最新一条 ok=false 且收件人、
 		 * 主题都与本次相同即视为已记，不双写；mail() 静默返回 false（PHPMailer 不抛
 		 * 异常、wp_mail_failed 不触发）与 pre_wp_mail 短路（熔断器）这类没有钩子记录
-		 * 的路径由这里兜底补一条。去重标记不回滚（见函数文档的取舍说明）。 */
+		 * 的路径由这里兜底补一条。去重标记已随发送结果回滚（见调用处）。 */
 		$last = paddysun_ns_mail_log_entries();
 		$last = isset( $last[0] ) && is_array( $last[0] ) ? $last[0] : array();
 		$already_logged = ! empty( $last )

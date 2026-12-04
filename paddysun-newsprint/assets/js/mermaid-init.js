@@ -75,9 +75,28 @@
 			for (var k = attrs.length - 1; k >= 0; k--) {
 				var name = attrs[k].name;
 				var value = String(attrs[k].value);
-				if (/^on/i.test(name) || /^javascript:/i.test(value.trim())) {
+				var v = value.trim();
+				/* on* 属性、javascript:/data:/blob: 伪协议一并拦截：
+				 * data:/blob: 可承载完整文档（use xlink:href 指向它等于
+				 * 引入未清洗内容），与 javascript: 同属协议黑名单。 */
+				if (/^on/i.test(name) || /^(javascript|vbscript|data|blob):/i.test(v)) {
+					all[j].removeAttribute(name);
+					continue;
+				}
+				/* <style> 内的外链 url()（http/data/blob，CSS 注入追踪/加载）
+				 * 剥除；内部片段引用 url(#id)（渐变、pattern fill）保留，
+				 * 正常图表外观不受影响。 */
+				if ((name === 'style' && /url\s*\(\s*['"]?\s*(https?:|data:|blob:)/i.test(value))) {
 					all[j].removeAttribute(name);
 				}
+			}
+		}
+		var styles = svg.querySelectorAll('style');
+		for (var m = 0; m < styles.length; m++) {
+			var css = styles[m].textContent || '';
+			/* 只替换外链 url()，url(#id) 内部引用保留（见上）。 */
+			if (/url\s*\(\s*['"]?\s*(https?:|data:|blob:)/i.test(css)) {
+				styles[m].textContent = css.replace(/url\s*\(\s*['"]?\s*(https?:|data:|blob:)[^)]*\)/gi, 'none');
 			}
 		}
 		return svg.outerHTML; // HTML 序列化：innerHTML 插入合法，保留 mermaid 结构

@@ -29,6 +29,14 @@ if ( is_array( $np_arch_data ) && isset( $np_arch_data['v'], $np_arch_data['html
 	return;
 }
 
+/* 重建互斥：没拿到锁时若有旧版本缓存（哪怕版本过期）先渲染旧的，
+ * 避免高并发下同一版本被多个请求并发全量重查（缓存击穿）。 */
+$np_arch_locked = paddysun_ns_index_rebuild_lock( $np_arch_key );
+if ( ! $np_arch_locked && is_array( $np_arch_data ) && isset( $np_arch_data['html'] ) ) {
+	echo $np_arch_data['html'];
+	return;
+}
+
 ob_start();
 
 global $wpdb;
@@ -257,7 +265,11 @@ foreach ( $np_tag_map as $np_tag_list ) {
 				'filter'   => 'raw',
 			)
 		);
-		$np_tag_links[ $np_tag_id ] = get_term_link( $np_tag_obj );
+		/* get_term_link 失败（词被并发删除、瘦对象非法等）返回 WP_Error，
+		 * 直接入表会让后续 esc_url 抛错、年历整段重建失败且 transient
+		 * 永不写回（等效缓存永久失效）。失败词跳过，链接退回标签档案页。 */
+		$np_tag_link = get_term_link( $np_tag_obj );
+		$np_tag_links[ $np_tag_id ] = is_wp_error( $np_tag_link ) ? home_url( '/tags/' ) : $np_tag_link;
 	}
 }
 
@@ -307,7 +319,7 @@ else :
 			<ul class="np-blogcats">
 				<?php foreach ( $blog_cats as $cat ) : ?>
 					<li class="np-blogcat">
-						<a class="np-blogcat__name" href="<?php echo esc_url( get_term_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
+						<a class="np-blogcat__name" href="<?php echo esc_url( is_wp_error( $np_cat_link = get_term_link( $cat ) ) ? '' : $np_cat_link ); ?>"><?php echo esc_html( $cat->name ); ?></a>
 						<span class="np-blogcat__meta">
 							<span class="np-blogcat__count">
 								<?php
@@ -338,7 +350,7 @@ else :
 					<ul class="np-blogtoptags">
 						<?php foreach ( $top_tags as $top_tag ) : ?>
 							<li class="np-blogtoptags__item">
-								<a class="np-chip" href="<?php echo esc_url( get_term_link( $top_tag ) ); ?>">#<?php echo esc_html( $top_tag->name ); ?></a>
+								<a class="np-chip" href="<?php echo esc_url( is_wp_error( $np_top_tag_link = get_term_link( $top_tag ) ) ? '' : $np_top_tag_link ); ?>">#<?php echo esc_html( $top_tag->name ); ?></a>
 								<span class="np-chip np-blogtoptags__count"><?php echo esc_html( number_format_i18n( (int) $top_tag->count ) ); ?></span>
 							</li>
 						<?php endforeach; ?>
@@ -458,4 +470,7 @@ set_transient(
 	),
 	10 * MINUTE_IN_SECONDS
 );
+if ( $np_arch_locked ) {
+	paddysun_ns_index_rebuild_unlock( $np_arch_key );
+}
 echo $np_arch_html;

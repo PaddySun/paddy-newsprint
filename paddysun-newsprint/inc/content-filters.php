@@ -559,8 +559,16 @@ function paddysun_ns_renumber_footnote_refs( $content ) {
 				$order[ $id ] = count( $order ) + 1;
 			}
 			$num = $order[ $id ];
-			// 首次出现保留（或补上）回链 id，后续出现去掉
+			// 首次出现保留（或补上）回链 id，后续出现去掉。static 状态按
+			// 文章分区：归档页连续渲染多篇时若不重置，第二篇起首引用的
+			// 回链 id 会被上一篇文章的同名脚注吃掉，跳回静默失效。
 			static $first = array();
+			static $first_post = null;
+			$np_fn_post_id = (int) get_the_ID();
+			if ( $np_fn_post_id !== $first_post ) {
+				$first       = array();
+				$first_post  = $np_fn_post_id;
+			}
 			if ( isset( $first[ $id ] ) ) {
 				$attrs = preg_replace( '/\s*id="[^"]*"/', '', $m[3] );
 			} else {

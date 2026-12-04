@@ -45,7 +45,13 @@ function paddysun_ns_md_safe_url( $url ) {
 	if ( '' !== $scheme && ! in_array( $scheme, array( 'http', 'https', 'mailto' ), true ) ) {
 		return '';
 	}
-	return str_replace( array( ' ', '(', ')' ), array( '%20', '%28', '%29' ), $url );
+	/* 换行/回车一并编码：HTML 属性中合法存在的换行进入 DOM 后会原样
+	 * 进入 `](dest)`，GFM 渲染时可断开链接或与后续文本拼成意外结构。 */
+	return str_replace(
+		array( "\r", "\n", "	", ' ', '(', ')' ),
+		array( '%0D', '%0A', '%09', '%20', '%28', '%29' ),
+		$url
+	);
 }
 
 /**
