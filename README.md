@@ -3,18 +3,19 @@
 ![版本 1.2.1](https://img.shields.io/badge/version-1.2.1-6b1f1f)
 ![WordPress 7.1+](https://img.shields.io/badge/WordPress-7.1%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
-![许可证 GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0-or--later-blue)
+![许可证 GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
 
 报纸风格的中文 WordPress 块主题：完整头版、双耳报头、三栏内容与适合长文的阅读排印。Markdown 写作流、KaTeX 公式、Mermaid 图表、代码高亮、失效图艺术品兜底；站点编辑器所见即所得，主题资产全部本地加载。1.2 起内置报纸风出站邮件模板（六类核心邮件适配器 +「外观 → 邮件」设置页）、评论回复通知（逐评论退订 + 确认页）与评论区「投递凭单」。
 
-完整功能清单与逐版更新日志在主题包内的 [paddysun-newsprint/readme.txt](paddysun-newsprint/readme.txt)；产品页与下载见 [www.paddysun.top/paddy-newsprint](https://www.paddysun.top/paddy-newsprint)；安全漏洞报告渠道见 [SECURITY.md](SECURITY.md)；许可证见 [LICENSE](LICENSE)（GPLv2 or later，本分发行使 GPLv3 选项）。
+**“实站”效果欢迎访问 [Paddy的个人博客](https://www.paddysun.top/)**
+
+完整功能清单与逐版更新日志在主题包内的 [paddysun-newsprint/readme.txt](paddysun-newsprint/readme.txt)；安全漏洞报告渠道见 [SECURITY.md](SECURITY.md)；许可证见 [LICENSE](LICENSE)（GPLv2 or later，本分发行使 GPLv3 选项）。
 
 ## 最新版本
 
 - **1.2.1**（2026/12/05）：[国内下载 · cos.paddysun.top](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.2.1.zip) / [GitHub Releases](https://github.com/PaddySun/paddy-newsprint/releases)
-- 文件名 `paddy-newsprint-1.2.1.zip`，5,458,447 字节、242 个主题文件，SHA-256 `fdf71d930583315816f7f84bea1f411164dc49e1efa44048421f3e3eb5ab047e`
-- 校验：`certutil -hashfile paddy-newsprint-1.2.1.zip SHA256`（Windows）或 `sha256sum paddy-newsprint-1.2.1.zip`
-- 安装：后台「外观 → 主题 → 上传主题」，包内目录 `paddysun-newsprint/`
+- 文件名 `paddy-newsprint-1.2.1.zip`，5,458,447 字节、242 个主题文件，SHA-256 `fdf7...047e`
+- 安装：wp-admin后台「外观 → 主题 → 上传主题」，包内目录 `paddysun-newsprint-*.zip`
 - 发布说明：[release/RELEASE-1.2.1.md](release/RELEASE-1.2.1.md)；完整更新日志见主题包内 readme.txt 的 Changelog 节；各历史版本的发布文档在 [release/](release/) 目录
 
 ## 效果展示
@@ -62,6 +63,10 @@
 ![评论区](docs/img/12-comment-section.webp)
 
 **评论区** —— 首字母铅印头像、层级折叠、字数统计入框；「记住」「回执」盖章式选项与提交反馈见主题「投递凭单」。
+
+![评论回复提醒邮件](docs/img/15-reply-mail.webp)
+
+**评论回复提醒邮件** ———— 和主题风格一致的内置邮件模板效果（各邮件客户端呈现效果会有差异）, 有评论待审核等邮件也有对应模板。
 
 ![档案馆 · /blog](docs/img/13-archive-page.webp)
 
