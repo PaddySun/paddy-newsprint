@@ -1,6 +1,6 @@
 # Paddy Newsprint
 
-![Paddy Newsprint 1.2.1 · 桌面 / 平板 / 手机三端](docs/img/cover.webp)
+![Paddy Newsprint · 生产站真实内容在桌面 / 平板 / 手机三端的自适应](docs/img/cover.webp)
 
 ![版本 1.2.1](https://img.shields.io/badge/version-1.2.1-6b1f1f)
 ![WordPress 7.1+](https://img.shields.io/badge/WordPress-7.1%2B-21759b?logo=wordpress&logoColor=white)
