@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PADDYSUN_NS_VERSION', '1.2.2' );
+define( 'PADDYSUN_NS_VERSION', '1.3.0' );
 define( 'PADDYSUN_NS_DIR', get_template_directory() );
 define( 'PADDYSUN_NS_URI', get_template_directory_uri() );
 
@@ -31,6 +31,7 @@ require_once PADDYSUN_NS_DIR . '/inc/email-style.php';
 require_once PADDYSUN_NS_DIR . '/inc/mail-settings.php';
 require_once PADDYSUN_NS_DIR . '/inc/mail-smtp.php';
 require_once PADDYSUN_NS_DIR . '/inc/comment-notify.php';
+require_once PADDYSUN_NS_DIR . '/inc/engagement.php';
 require_once PADDYSUN_NS_DIR . '/inc/login-style.php';
 require_once PADDYSUN_NS_DIR . '/inc/cache.php';
 
@@ -159,6 +160,38 @@ function paddysun_ns_assets() {
 						'busy'      => __( '投递中…', 'paddysun-newsprint' ),
 						'sending'   => __( '正在投递，请稍候…', 'paddysun-newsprint' ),
 						'needEmail' => __( '请先填写邮箱，回信才能送达。点此转到邮箱', 'paddysun-newsprint' ),
+					)
+				);
+			}
+
+			// 文章互动（v1.3.0）：点赞 / 分享 / 评论点赞 / 悬浮快捷栏。
+			// 仅公开文章页加载；密码文章不加载（按钮服务端也不输出）。
+			// aria-label 前缀随服务端渲染；JS 动态改的文案在这里注入。
+			if ( 'post' === $paddysun_post->post_type && '' === $paddysun_post->post_password ) {
+				wp_enqueue_script(
+					'paddysun-engagement',
+					PADDYSUN_NS_URI . '/assets/js/engagement.js',
+					array(),
+					PADDYSUN_NS_VERSION,
+					true
+				);
+				wp_localize_script(
+					'paddysun-engagement',
+					'PADDYSUN_ENGAGE',
+					array(
+						'restLike'    => esc_url_raw( rest_url( 'paddysun/v1/like' ) ),
+						'restRandom'  => esc_url_raw( rest_url( 'paddysun/v1/random-post' ) ),
+						'postId'      => (int) $paddysun_post->ID,
+						'permalink'   => esc_url_raw( get_permalink( $paddysun_post ) ),
+						'title'       => wp_strip_all_tags( get_the_title( $paddysun_post ) ),
+						'heartSvg'    => paddysun_ns_icon( 'heart' ),
+						'like'        => __( '点赞本文', 'paddysun-newsprint' ),
+						'unlike'      => __( '取消点赞', 'paddysun-newsprint' ),
+						'share'       => __( '分享本文', 'paddysun-newsprint' ),
+						'copied'      => __( '链接已复制', 'paddysun-newsprint' ),
+						'copyFail'    => __( '复制失败，请重试', 'paddysun-newsprint' ),
+						'commentLike' => __( '点赞这条来信', 'paddysun-newsprint' ),
+						'failed'      => __( '操作失败，请重试', 'paddysun-newsprint' ),
 					)
 				);
 			}

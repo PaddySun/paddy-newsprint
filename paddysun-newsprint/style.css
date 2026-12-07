@@ -4,7 +4,7 @@ Theme URI: https://www.paddysun.top/paddy-newsprint
 Author: Paddy
 Author URI: https://www.paddysun.top/about-us
 Description: 报纸风格的极简中文博客块主题。首页全量移植 Broadside 报纸版面（报头三件套、三栏头条、本期要目），文章页保持 Typora Newsprint 阅读体验；英文内容采用 Broadside 字体方案（Source Serif 4 / Libre Caslon / Unifraktur）。全部模板区块化，色板/字体/间距由 theme.json 提供，站点编辑器所见即所得。内置 KaTeX、Mermaid、代码高亮按需加载与一键复制 Markdown。零外部请求。
-Version: 1.2.2
+Version: 1.3.0
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -527,7 +527,8 @@ a.np-icon-link {
 }
 /* 桌面三栏共享高度预算：网格行的最小值必须为 0，防止右栏长文
    以 min-content 高度撑大整行。正文收缩裁切，两个阅读入口不收缩；
-   手机和平板不进入此规则，保持自然高度。 */
+   手机和平板不进入此规则（拆版后由 §10 的 max-height 钳制兜底，
+   防要目位长文整篇泄出）。 */
 @media (min-width: 1025px) {
     :root {
         --np-lead-clip: 820px;
@@ -2559,6 +2560,194 @@ pre .hljs-comment, pre .hljs-quote {
 }
 
 /* ============================================================
+   7.6 文章互动（v1.3.0）：点赞 / 分享 / 悬浮快捷栏 / 同版文章
+   图标为 Phosphor Regular 内联 SVG（.np-icon 基类见 §3），无文字
+   标签，语义由 aria-label 承担。渐进增强：容器挂 np-engage-boot
+   （display:none），engagement.js 就绪后补 np-engage--on 现身——
+   无 JS 零残留（np-copymd-boot 同机制）。
+   ============================================================ */
+.np-engage-boot {
+    display: none;
+}
+.np-engage-boot.np-engage--on {
+    display: flex;
+}
+
+/* 图标按钮基件：纸底描边小方（np-code-copy 视觉语言，hover 走 accent） */
+.np-engage__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--np-rule);
+    background: transparent;
+    color: var(--np-ink-muted, #3a3630);
+    cursor: pointer;
+    padding: 0;
+    transition: color var(--np-motion-dur) var(--np-motion-ease),
+        border-color var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-engage__btn .np-icon {
+    width: 14px;
+    height: 14px;
+    flex: none;
+}
+.np-engage__btn:hover,
+.np-engage__btn:focus-visible {
+    color: var(--np-accent);
+    border-color: var(--np-accent);
+}
+.np-engage__btn.is-busy {
+    opacity: 0.55;
+    pointer-events: none;
+}
+.np-engage__count {
+    font-family: var(--np-body);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.np-engage__count:empty {
+    display: none;
+}
+/* 已赞：变红 + 同一线稿填充为实心（风格仍属 Regular 家族） */
+.np-engage__btn.is-liked,
+.np-clike.is-liked {
+    color: var(--np-accent);
+    border-color: var(--np-accent);
+}
+.np-engage__btn.is-liked .np-icon,
+.np-clike.is-liked .np-icon {
+    fill: currentColor;
+}
+
+/* 署名行小按钮组（标题旁） */
+.np-engage--byline {
+    align-items: center;
+    gap: 10px;
+}
+.np-engage--byline .np-engage__btn {
+    height: 26px;
+    padding: 0 9px;
+}
+.np-engage--byline .np-engage__count {
+    font-size: 12.5px;
+}
+
+/* 悬浮快捷栏：右下角视口贴边（right 18 / bottom 24），与右侧悬浮目录/
+   广告位（--np-rail-right 内收 ≥78px）横向天然错位互不遮盖；若二者仍侵入
+   栏区，engagement.js 量测后向左推开（封顶 25vw 防跨进正文）。
+   ≥1400px（--np-measure-wide 档）才显示：更窄的版心外边距放不下 44px 栏。
+   默认整栏 display:none（须压过上方 .np-engage-boot.np-engage--on 的
+   flex，故带三段类名并置于其后），窄屏零残留。 */
+.np-rail.np-engage-boot.np-engage--on {
+    position: fixed;
+    right: 18px;
+    bottom: 24px;
+    z-index: 90;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    display: flex;
+}
+@media (max-width: 1399px) {
+    .np-rail.np-engage-boot.np-engage--on {
+        display: none;
+    }
+}
+/* 栏内点赞：图标上、计数下（tabular-nums 小号），与署名行同源同步 */
+.np-rail__like {
+    flex-direction: column;
+    height: auto;
+    padding: 7px 0 5px;
+    gap: 2px;
+}
+.np-rail__like .np-icon {
+    width: 16px;
+    height: 16px;
+}
+.np-rail__like .np-engage__count {
+    font-size: 10.5px;
+    line-height: 1;
+}
+.np-rail__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--np-rule);
+    background: var(--np-paper, #f4efe4);
+    color: var(--np-ink-muted, #3a3630);
+    cursor: pointer;
+    text-decoration: none;
+    transition: color var(--np-motion-dur) var(--np-motion-ease),
+        border-color var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-rail__btn .np-icon {
+    width: 18px;
+    height: 18px;
+}
+.np-rail__btn:hover,
+.np-rail__btn:focus-visible {
+    color: var(--np-accent);
+    border-color: var(--np-accent);
+}
+.np-rail__btn.is-busy {
+    opacity: 0.55;
+    pointer-events: none;
+}
+/* 回到顶部：滚深才现；常驻占位（visibility 而非 display），现身不推移
+   其他按钮（站长 2026-12-07 口径）。 */
+.np-rail__top {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-rail.np-rail--armed .np-rail__top {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 评论点赞：来往动作行内的无文字小按钮（ghost 色，hover/已赞 accent） */
+.np-clike {
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    background: none;
+    padding: 2px;
+    color: var(--np-ink-ghost, #6b645a);
+    cursor: pointer;
+    transition: color var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-clike .np-icon {
+    width: 14px;
+    height: 14px;
+}
+.np-clike:hover,
+.np-clike:focus-visible {
+    color: var(--np-accent);
+}
+.np-clike.is-busy {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+/* 同版文章（评论区后）：条目样式全量复用 /blog 年历清单
+   .np-blogyear / .np-blogitem（§6b）；宽度与文章栏同轨（镜像
+   .np-article 的 --np-measure / --np-measure-wide 双档），不做整版横跨。 */
+.np-related {
+    margin: 40px auto 0;
+    max-width: var(--np-measure);
+}
+@media only screen and (min-width: 1400px) {
+    .np-related {
+        max-width: var(--np-measure-wide);
+    }
+}
+
+/* ============================================================
    8. 文章尾部：标签 / 复制按钮 / 上下篇
    ============================================================ */
 .np-article__footer {
@@ -3766,6 +3955,12 @@ img.local-avatar {
         border-top: 1px solid var(--np-rule);
         margin-top: 24px;
         padding-top: 24px;
+    }
+    /* 拆版后桌面定高预算解除：要目侧栏正文（np-aside-body 设计即全量正文，
+     * block-hooks §2）在自然流下会整篇泄出（万字周报级实锤）。钳为预告高度，
+     * 「读这篇文章 →」在 body 之外不受影响。 */
+    .np-lead__aside aside.np-aside .np-aside__body {
+        max-height: 15em;
     }
     .np-sections .wp-block-term-template {
         grid-template-columns: repeat(2, 1fr);

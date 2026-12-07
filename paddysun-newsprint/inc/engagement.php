@@ -1,0 +1,259 @@
+<?php
+/**
+ * Paddysun Newsprint — 文章互动层（v1.3.0）：点赞 / 分享 / 悬浮快捷栏 / 同版文章。
+ *
+ * 五件事：
+ * 1. Phosphor Regular 内联图标表（paddysun_ns_icon）：无文字标签图标，
+ *    语义由宿主 aria-label 承担；零请求（与 header/footer 复制按钮同模式）。
+ * 2. 文章互动按钮（paddysun_ns_engage_buttons）：标题署名行与评论区上方两处
+ *    同源渲染，服务端带初始计数（data-np-count）；容器挂 np-engage-boot，
+ *    engagement.js 就绪后现身（np-copymd-boot 同款渐进增强，无 JS 零残留）。
+ * 3. 右下悬浮快捷栏（paddysun_ns_engage_rail）：回主页 / 随机换一篇 / 去读者
+ *    来信 / 点赞 / 分享 / 回到顶部（滚深才现，常驻占位不推移他钮；视口贴边
+ *    与右侧悬浮目录/广告位天然错位，侵入即 JS 推开）。
+ * 4. REST 端点（命名空间沿 paddysun/v1）：
+ *      POST /like         匿名点赞切换（delta=+1/-1），计数落 _paddysun_ns_likes
+ *      GET  /random-post  随机已发布文章 permalink（排除当前篇）
+ *    匿名写无 nonce 为主题既有口径（缓存页），校验靠 kind 白名单 + absint +
+ *    delta 白名单 + 对象公开性；计数 clamp >= 0。点赞是互动数据，**不推
+ *    content stamp**——初始计数在边缘缓存里滞后（s-maxage 600）为接受口径，
+ *    点击反馈是即时的（本地）。
+ * 5. 同版文章（评论区后）由 patterns/article-related.php 自跑 WP_Query 直出
+ *    （/blog 年历清单样式，首个分类最近 3 篇排除自身），无过滤器参与。
+ *
+ * @package Paddysun_Newsprint
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const PADDYSUN_NS_LIKE_META = '_paddysun_ns_likes';
+
+/* ------------------------------------------------------------
+ * 1. 图标表（Phosphor Regular，MIT，见 resource-licenses.json）
+ * ---------------------------------------------------------- */
+
+/**
+ * 内联装饰图标。纯装饰（aria-hidden），语义由调用方的 aria-label 承担。
+ *
+ * @param string $name heart|share-network|house-line|shuffle|chat-circle-text|arrow-up|check。
+ * @return string SVG 片段，未知名称返回空串。
+ */
+function paddysun_ns_icon( $name ) {
+	static $icons = null;
+	if ( null === $icons ) {
+		$icons = array(
+		'heart' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M128,224S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32a54,54,0,0,1,54,54C232,168,128,224,128,224Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+		'share-network' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><circle cx="64" cy="128" r="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="176" cy="200" r="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="176" cy="56" r="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="149.09" y1="73.3" x2="90.91" y2="110.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="90.91" y1="145.3" x2="149.09" y2="182.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+		'house-line' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><line x1="16" y1="216" x2="240" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="152 216 152 152 104 152 104 216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="40" y1="116.69" x2="40" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="216" y1="216" x2="216" y2="116.69" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M24,132.69l98.34-98.35a8,8,0,0,1,11.32,0L232,132.69" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+		'shuffle' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M32,72H55.06a64,64,0,0,1,52.08,26.8l41.72,58.4A64,64,0,0,0,200.94,184H232" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="208 48 232 72 208 96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="208 160 232 184 208 208" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M147.66,100.47l1.2-1.67A64,64,0,0,1,200.94,72H232" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,184H55.06a64,64,0,0,0,52.08-26.8l1.2-1.67" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+		'chat-circle-text' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><line x1="96" y1="112" x2="160" y2="112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="96" y1="144" x2="160" y2="144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M79.93,211.11a96,96,0,1,0-35-35h0L32.42,213.46a8,8,0,0,0,10.12,10.12l37.39-12.47Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+		'arrow-up' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><line x1="128" y1="216" x2="128" y2="40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="56 112 128 40 200 112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+		'check' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><polyline points="40 144 96 200 224 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+		);
+	}
+	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
+}
+
+/* ------------------------------------------------------------
+ * 2. 文章互动按钮（标题旁 byline / 评论区上方 bar 两处同源）
+ * ---------------------------------------------------------- */
+
+/**
+ * 点赞 + 分享按钮组。初始计数服务端渲染（边缘缓存下最多滞后一个缓存窗口，
+ * 点击反馈为本地即时）；无 JS 时容器整体不输出（boot 机制，见文件头）。
+ *
+ * @param string $context byline|bar。
+ * @return string HTML，非公开文章返回空串。
+ */
+function paddysun_ns_engage_buttons( $context = 'bar' ) {
+	$post_id = get_the_ID();
+	$post    = $post_id ? get_post( $post_id ) : null;
+	if ( ! $post || 'post' !== $post->post_type || '' !== $post->post_password || 'publish' !== $post->post_status ) {
+		return '';
+	}
+	$count = (int) get_post_meta( $post_id, PADDYSUN_NS_LIKE_META, true );
+	$html  = '<div class="np-engage np-engage--' . esc_attr( $context ) . ' np-engage-boot" data-np-post="' . (int) $post_id . '">';
+	$html .= '<button type="button" class="np-engage__btn np-engage__like" data-np-count="' . (int) $count . '" aria-pressed="false" aria-label="' . esc_attr__( '点赞本文', 'paddysun-newsprint' ) . '">'
+		. paddysun_ns_icon( 'heart' )
+		. '<span class="np-engage__count">' . ( $count > 0 ? (int) $count : '' ) . '</span>'
+		. '</button>';
+	$html .= '<button type="button" class="np-engage__btn np-engage__share" aria-label="' . esc_attr__( '分享本文', 'paddysun-newsprint' ) . '">'
+		. paddysun_ns_icon( 'share-network' )
+		. '</button>';
+	$html .= '</div>';
+	return $html;
+}
+
+/* ------------------------------------------------------------
+ * 3. 左侧悬浮快捷栏（回主页 / 随机换一篇 / 去读者来信 / 回到顶部）
+ * ---------------------------------------------------------- */
+
+/**
+ * 悬浮快捷栏。house-line 是纯链接（无 JS 也可用，但整栏受 boot 门控，
+ * 无 JS 时不出现）；回到顶部按钮由 CSS 默认隐藏、JS 在滚深后给栏加
+ * np-rail--armed 现身（悬浮目录 armed 同款）。
+ *
+ * @return string HTML，非公开文章返回空串。
+ */
+function paddysun_ns_engage_rail() {
+	$post_id = get_the_ID();
+	$post    = $post_id ? get_post( $post_id ) : null;
+	if ( ! $post || 'post' !== $post->post_type || '' !== $post->post_password || 'publish' !== $post->post_status ) {
+		return '';
+	}
+	$count = (int) get_post_meta( $post_id, PADDYSUN_NS_LIKE_META, true );
+	$html = '<nav class="np-rail np-engage-boot" aria-label="' . esc_attr__( '文章快捷操作', 'paddysun-newsprint' ) . '">';
+	$html .= '<a class="np-rail__btn np-rail__home" href="' . esc_url( home_url( '/' ) ) . '" aria-label="' . esc_attr__( '回到主页', 'paddysun-newsprint' ) . '">' . paddysun_ns_icon( 'house-line' ) . '</a>';
+	$html .= '<button type="button" class="np-rail__btn np-rail__random" aria-label="' . esc_attr__( '随机换一篇', 'paddysun-newsprint' ) . '">' . paddysun_ns_icon( 'shuffle' ) . '</button>';
+	$html .= '<button type="button" class="np-rail__btn np-rail__tocomments" aria-label="' . esc_attr__( '去读者来信', 'paddysun-newsprint' ) . '">' . paddysun_ns_icon( 'chat-circle-text' ) . '</button>';
+	// 点赞/分享与署名行按钮同类（np-engage__like/__share），engagement.js 自动同源同步
+	$html .= '<button type="button" class="np-rail__btn np-rail__like np-engage__like" data-np-count="' . (int) $count . '" aria-pressed="false" aria-label="' . esc_attr__( '点赞本文', 'paddysun-newsprint' ) . '">'
+		. paddysun_ns_icon( 'heart' )
+		. '<span class="np-engage__count">' . ( $count > 0 ? (int) $count : '' ) . '</span>'
+		. '</button>';
+	$html .= '<button type="button" class="np-rail__btn np-rail__share np-engage__share" aria-label="' . esc_attr__( '分享本文', 'paddysun-newsprint' ) . '">' . paddysun_ns_icon( 'share-network' ) . '</button>';
+	// 回到顶部：常驻占位（visibility 而非 display），现身不推移其他按钮
+	$html .= '<button type="button" class="np-rail__btn np-rail__top" aria-label="' . esc_attr__( '回到顶部', 'paddysun-newsprint' ) . '">' . paddysun_ns_icon( 'arrow-up' ) . '</button>';
+	$html .= '</nav>';
+	return $html;
+}
+
+/* ------------------------------------------------------------
+ * 4. REST 端点
+ * ---------------------------------------------------------- */
+
+/**
+ * 注册 REST 路由（命名空间沿 paddysun/v1，先例 markdown-support.php）。
+ */
+function paddysun_ns_register_engagement_rest() {
+	register_rest_route(
+		'paddysun/v1',
+		'/like',
+		array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'permission_callback' => '__return_true', // 匿名点赞：校验在回调内（公开写，无登录态可验）
+			'callback'            => 'paddysun_ns_rest_like',
+			'args'                => array(
+				'kind'  => array(
+					'required'          => true,
+					'validate_callback' => function ( $p ) {
+						return is_string( $p ) && in_array( $p, array( 'post', 'comment' ), true );
+					},
+				),
+				'id'    => array(
+					'required'          => true,
+					'validate_callback' => function ( $p ) {
+						return is_numeric( $p ) && (int) $p > 0;
+					},
+				),
+				'delta' => array(
+					'required'          => true,
+					'validate_callback' => function ( $p ) {
+						return 1 === $p || -1 === $p;
+					},
+				),
+			),
+		)
+	);
+	register_rest_route(
+		'paddysun/v1',
+		'/random-post',
+		array(
+			'methods'             => WP_REST_Server::READABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => 'paddysun_ns_rest_random_post',
+			'args'                => array(
+				'exclude' => array(
+					'required'          => false,
+					'validate_callback' => function ( $p ) {
+						return is_numeric( $p );
+					},
+				),
+			),
+		)
+	);
+}
+add_action( 'rest_api_init', 'paddysun_ns_register_engagement_rest' );
+
+/**
+ * 点赞切换：kind + id + delta(+1/-1)。计数只增减、clamp >= 0；
+ * 并发下读改写极端情况可能丢一次计数（匿名点赞容忍，见文件头口径）。
+ */
+function paddysun_ns_rest_like( WP_REST_Request $request ) {
+	$kind  = $request->get_param( 'kind' );
+	$id    = (int) $request->get_param( 'id' );
+	$delta = (int) $request->get_param( 'delta' );
+	$delta = ( $delta < 0 ) ? -1 : 1;
+
+	if ( 'post' === $kind ) {
+		$post = get_post( $id );
+		if ( ! $post || 'post' !== $post->post_type || 'publish' !== $post->post_status || '' !== $post->post_password ) {
+			// 非公开一律 404，不泄露存在性差异（同 markdown 端点口径）
+			return new WP_Error( 'paddysun_not_found', __( '内容不存在或未公开', 'paddysun-newsprint' ), array( 'status' => 404 ) );
+		}
+		$count = (int) get_post_meta( $id, PADDYSUN_NS_LIKE_META, true );
+		$count = max( 0, $count + $delta );
+		update_post_meta( $id, PADDYSUN_NS_LIKE_META, $count );
+	} else {
+		$comment = get_comment( $id );
+		if ( ! $comment || '1' !== (string) $comment->comment_approved ) {
+			return new WP_Error( 'paddysun_not_found', __( '内容不存在或未公开', 'paddysun-newsprint' ), array( 'status' => 404 ) );
+		}
+		$parent = get_post( $comment->comment_post_ID );
+		if ( ! $parent || 'publish' !== $parent->post_status || '' !== $parent->post_password || 'post' !== $parent->post_type ) {
+			return new WP_Error( 'paddysun_not_found', __( '内容不存在或未公开', 'paddysun-newsprint' ), array( 'status' => 404 ) );
+		}
+		$count = (int) get_comment_meta( $id, PADDYSUN_NS_LIKE_META, true );
+		$count = max( 0, $count + $delta );
+		update_comment_meta( $id, PADDYSUN_NS_LIKE_META, $count );
+	}
+
+	nocache_headers();
+	return rest_ensure_response(
+		array(
+			'kind'  => $kind,
+			'id'    => $id,
+			'count' => $count,
+		)
+	);
+}
+
+/**
+ * 随机已发布文章（排除当前篇）。每次请求结果不同，no-store；
+ * 全站无可选文章时 404（客户端保持原状即可）。
+ */
+function paddysun_ns_rest_random_post( WP_REST_Request $request ) {
+	$exclude = absint( $request->get_param( 'exclude' ) );
+
+	$pick = function ( $not_in ) {
+		$q = new WP_Query(
+			array(
+				'post_type'           => 'post',
+				'post_status'         => 'publish',
+				'has_password'        => false,
+				'ignore_sticky_posts' => true,
+				'orderby'             => 'rand',
+				'posts_per_page'      => 1,
+				'fields'              => 'ids',
+				'post__not_in'        => $not_in,
+				'no_found_rows'       => true,
+			)
+		);
+		return empty( $q->posts ) ? 0 : (int) $q->posts[0];
+	};
+
+	$target = $pick( $exclude ? array( $exclude ) : array() );
+	if ( ! $target && $exclude ) {
+		// 全站只剩当前一篇时不排除，回到它自身（跳转无环：同为当前页）
+		$target = $pick( array() );
+	}
+	if ( ! $target ) {
+		return new WP_Error( 'paddysun_not_found', __( '没有可选文章', 'paddysun-newsprint' ), array( 'status' => 404 ) );
+	}
+
+	nocache_headers();
+	return rest_ensure_response( array( 'link' => get_permalink( $target ) ) );
+}
+

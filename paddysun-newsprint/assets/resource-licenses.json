@@ -1097,9 +1097,10 @@
       "version": "Owner-provided regular SVG collection; copyright 2020-2024",
       "license": "MIT",
       "package_files": [
-        "parts/header.html",
+        "inc/block-hooks.php",
+        "inc/engagement.php",
         "parts/footer.html",
-        "inc/block-hooks.php"
+        "parts/header.html"
       ],
       "notice_files": [
         "assets/vendor/licenses/Phosphor-Icons-LICENSE.txt"
@@ -1107,6 +1108,42 @@
       "source_url": "https://github.com/phosphor-icons/core",
       "verification": "Four inline instances match the owner-provided regular magnifying-glass/rss/copy SVG shapes after documented transparent-canvas removal and accessibility attributes; source LICENSE 2020-2024 copied byte-for-byte. No exact release tag asserted.",
       "source_files": [
+        {
+          "name": "arrow-up",
+          "sha256": "321e7212c4bbedf50b722f20297d542d690c61dc7020fdbc5943032853e32e08",
+          "theme_file": "inc/engagement.php",
+          "inline_sha256": "66908948413b4355aa5321aca0f9250a76459d16710798ec5f9f1dcf71191992"
+        },
+        {
+          "name": "chat-circle-text",
+          "sha256": "cd26439caf0ee49f3a1ee43e87ee0d1a159c691073b3a69a7ff4d2a151c86dbb",
+          "theme_file": "inc/engagement.php",
+          "inline_sha256": "a18c3fb21fcb096fc2b89a40e36ca19ea84155e3e358bf9b6b8383918b4cd542"
+        },
+        {
+          "name": "check",
+          "sha256": "2afa6a97dfaa9354fba2e0e84b06ce693fe9ba791472521def5e71091a394100",
+          "theme_file": "inc/engagement.php",
+          "inline_sha256": "21770769147795715cbf7a9dd6e7feef4fc2ffba4f1aa8d3e12f9a0f9637b3cf"
+        },
+        {
+          "name": "copy.svg",
+          "sha256": "5136c6812c724bd039676e54062f6050ea3ef7ebfdd130f6830cf0ec7ddde0e0",
+          "theme_file": "inc/block-hooks.php",
+          "inline_sha256": "24eb1f195c414bf6087b28de71e296ec9abd43990a3fb0b963f6be7f0e826834"
+        },
+        {
+          "name": "heart",
+          "sha256": "22a4e028f8bc5011a2a05a89b461a79c8c8c50b0348bf15bb1035f7b522b21e1",
+          "theme_file": "inc/engagement.php",
+          "inline_sha256": "f42a199a7047d7836208ac9ce30e7f7c3f014f21df03cbfbde9c2463304c9f57"
+        },
+        {
+          "name": "house-line",
+          "sha256": "ea836649c0468d217b8ad2ad6c3acf3f60597a9dc1cbbd2727d232753fb53f5c",
+          "theme_file": "inc/engagement.php",
+          "inline_sha256": "fd58fba88d15ddf27637a3e35b3bab3712a6cbd42a385c79a9d4f56bc1ef3e1e"
+        },
         {
           "name": "magnifying-glass.svg",
           "sha256": "e452276c3688e173398bf25c798c5a65bdee08616fe119a0e4fae0e41c3b32f5",
@@ -1116,20 +1153,20 @@
         {
           "name": "rss.svg",
           "sha256": "b44710f30a0a1f3d6c9d1eec7a199011532ef19e4545b82ecd2ebd2fda70bd02",
-          "theme_file": "parts/header.html",
-          "inline_sha256": "b63f4eafdb31312e5b526ff0f09e20c9d00890fabca7f222acb850b90ed13fe3"
-        },
-        {
-          "name": "rss.svg",
-          "sha256": "b44710f30a0a1f3d6c9d1eec7a199011532ef19e4545b82ecd2ebd2fda70bd02",
           "theme_file": "parts/footer.html",
           "inline_sha256": "b63f4eafdb31312e5b526ff0f09e20c9d00890fabca7f222acb850b90ed13fe3"
         },
         {
-          "name": "copy.svg",
-          "sha256": "5136c6812c724bd039676e54062f6050ea3ef7ebfdd130f6830cf0ec7ddde0e0",
-          "theme_file": "inc/block-hooks.php",
-          "inline_sha256": "24eb1f195c414bf6087b28de71e296ec9abd43990a3fb0b963f6be7f0e826834"
+          "name": "share-network",
+          "sha256": "1115a39e45d4834a17015b7a830ab4b5b6aa2f7608176547304cffbd23f67aac",
+          "theme_file": "inc/engagement.php",
+          "inline_sha256": "e9cb66c6de6cf54243b9e011eb5ad739d6fca1da5387933d752a5fef1e560873"
+        },
+        {
+          "name": "shuffle",
+          "sha256": "2c16de67224ce5cb0a92dbd68ffbec67e31bbb391b1be038ea9964854bb3c3fd",
+          "theme_file": "inc/engagement.php",
+          "inline_sha256": "02b4ec4284772c3270aa9b37281b2792008e2ec53f776069783a3bacde76a135"
         }
       ]
     },
@@ -2087,8 +2124,13 @@
     },
     {
       "path": "inc/content-filters.php",
-      "bytes": 30626,
-      "sha256": "dfef9b856e38d474b9738531c97e967964299d9de76ed5cfd3438f1e6c26c7ea"
+      "bytes": 32004,
+      "sha256": "0a5a5b2bb9b72aa3bcc0ee033da34d00bc7c31e81456782bc0e84f37a53935a4"
+    },
+    {
+      "path": "inc/engagement.php",
+      "bytes": 15661,
+      "sha256": "6a54457037f4f5c130608c0037c6414f573b8393649cb71ff1ab20434c7d4ca9"
     },
     {
       "path": "parts/footer.html",
@@ -2107,8 +2149,8 @@
     },
     {
       "path": "readme.txt",
-      "bytes": 49874,
-      "sha256": "a0a483fe88e711ed8f950402aacd2cc3fd92ae436f3c62834319c579fa7c744e"
+      "bytes": 54064,
+      "sha256": "7ff5c11d9e9cd518cf919684a071b82521aa8a6777d11fb03bcd3bae202cdc9a"
     },
     {
       "path": "screenshot.png",

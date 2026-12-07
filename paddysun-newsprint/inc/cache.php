@@ -116,10 +116,15 @@ add_filter( 'comment_post_redirect', 'paddysun_ns_comment_post_redirect', 10, 2 
 /**
  * 全站内容验证时间（Last-Modified 原料，请求内静态缓存）。
  *
- * 取三者最大：最新已发布 post/page 的修改时间、最新**已批准评论**时间、
- * 单调内容戳记（paddysun_ns_stamp，内容/词表/评论事件时推进，只增不减）。
+ * 取四者最大：最新已发布 post/page 的修改时间、最新**已批准评论**时间、
+ * 单调内容戳记（paddysun_ns_stamp，内容/词表/评论事件时推进，只增不减）、
+ * 主题 style.css 的文件时间（v1.3.0 起）。
  * 评论必须纳入：单篇页的评论区由服务端渲染，若仅看 post_modified，
  * 发文后的新评论会被条件请求 304 挡住（1.1.1 线上缺陷）。
+ * 主题文件时间必须纳入：主题部署/升级不写库，旧 Last-Modified 会让
+ * 浏览器与 CDN 继续持有旧 HTML（304），新版样式与结构到不了访客——
+ * style.css 每次发布必被覆盖，其 mtime 即「本次部署时间」的天然锚点，
+ * 部署即自失效，无需人工 purge。
  *
  * @return string GMT 格式时间，如 "Wed, 15 Oct 2026 15:34:50 GMT"。
  */
@@ -139,7 +144,9 @@ function paddysun_ns_edge_last_modified() {
 		 WHERE comment_approved = '1'"
 	);
 	$stamp       = get_option( 'paddysun_ns_stamp' );
-	$candidates  = array_filter( array( $post_max, $comment_max, $stamp ) );
+	$css_mtime   = @filemtime( PADDYSUN_NS_DIR . '/style.css' );
+	$theme_time  = $css_mtime ? gmdate( 'Y-m-d H:i:s', (int) $css_mtime ) : null;
+	$candidates  = array_filter( array( $post_max, $comment_max, $stamp, $theme_time ) );
 	$raw         = $candidates ? max( $candidates ) : gmdate( 'Y-m-d H:i:s' );
 	$last_modified = mysql2date( 'D, d M Y H:i:s', $raw, false ) . ' GMT';
 	return $last_modified;

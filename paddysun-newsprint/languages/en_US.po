@@ -1677,12 +1677,12 @@ msgstr "Older post"
 
 #: patterns/article-header.php
 msgctxt "Pattern title"
-msgid "文章头（眉题 / 标题 / 署名行 + 复制 MD）"
+msgid "文章头（眉题 / 标题 / 署名行 + 复制 MD + 点赞分享）"
 msgstr "Article header (kicker / title / byline + Copy MD)"
 
 #: patterns/article-header.php
 msgctxt "Pattern description"
-msgid "Typora Newsprint 文章头：分类眉题、底线标题，署名行（日期 · 作者 · 阅读时间）右侧带浅色「复制 MD」小按钮；署名行下方为特色题图（无图自动不输出，0.10.4 站长反馈补）。"
+msgid "Typora Newsprint 文章头：分类眉题、底线标题，署名行（日期 · 作者 · 阅读时间）右侧工具组带「复制 MD」小按钮与点赞/分享图标按钮（v1.3.0）；署名行下方为特色题图（无图自动不输出，0.10.4 站长反馈补）。"
 msgstr "The Typora Newsprint article header: category kicker, ruled title, byline (date · author · reading time) with a light Copy MD button on the right; the featured image sits below the byline (omitted automatically when absent — added per the site owner's 0.10.4 feedback)."
 
 #: patterns/article-header.php:42
@@ -2160,3 +2160,78 @@ msgstr "Notice dialog"
 msgctxt "Style variation name"
 msgid "素白（高对比印张）"
 msgstr "Plain white (high-contrast print)"
+#: inc/engagement.php
+msgid "点赞本文"
+msgstr "Like this article"
+
+#: inc/engagement.php
+msgid "分享本文"
+msgstr "Share this article"
+
+#: inc/engagement.php
+msgid "文章快捷操作"
+msgstr "Article shortcuts"
+
+#: inc/engagement.php
+msgid "回到主页"
+msgstr "Back to home"
+
+#: inc/engagement.php
+msgid "随机换一篇"
+msgstr "Random article"
+
+#: inc/engagement.php
+msgid "去读者来信"
+msgstr "Go to letters"
+
+#: inc/engagement.php
+msgid "回到顶部"
+msgstr "Back to top"
+
+#: inc/engagement.php
+msgid "内容不存在或未公开"
+msgstr "Content not found or not public"
+
+#: inc/engagement.php
+msgid "没有可选文章"
+msgstr "No articles to pick"
+
+#: patterns/article-related.php
+msgid "同版文章"
+msgstr "More in this section"
+
+#: functions.php
+msgid "取消点赞"
+msgstr "Remove like"
+
+#: functions.php
+msgid "链接已复制"
+msgstr "Link copied"
+
+#: functions.php
+msgid "点赞这条来信"
+msgstr "Like this letter"
+
+#: functions.php
+msgid "操作失败，请重试"
+msgstr "Action failed, please retry"
+
+#: patterns/article-related.php
+msgid "同版文章（评论区后）"
+msgstr "Related articles (after comments)"
+
+
+#: patterns/article-rail.php
+msgctxt "Pattern title"
+msgid "文章悬浮快捷栏"
+msgstr "Article shortcut rail"
+
+#: patterns/article-rail.php
+msgctxt "Pattern description"
+msgid "文章页右下悬浮快捷栏（≥1400px 显示）：回到主页 / 随机换一篇 / 去读者来信 / 点赞 / 分享 / 回到顶部（滚深现身、常驻占位不推移他钮；视口贴边与右侧目录/广告天然错位）。服务端渲染自 inc/engagement.php §3，np-engage-boot 渐进增强（无 JS 整体不输出）。注意：快捷栏 markup 必须经 .php pattern 输出——.html 模板内的 PHP 不执行。"
+msgstr "Bottom-right floating shortcut rail (shown at 1400px and up): back to home, random article, go to letters, like, share, and back to top (revealed after deep scrolling, always reserving its slot; hugs the viewport edge so it never collides with the floating table of contents or the ad rail)."
+
+#: patterns/article-related.php
+msgctxt "Pattern description"
+msgid "评论区之后的「同版文章」：当前文章首个分类的最近 3 篇（排除自身、置顶不优先），/blog 年历清单样式（np-blogyear__list：编号 + 标题 + 日期，规线分隔）。自跑 WP_Query 直出 wp:html（blog-archive 同款做法）；当前文章无分类或无可选文章时整块不输出。"
+msgstr "Related articles after the comments: the 3 latest posts in the current article's first category (self excluded, sticky ignored), rendered in the same numbered year-almanac list style as the /blog archive. Skipped entirely when the article has no category or nothing to list."
