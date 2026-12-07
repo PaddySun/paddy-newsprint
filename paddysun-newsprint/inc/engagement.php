@@ -14,7 +14,7 @@
  * 4. REST 端点（命名空间沿 paddysun/v1）：
  *      POST /like         匿名点赞切换（delta=+1/-1），计数落 _paddysun_ns_likes
  *      GET  /random-post  随机已发布文章 permalink（排除当前篇）
- *    匿名写无 nonce 为主题既有口径（缓存页），校验靠 kind 白名单 + absint +
+ *    匿名写使用页面 nonce 和轻量 IP 限流；校验靠 kind 白名单 + 正整数 ID +
  *    delta 白名单 + 对象公开性；计数 clamp >= 0。点赞是互动数据，**不推
  *    content stamp**——初始计数在边缘缓存里滞后（s-maxage 600）为接受口径，
  *    点击反馈是即时的（本地）。
@@ -29,6 +29,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const PADDYSUN_NS_LIKE_META = '_paddysun_ns_likes';
+
+/**
+ * REST 参数必须是明确的十进制正整数，避免 is_numeric() 的隐式截断。
+ */
+function paddysun_ns_is_positive_decimal_id( $value ) {
+	return ( is_int( $value ) && $value > 0 )
+		|| ( is_string( $value ) && preg_match( '/^[1-9][0-9]*$/', $value ) );
+}
+
+/**
+ * 点赞只接受两个明确的增量值；REST query/form 参数通常是字符串。
+ */
+function paddysun_ns_is_valid_like_delta( $value ) {
+	return 1 === $value || -1 === $value || '1' === $value || '-1' === $value;
+}
 
 /* ------------------------------------------------------------
  * 1. 图标表（Phosphor Regular，MIT，见 resource-licenses.json）
@@ -198,13 +213,13 @@ function paddysun_ns_register_engagement_rest() {
 				'id'    => array(
 					'required'          => true,
 					'validate_callback' => function ( $p ) {
-						return is_numeric( $p ) && (int) $p > 0;
+						return paddysun_ns_is_positive_decimal_id( $p );
 					},
 				),
 				'delta' => array(
 					'required'          => true,
 					'validate_callback' => function ( $p ) {
-						return 1 === $p || -1 === $p;
+						return paddysun_ns_is_valid_like_delta( $p );
 					},
 				),
 			),
@@ -221,7 +236,7 @@ function paddysun_ns_register_engagement_rest() {
 				'exclude' => array(
 					'required'          => false,
 					'validate_callback' => function ( $p ) {
-						return is_numeric( $p );
+						return '' === $p || paddysun_ns_is_positive_decimal_id( $p );
 					},
 				),
 			),
@@ -235,6 +250,18 @@ add_action( 'rest_api_init', 'paddysun_ns_register_engagement_rest' );
  * 并发下读改写极端情况可能丢一次计数（匿名点赞容忍，见文件头口径）。
  */
 function paddysun_ns_rest_like( WP_REST_Request $request ) {
+	$nonce = $request->get_header( 'X-WP-Nonce' );
+	if ( ! $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+		return new WP_Error( 'paddysun_invalid_nonce', __( '请求已过期，请刷新页面后重试。', 'paddysun-newsprint' ), array( 'status' => 403 ) );
+	}
+
+	$rate_key = 'paddysun_like_rate_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' ) );
+	$rate     = (int) get_transient( $rate_key );
+	if ( $rate >= 30 ) {
+		return new WP_Error( 'paddysun_rate_limited', __( '操作太频繁，请稍后再试。', 'paddysun-newsprint' ), array( 'status' => 429 ) );
+	}
+	set_transient( $rate_key, $rate + 1, MINUTE_IN_SECONDS );
+
 	$kind  = $request->get_param( 'kind' );
 	$id    = (int) $request->get_param( 'id' );
 	$delta = (int) $request->get_param( 'delta' );

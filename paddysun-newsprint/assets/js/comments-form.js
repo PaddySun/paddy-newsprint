@@ -23,8 +23,10 @@
 
 	/* 一张表单只初始化一次（data-np-ready 标记）；换入新表单后可再次整体调用 */
 	function paddysunNSCommentsForm() {
-		document.querySelectorAll('.np-comments .comment-form').forEach(function (form) {
-			if (form.dataset.npReady) { return; }
+		var forms = document.querySelectorAll('.np-comments .comment-form');
+		for (var i = 0; i < forms.length; i += 1) {
+			var form = forms[i];
+			if (form.dataset.npReady) { continue; }
 			form.dataset.npReady = '1';
 
 			var elements = form.elements;
@@ -115,7 +117,7 @@
 				hint.addEventListener('click', function () { email.focus(); });
 				sync();
 			}
-		});
+		}
 	}
 
 	paddysunNSCommentsForm();

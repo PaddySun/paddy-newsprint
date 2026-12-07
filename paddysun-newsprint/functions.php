@@ -192,6 +192,7 @@ function paddysun_ns_assets() {
 					'PADDYSUN_ENGAGE',
 					array(
 						'restLike'    => esc_url_raw( rest_url( 'paddysun/v1/like' ) ),
+						'restNonce'   => wp_create_nonce( 'wp_rest' ),
 						'restRandom'  => esc_url_raw( rest_url( 'paddysun/v1/random-post' ) ),
 						'postId'      => (int) $paddysun_post->ID,
 						'permalink'   => esc_url_raw( get_permalink( $paddysun_post ) ),

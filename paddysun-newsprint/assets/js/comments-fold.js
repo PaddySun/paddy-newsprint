@@ -27,15 +27,17 @@
 		if (!region || region.dataset.npFolded) return;
 		region.dataset.npFolded = '1';
 
-		region.querySelectorAll('ol ol').forEach(function (ol) {
+		var replyLists = region.querySelectorAll('ol ol');
+		for (var i = 0; i < replyLists.length; i += 1) {
+			var ol = replyLists[i];
 			/* 评论正文（.wp-block-comment-content）内的嵌套列表跳过；结构性
 			 * 回信串的 ol 不在该容器内，照旧折叠。 */
-			if (ol.closest('.wp-block-comment-content')) return;
+			if (ol.closest('.wp-block-comment-content')) continue;
 			var lis = Array.prototype.filter.call(
 				ol.children,
 				function (li) { return li.tagName === 'LI'; }
 			);
-			if (lis.length <= 2) return;
+			if (lis.length <= 2) continue;
 
 			var extras = lis.slice(2);
 			var n = extras.length;
@@ -46,7 +48,7 @@
 			btn.className = 'np-replies-toggle';
 			btn.setAttribute('aria-expanded', 'false');
 			btn.textContent = expandLabel.replace('{n}', String(n));
-			lis[1].after(btn);
+			lis[1].parentNode.insertBefore(btn, lis[2] || null);
 
 			btn.addEventListener('click', function () {
 				var folded = extras[0].classList.contains('np-reply--folded');
@@ -54,7 +56,7 @@
 				btn.setAttribute('aria-expanded', folded ? 'true' : 'false');
 				btn.textContent = folded ? foldLabel : expandLabel.replace('{n}', String(n));
 			});
-		});
+		}
 	}
 
 	window.paddysunNSCommentsFold = init;

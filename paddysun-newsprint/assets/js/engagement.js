@@ -50,7 +50,10 @@
 			.fetch(CFG.restLike, {
 				method: 'POST',
 				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+				headers: {
+					'Content-Type': 'application/json; charset=UTF-8',
+					'X-WP-Nonce': CFG.restNonce || '',
+				},
 				body: JSON.stringify({ kind: kind, id: id, delta: delta }),
 			})
 			.then(function (res) {
@@ -169,6 +172,23 @@
 	/* ---------- 评论点赞：往 .np-comment__actions 插无文字图标按钮 ---------- */
 	/* v1.3.0 起暴露 paddysunNSEngagementLikes(root)：评论分页丝滑换页
 	 * （comments-page.js）替换评论区后对新区重挂（幂等：已有按钮跳过）。 */
+	function createHeartIcon() {
+		var ns = 'http://www.w3.org/2000/svg';
+		var svg = document.createElementNS(ns, 'svg');
+		svg.setAttribute('class', 'np-icon');
+		svg.setAttribute('aria-hidden', 'true');
+		svg.setAttribute('focusable', 'false');
+		svg.setAttribute('viewBox', '0 0 256 256');
+		var path = document.createElementNS(ns, 'path');
+		path.setAttribute('d', 'M128,224S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32a54,54,0,0,1,54,54C232,168,128,224,128,224Z');
+		path.setAttribute('fill', 'none');
+		path.setAttribute('stroke', 'currentColor');
+		path.setAttribute('stroke-linecap', 'round');
+		path.setAttribute('stroke-linejoin', 'round');
+		path.setAttribute('stroke-width', '16');
+		svg.appendChild(path);
+		return svg;
+	}
 
 	function mountCommentLikes(root) {
 		var scope = root && root.querySelectorAll ? root : document;
@@ -194,7 +214,7 @@
 				btn.className = 'np-clike';
 				btn.setAttribute('aria-pressed', 'false');
 				btn.setAttribute('aria-label', CFG.commentLike);
-				btn.insertAdjacentHTML('beforeend', CFG.heartSvg);
+				btn.appendChild(createHeartIcon());
 				var liked = !!clikeMap[id];
 				btn.classList.toggle('is-liked', liked);
 				btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
