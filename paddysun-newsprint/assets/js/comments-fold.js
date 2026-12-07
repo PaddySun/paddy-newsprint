@@ -10,6 +10,9 @@
  * 选择器但不许折叠（1.2.0 修复周期 K-1，与 style.css 的 :not() 口径同款）：
  * JS 侧不用 :not()——querySelectorAll 对不支持的选择器会抛 SyntaxError
  * 打断整个脚本（CSS 整条丢弃则无害），改为循环里 closest() 过滤。
+ * v1.3.0 起暴露 paddysunNSCommentsFold(root)：评论分页丝滑换页
+ * （comments-page.js）替换评论区后对新区重跑；root 缺省 document。
+ * region 级 npFolded 防重复初始化（换页区是新 DOM，天然只跑一次）。
  */
 (function () {
 	'use strict';
@@ -18,32 +21,42 @@
 	var expandLabel = L.expand || '展开{n}条来信';
 	var foldLabel = L.fold || '收起来信';
 
-	document.querySelectorAll('.np-comments ol ol').forEach(function (ol) {
-		/* 评论正文（.wp-block-comment-content）内的嵌套列表跳过；结构性
-		 * 回信串的 ol 不在该容器内，照旧折叠。 */
-		if (ol.closest('.wp-block-comment-content')) return;
-		var lis = Array.prototype.filter.call(
-			ol.children,
-			function (li) { return li.tagName === 'LI'; }
-		);
-		if (lis.length <= 2) return;
+	function init(root) {
+		var scope = root && root.querySelectorAll ? root : document;
+		var region = scope.matches('.np-comments') ? scope : scope.querySelector('.np-comments');
+		if (!region || region.dataset.npFolded) return;
+		region.dataset.npFolded = '1';
 
-		var extras = lis.slice(2);
-		var n = extras.length;
-		extras.forEach(function (li) { li.classList.add('np-reply--folded'); });
+		region.querySelectorAll('ol ol').forEach(function (ol) {
+			/* 评论正文（.wp-block-comment-content）内的嵌套列表跳过；结构性
+			 * 回信串的 ol 不在该容器内，照旧折叠。 */
+			if (ol.closest('.wp-block-comment-content')) return;
+			var lis = Array.prototype.filter.call(
+				ol.children,
+				function (li) { return li.tagName === 'LI'; }
+			);
+			if (lis.length <= 2) return;
 
-		var btn = document.createElement('button');
-		btn.type = 'button';
-		btn.className = 'np-replies-toggle';
-		btn.setAttribute('aria-expanded', 'false');
-		btn.textContent = expandLabel.replace('{n}', String(n));
-		lis[1].after(btn);
+			var extras = lis.slice(2);
+			var n = extras.length;
+			extras.forEach(function (li) { li.classList.add('np-reply--folded'); });
 
-		btn.addEventListener('click', function () {
-			var folded = extras[0].classList.contains('np-reply--folded');
-			extras.forEach(function (li) { li.classList.toggle('np-reply--folded', !folded); });
-			btn.setAttribute('aria-expanded', folded ? 'true' : 'false');
-			btn.textContent = folded ? foldLabel : expandLabel.replace('{n}', String(n));
+			var btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'np-replies-toggle';
+			btn.setAttribute('aria-expanded', 'false');
+			btn.textContent = expandLabel.replace('{n}', String(n));
+			lis[1].after(btn);
+
+			btn.addEventListener('click', function () {
+				var folded = extras[0].classList.contains('np-reply--folded');
+				extras.forEach(function (li) { li.classList.toggle('np-reply--folded', !folded); });
+				btn.setAttribute('aria-expanded', folded ? 'true' : 'false');
+				btn.textContent = folded ? foldLabel : expandLabel.replace('{n}', String(n));
+			});
 		});
-	});
+	}
+
+	window.paddysunNSCommentsFold = init;
+	init(document);
 })();

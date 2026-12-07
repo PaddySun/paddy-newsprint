@@ -167,9 +167,13 @@
 	}
 
 	/* ---------- 评论点赞：往 .np-comment__actions 插无文字图标按钮 ---------- */
+	/* v1.3.0 起暴露 paddysunNSEngagementLikes(root)：评论分页丝滑换页
+	 * （comments-page.js）替换评论区后对新区重挂（幂等：已有按钮跳过）。 */
 
-	var commentList = document.querySelector('.np-comments');
-	if (commentList && CFG.heartSvg) {
+	function mountCommentLikes(root) {
+		var scope = root && root.querySelectorAll ? root : document;
+		var commentList = scope.matches('.np-comments') ? scope : scope.querySelector('.np-comments');
+		if (!commentList || !CFG.heartSvg) return;
 		var clikeMap = store('paddysun-clikes');
 
 		function commentIdOf(row) {
@@ -217,6 +221,9 @@
 			})(rows[r]);
 		}
 	}
+
+	window.paddysunNSEngagementLikes = mountCommentLikes;
+	mountCommentLikes(document);
 
 	/* ---------- 左侧悬浮快捷栏 ---------- */
 

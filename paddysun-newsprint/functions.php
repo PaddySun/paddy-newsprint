@@ -152,17 +152,29 @@ function paddysun_ns_assets() {
 					array(),
 					PADDYSUN_NS_VERSION,
 					true
-				);
-				wp_localize_script(
-					'paddysun-comments-form',
-					'PADDYSUN_COMMENT_FORM',
-					array(
-						'busy'      => __( '投递中…', 'paddysun-newsprint' ),
-						'sending'   => __( '正在投递，请稍候…', 'paddysun-newsprint' ),
-						'needEmail' => __( '请先填写邮箱，回信才能送达。点此转到邮箱', 'paddysun-newsprint' ),
-					)
-				);
-			}
+			);
+			wp_localize_script(
+				'paddysun-comments-form',
+				'PADDYSUN_COMMENT_FORM',
+				array(
+					'busy'      => __( '投递中…', 'paddysun-newsprint' ),
+					'sending'   => __( '正在投递，请稍候…', 'paddysun-newsprint' ),
+					'needEmail' => __( '请先填写邮箱，回信才能送达。点此转到邮箱', 'paddysun-newsprint' ),
+				)
+			);
+
+			// 评论分页丝滑换页（v1.3.0，站长 2026-12-07）：拦截分页链接原地
+			// 替换评论区，消除整页刷新的闪动；无 JS 时普通导航。依赖折叠/
+			// 表单脚本先载（换页后调用其重初始化；核心 Reply 由核心
+			// MutationObserver 自愈，无须依赖）。
+			wp_enqueue_script(
+				'paddysun-comments-page',
+				PADDYSUN_NS_URI . '/assets/js/comments-page.js',
+				array( 'paddysun-comments-fold', 'paddysun-comments-form' ),
+				PADDYSUN_NS_VERSION,
+				true
+			);
+		}
 
 			// 文章互动（v1.3.0）：点赞 / 分享 / 评论点赞 / 悬浮快捷栏。
 			// 仅公开文章页加载；密码文章不加载（按钮服务端也不输出）。

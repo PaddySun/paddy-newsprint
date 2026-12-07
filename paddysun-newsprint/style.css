@@ -3649,6 +3649,51 @@ pre .hljs-comment, pre .hljs-quote {
     margin-left: 0;
 }
 
+/* 评论分页丝滑换页（comments-page.js，站长 2026-12-07）：换页时评论区
+   淡出 → 替换后淡入 + 3px 上浮（np-pop-in 同款动效令牌）；无 JS 或失败
+   回退整页导航时这些状态不存在。 */
+.np-comments {
+    transition: opacity var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-comments.np-comments--loading {
+    opacity: 0.45;
+}
+.np-comments.np-comments--swap-in {
+    animation: np-pop-in var(--np-motion-dur) var(--np-motion-ease);
+}
+
+/* 分页导航（np-comments-pager，engagement.php §3b 直出）：右对齐一行，
+   页码/箭头继承正文排印，当前页墨色实底反白。 */
+.np-comments-pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    justify-content: flex-end;
+    align-items: baseline;
+    border-top: 1px solid var(--np-rule);
+    padding-top: 14px;
+    margin-top: 22px;
+    font-size: var(--np-fs-meta, 12px);
+}
+.np-comments-pager a,
+.np-comments-pager span.page-numbers {
+    color: var(--np-ink-muted, #3a3630);
+    text-decoration: none;
+    padding: 2px 8px;
+    border: 1px solid var(--np-rule);
+    line-height: 1.6;
+}
+.np-comments-pager a:hover,
+.np-comments-pager a:focus-visible {
+    color: var(--np-accent);
+    border-color: var(--np-accent);
+}
+.np-comments-pager span.page-numbers.current {
+    background: var(--np-ink, #1c1a17);
+    color: var(--np-paper, #f4efe4);
+    border-color: var(--np-ink, #1c1a17);
+}
+
 /* 作者徽章：与文章作者同人的评论，署名后缀描边小徽（block-hooks 注入） */
 .np-comment__badge {
     display: inline-block;

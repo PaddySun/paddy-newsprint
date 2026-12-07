@@ -2235,3 +2235,16 @@ msgstr "Bottom-right floating shortcut rail (shown at 1400px and up): back to ho
 msgctxt "Pattern description"
 msgid "评论区之后的「同版文章」：当前文章首个分类的最近 3 篇（排除自身、置顶不优先），/blog 年历清单样式（np-blogyear__list：编号 + 标题 + 日期，规线分隔）。自跑 WP_Query 直出 wp:html（blog-archive 同款做法）；当前文章无分类或无可选文章时整块不输出。"
 msgstr "Related articles after the comments: the 3 latest posts in the current article's first category (self excluded, sticky ignored), rendered in the same numbered year-almanac list style as the /blog archive. Skipped entirely when the article has no category or nothing to list."
+
+#: inc/engagement.php
+msgid "上一页"
+msgstr "Previous"
+
+#: inc/engagement.php
+msgid "下一页"
+msgstr "Next"
+
+#: inc/engagement.php
+msgctxt "Comments pagination nav"
+msgid "评论分页"
+msgstr "Comments pagination"

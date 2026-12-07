@@ -121,6 +121,59 @@ function paddysun_ns_engage_rail() {
 }
 
 /* ------------------------------------------------------------
+ * 3b. 评论分页导航（站长 2026-12-07）：核心 comments-pagination 块在本
+ *     版 WP 的块上下文里拿不到分页总数，prev/next 恒为空壳（9461 实测）。
+ *     这里按 core 同口径自算（顶层评论数 / 每页条数），用
+ *     paginate_comments_links（显式 total/current）直出页码导航，
+ *     URL 与核心一致（/permalink/comment-page-N/），丝滑换页照常拦截。
+ * ---------------------------------------------------------- */
+
+/**
+ * 评论分页导航。分页功能关闭或不足两页时返回空串（不输出空壳）。
+ *
+ * @return string HTML。
+ */
+function paddysun_ns_comments_pager() {
+	$post_id = get_the_ID();
+
+	if ( ! $post_id || ! get_option( 'page_comments' ) ) {
+		return '';
+	}
+	$per  = max( 1, (int) get_option( 'comments_per_page', 50 ) );
+	global $wpdb;
+	$top = (int) $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT COUNT(*) FROM {$wpdb->comments} WHERE comment_post_ID = %d AND comment_approved = '1' AND comment_parent = 0",
+			$post_id
+		)
+	);
+	$pages = (int) ceil( $top / $per );
+	if ( $pages < 2 ) {
+		return '';
+	}
+	$cpage = (int) get_query_var( 'cpage' );
+	if ( $cpage < 1 ) {
+		// 默认视图（URL 无分页段）= newest 时落在最后一页（最新），oldest 时第 1 页
+		$cpage = ( get_option( 'default_comments_page', 'newest' ) === 'newest' ) ? $pages : 1;
+	}
+	$links = paginate_comments_links(
+		array(
+			'total'     => $pages,
+			'current'   => $cpage,
+			'prev_text' => '&laquo; ' . __( '上一页', 'paddysun-newsprint' ),
+			'next_text' => __( '下一页', 'paddysun-newsprint' ) . ' &raquo;',
+			'mid_size'  => 1,
+			'echo'      => false,
+		)
+	);
+
+	if ( ! is_string( $links ) || '' === $links ) {
+		return '';
+	}
+	return '<nav class="np-comments-pager" aria-label="' . esc_attr__( '评论分页', 'paddysun-newsprint' ) . '">' . $links . '</nav>';
+}
+
+/* ------------------------------------------------------------
  * 4. REST 端点
  * ---------------------------------------------------------- */
 

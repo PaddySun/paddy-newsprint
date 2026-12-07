@@ -42,10 +42,9 @@
 		<!-- /wp:group -->
 	<!-- /wp:comment-template -->
 
-	<!-- wp:comments-pagination {"layout":{"type":"flex","justifyContent":"space-between"}} -->
-		<!-- wp:comments-pagination-previous /-->
-		<!-- wp:comments-pagination-next /-->
-	<!-- /wp:comments-pagination -->
+	<!-- wp:html -->
+	<?php echo paddysun_ns_comments_pager(); ?>
+	<!-- /wp:html -->
 
 	<!-- wp:post-comments-form /-->
 </div>
