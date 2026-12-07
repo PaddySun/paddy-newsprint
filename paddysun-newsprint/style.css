@@ -3600,27 +3600,48 @@ pre .hljs-comment, pre .hljs-quote {
    comments-fold.js 的 .np-comments ol ol 同样只许命中结构性回信串：JS 侧
    不用 :not()（querySelectorAll 对不支持的选择器整段抛错），改在循环内用
    closest('.wp-block-comment-content') 过滤（1.2.0 修复周期 K 批同款口径）。 */
-.np-comments .wp-block-comment-template li > ol:not(.wp-block-comment-content ol) {
+/* 回信串缩进（站长 2026-12-07）：一层右移约 26px（此前 17px 几乎不可辨），
+   二层再缩一档；三层封顶——不再缩进、不再缩字（0.95em 只递减两层），
+   长回复串不缩到不可读。结构 :not 守卫口径与本段注释一致。 */
+.np-comments .wp-block-comment-template > li > ol:not(.wp-block-comment-content ol) {
     margin: 0;
-    padding: 0.7em 0 0 calc(1em + 1px);
+    padding: 0.7em 0 0 calc(1.6em + 2px);
     border-left: 2px solid var(--np-rule-faint);
+}
+.np-comments .wp-block-comment-template > li > ol:not(.wp-block-comment-content ol) > li > ol:not(.wp-block-comment-content ol) {
+    padding: 0.2em 0 0 calc(1.2em + 2px);
+    border-left: 0;
+}
+.np-comments .wp-block-comment-template > li > ol:not(.wp-block-comment-content ol) > li > ol:not(.wp-block-comment-content ol) > li > ol:not(.wp-block-comment-content ol) {
+    margin: 0;
+    padding-left: 0;
+    border-left: 0;
+}
+/* 三层起的更深回信串一律同三层（基线 ol 的 margin-left:1em 也会渗入，一并封） */
+.np-comments .wp-block-comment-template > li > ol:not(.wp-block-comment-content ol) > li > ol:not(.wp-block-comment-content ol) li > ol:not(.wp-block-comment-content ol) {
+    margin: 0;
+    padding: 0;
+    border-left: 0;
+}
+.np-comments .wp-block-comment-template > li > ol:not(.wp-block-comment-content ol) > li > ol:not(.wp-block-comment-content ol) li:not(.wp-block-comment-content li) {
+    font-size: 1em;
 }
 .np-comments .wp-block-comment-template ol > li:not(.wp-block-comment-content li) {
     margin: 0;
     padding: 0.55em 0.4em 0.7em 0;
     border-bottom: 1px dashed var(--np-rule-faint);
-    font-size: 0.95em;                 /* 14px → 约 13.3px */
+    font-size: 0.95em;                 /* 14px → 约 13.3px（两层封顶，见下方复位） */
 }
 /* 正文、署名、回复链接在 theme.json 里是写死的 px，要跟着这一级改成相对值才真的递减 */
 .np-comments .wp-block-comment-template ol > li:not(.wp-block-comment-content li) :is(.wp-block-comment-content, .wp-block-comment-author-name, .comment-reply-link, .wp-block-comment-edit-link > a) {
     font-size: 1em;
 }
+/* 三层起的回信复位字号：不再随嵌套递减 */
+.np-comments .wp-block-comment-template > li > ol:not(.wp-block-comment-content ol) > li > ol:not(.wp-block-comment-content ol) > li:not(.wp-block-comment-content li) {
+    font-size: 1em;
+}
 .np-comments .wp-block-comment-template ol > li:not(.wp-block-comment-content li):last-child {
     border-bottom-color: transparent;
-}
-/* 三级起每层再缩进 1em，各带一条淡线 */
-.np-comments .wp-block-comment-template ol li > ol:not(.wp-block-comment-content ol) {
-    margin-left: 1em;
 }
 /* 折叠按钮（comments-fold.js 插在回信串里）跟着回信串的缩进，不再额外缩
    （按钮只存在于结构性回信串里，不会出现在正文列表中，无须排除） */
