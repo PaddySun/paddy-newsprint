@@ -1,67 +1,60 @@
 {
   "FormatVersion": "1.0",
-  "RuleName": "WordPress EdgeOne cache policy",
   "Rules": [
     {
+      "RuleName": "PaddyBlog 访问规则",
       "Branches": [
         {
           "Condition": "${http.request.host} in ['example.com', 'www.example.com']",
-          "Actions": [],
+          "Actions": [
+            {
+              "Name": "ModifyResponseHeader",
+              "ModifyResponseHeaderParameters": {
+                "HeaderActions": [
+                  {
+                    "Action": "set",
+                    "Name": "Strict-Transport-Security",
+                    "Value": "max-age=31536000; includeSubDomains"
+                  },
+                  {
+                    "Action": "set",
+                    "Name": "X-Content-Type-Options",
+                    "Value": "nosniff"
+                  },
+                  {
+                    "Action": "set",
+                    "Name": "X-Frame-Options",
+                    "Value": "SAMEORIGIN"
+                  },
+                  {
+                    "Action": "set",
+                    "Name": "Referrer-Policy",
+                    "Value": "strict-origin-when-cross-origin"
+                  },
+                  {
+                    "Action": "set",
+                    "Name": "Permissions-Policy",
+                    "Value": "camera=(), microphone=(), geolocation=()"
+                  },
+                  {
+                    "Action": "set",
+                    "Name": "Content-Security-Policy-Report-Only",
+                    "Value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-ancestors 'self'"
+                  }
+                ]
+              }
+            },
+            {
+              "Name": "WebSocket",
+              "WebSocketParameters": {
+                "Switch": "on",
+                "Timeout": 300
+              }
+            }
+          ],
           "SubRules": [
             {
               "Branches": [
-                {
-                  "Condition": "${http.request.method} in ['POST', 'PUT', 'PATCH', 'DELETE']",
-                  "Actions": [
-                    {
-                      "Name": "Cache",
-                      "CacheParameters": {
-                        "NoCache": {
-                          "Switch": "on"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "Condition": "${http.request.uri.path} in ['/wp-comments-post.php', '/wp-json/wp/v2/comments', '/wp-admin/admin-ajax.php']",
-                  "Actions": [
-                    {
-                      "Name": "Cache",
-                      "CacheParameters": {
-                        "NoCache": {
-                          "Switch": "on"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "Condition": "${http.request.uri.args['np_comment']} = '1'",
-                  "Actions": [
-                    {
-                      "Name": "Cache",
-                      "CacheParameters": {
-                        "NoCache": {
-                          "Switch": "on"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "Condition": "${http.request.file_extension} in ['php', 'asp', 'aspx', 'jsp', 'do', 'cgi']",
-                  "Actions": [
-                    {
-                      "Name": "Cache",
-                      "CacheParameters": {
-                        "NoCache": {
-                          "Switch": "on"
-                        }
-                      }
-                    }
-                  ]
-                },
                 {
                   "Condition": "${http.request.uri.path} in ['/sitemap_index.xml', '/post-sitemap.xml', '/page-sitemap.xml', '/category-sitemap.xml', '/post_tag-sitemap.xml', '/author-sitemap.xml', '/feed/', '/feed', '/sitemap.xml']",
                   "Actions": [
@@ -78,15 +71,13 @@
                   ]
                 },
                 {
-                  "Condition": "${http.request.file_extension} in ['gif', 'png', 'bmp', 'jpg', 'jpeg', 'webp', 'avif', 'svg', 'ico', 'css', 'js', 'woff', 'woff2', 'ttf', 'mp3', 'mp4', 'txt', 'zip', 'rar']",
+                  "Condition": "${http.request.method} in ['POST', 'PUT', 'PATCH', 'DELETE'] or ${http.request.file_extension} in ['php', 'asp', 'aspx', 'jsp', 'do', 'cgi'] or ${http.request.uri.path} in ['/wp-comments-post.php', '/wp-admin/admin-ajax.php'] or ${http.request.uri.path} matches '^/wp-json/wp/v2/comments(/.*)?$' or ${http.request.uri.args['np_comment']} in ['1']",
                   "Actions": [
                     {
                       "Name": "Cache",
                       "CacheParameters": {
-                        "CustomTime": {
-                          "Switch": "on",
-                          "IgnoreCacheControl": "off",
-                          "CacheTime": 604800
+                        "NoCache": {
+                          "Switch": "on"
                         }
                       }
                     }
@@ -102,6 +93,21 @@
                           "Switch": "on",
                           "IgnoreCacheControl": "off",
                           "CacheTime": 600
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Condition": "${http.request.file_extension} in ['gif', 'png', 'bmp', 'jpg', 'jpeg', 'webp', 'avif', 'svg', 'ico', 'css', 'js', 'woff', 'woff2', 'ttf', 'mp3', 'mp4', 'txt', 'zip', 'rar']",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "CustomTime": {
+                          "Switch": "on",
+                          "IgnoreCacheControl": "off",
+                          "CacheTime": 604800
                         }
                       }
                     }
@@ -138,11 +144,13 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "Description": []
             }
           ]
         }
-      ]
+      ],
+      "Description": []
     }
   ]
 }
