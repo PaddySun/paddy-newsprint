@@ -1,42 +1,15 @@
 {
   "FormatVersion": "1.0",
-  "Description": "通用 WordPress + EdgeOne 缓存规则：保留现有安全响应头、WebSocket、站点地图和静态资源策略；评论提交回跳使用 np_comment=1 强制回源。请将 example.com 替换为实际域名。规则顺序不可调整。",
+  "RuleName": "WordPress EdgeOne cache policy",
   "Rules": [
     {
-      "RuleName": "WordPress EdgeOne cache policy",
       "Branches": [
         {
           "Condition": "${http.request.host} in ['example.com', 'www.example.com']",
-          "Actions": [
-            {
-              "Name": "ModifyResponseHeader",
-              "ModifyResponseHeaderParameters": {
-                "HeaderActions": [
-                  {"Action": "set", "Name": "Strict-Transport-Security", "Value": "max-age=31536000; includeSubDomains"},
-                  {"Action": "set", "Name": "X-Content-Type-Options", "Value": "nosniff"},
-                  {"Action": "set", "Name": "X-Frame-Options", "Value": "SAMEORIGIN"},
-                  {"Action": "set", "Name": "Referrer-Policy", "Value": "strict-origin-when-cross-origin"},
-                  {"Action": "set", "Name": "Permissions-Policy", "Value": "camera=(), microphone=(), geolocation=()"},
-                  {"Action": "set", "Name": "Content-Security-Policy-Report-Only", "Value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-ancestors 'self'"}
-                ]
-              }
-            },
-            {"Name": "WebSocket", "WebSocketParameters": {"Switch": "on", "Timeout": 300}}
-          ],
+          "Actions": [],
           "SubRules": [
             {
               "Branches": [
-                {
-                  "Condition": "${http.request.uri.path} in ['/sitemap_index.xml', '/post-sitemap.xml', '/page-sitemap.xml', '/category-sitemap.xml', '/post_tag-sitemap.xml', '/author-sitemap.xml', '/feed/', '/feed', '/sitemap.xml']",
-                  "Actions": [
-                    {
-                      "Name": "Cache",
-                      "CacheParameters": {
-                        "CustomTime": {"Switch": "on", "IgnoreCacheControl": "on", "CacheTime": 300}
-                      }
-                    }
-                  ]
-                },
                 {
                   "Condition": "${http.request.method} in ['POST', 'PUT', 'PATCH', 'DELETE']",
                   "Actions": [
@@ -51,20 +24,7 @@
                   ]
                 },
                 {
-                  "Condition": "${http.request.uri.path} = '/wp-comments-post.php'",
-                  "Actions": [
-                    {
-                      "Name": "Cache",
-                      "CacheParameters": {
-                        "NoCache": {
-                          "Switch": "on"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "Condition": "${http.request.uri.path} = '/wp-json/wp/v2/comments'",
+                  "Condition": "${http.request.uri.path} in ['/wp-comments-post.php', '/wp-json/wp/v2/comments', '/wp-admin/admin-ajax.php']",
                   "Actions": [
                     {
                       "Name": "Cache",
@@ -94,7 +54,26 @@
                   "Actions": [
                     {
                       "Name": "Cache",
-                      "CacheParameters": {"NoCache": {"Switch": "on"}}
+                      "CacheParameters": {
+                        "NoCache": {
+                          "Switch": "on"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Condition": "${http.request.uri.path} in ['/sitemap_index.xml', '/post-sitemap.xml', '/page-sitemap.xml', '/category-sitemap.xml', '/post_tag-sitemap.xml', '/author-sitemap.xml', '/feed/', '/feed', '/sitemap.xml']",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "CustomTime": {
+                          "Switch": "on",
+                          "IgnoreCacheControl": "on",
+                          "CacheTime": 300
+                        }
+                      }
                     }
                   ]
                 },
@@ -159,18 +138,11 @@
                     }
                   ]
                 }
-              ],
-              "Description": [
-                "Rule order matters: np_comment=1 must be evaluated before /archives/ and the generic cache rule.",
-                "Do not try to cache-key the #comment-N fragment: URL fragments are not sent in HTTP requests.",
-                "After publishing this rule, purge old objects for the affected HTML URLs once."
               ]
             }
-          ],
-          "Description": []
+          ]
         }
-      ],
-      "Description": []
+      ]
     }
   ]
 }
