@@ -3,7 +3,7 @@ Contributors: ispaddy
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: blog, one-column, custom-colors, custom-menu, editor-style, block-styles, block-patterns, full-site-editing, style-variations, translation-ready
@@ -88,6 +88,9 @@ CDN 边缘缓存头的 Last-Modified 验证时间覆盖文章与页面内容、�
 官方标准整改：vendor 库随包附未压缩原始文件；检索词转义、检索表单 action、键盘焦点样式等可移植性/无障碍修正。升级后建议清一次缓存。
 
 == Changelog ==
+
+= 1.2.2 =
+* 修复评论回跳与整页缓存竞态：提交成功后的回跳 URL 增加 `np_comment=1`，由 EdgeOne 规则将该次请求送源站，同时保留普通文章页整页缓存；新增 `docs/edgeone-cache-rules-template.json` 通用规则模板。
 
 = 1.2.1 =
 * 安全加固（外部审计 PR #1，合入时经隔离站实测修正）：mermaid 渲染 SVG 的属性与 <style> 清洗加固——data:/blob:/vbscript: 伪协议与 on* 属性拦截、外链 url() 剥除（内部 url(#id) 引用保留，图表外观不变）；Markdown 导出的链接目标编码 CR/LF/TAB，防导出结构逃逸；List-Unsubscribe 退订 URL 剥 CR/LF，信头注入面收口。
