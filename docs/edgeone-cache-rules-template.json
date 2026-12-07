@@ -1,0 +1,141 @@
+{
+  "FormatVersion": "1.0",
+  "Description": "通用 WordPress + EdgeOne 缓存规则：保留文章页缓存，评论提交回跳使用 np_comment=1 强制回源。请将 example.com 替换为实际域名，并把规则按顺序置于普通缓存规则之前。",
+  "Rules": [
+    {
+      "RuleName": "WordPress EdgeOne cache policy",
+      "Branches": [
+        {
+          "Condition": "${http.request.host} in ['example.com', 'www.example.com']",
+          "Actions": [],
+          "SubRules": [
+            {
+              "Branches": [
+                {
+                  "Condition": "${http.request.method} in ['POST', 'PUT', 'PATCH', 'DELETE']",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "NoCache": {
+                          "Switch": "on"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Condition": "${http.request.uri.path} = '/wp-comments-post.php'",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "NoCache": {
+                          "Switch": "on"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Condition": "${http.request.uri.path} = '/wp-json/wp/v2/comments'",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "NoCache": {
+                          "Switch": "on"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Condition": "${http.request.uri.args['np_comment']} = '1'",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "NoCache": {
+                          "Switch": "on"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Condition": "${http.request.file_extension} in ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'ico', 'css', 'js', 'woff', 'woff2', 'ttf', 'mp3', 'mp4', 'zip', 'rar']",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "CustomTime": {
+                          "Switch": "on",
+                          "IgnoreCacheControl": "off",
+                          "CacheTime": 604800
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Condition": "${http.request.uri.path} matches '^/$'",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "CustomTime": {
+                          "Switch": "on",
+                          "IgnoreCacheControl": "off",
+                          "CacheTime": 600
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Condition": "${http.request.uri.path} matches '^/archives/'",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "CustomTime": {
+                          "Switch": "on",
+                          "IgnoreCacheControl": "off",
+                          "CacheTime": 600
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Condition": "*",
+                  "Actions": [
+                    {
+                      "Name": "Cache",
+                      "CacheParameters": {
+                        "FollowOrigin": {
+                          "Switch": "on",
+                          "DefaultCache": "on",
+                          "DefaultCacheStrategy": "on",
+                          "DefaultCacheTime": 0
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "Description": [
+                "Rule order matters: np_comment=1 must be evaluated before /archives/ and the generic cache rule.",
+                "Do not try to cache-key the #comment-N fragment: URL fragments are not sent in HTTP requests.",
+                "After publishing this rule, purge old objects for the affected HTML URLs once."
+              ]
+            }
+          ],
+          "Description": []
+        }
+      ],
+      "Description": []
+    }
+  ]
+}

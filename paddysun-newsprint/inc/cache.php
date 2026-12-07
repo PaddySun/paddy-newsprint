@@ -52,7 +52,6 @@ function paddysun_ns_edge_cacheable() {
 	if ( '' !== $np_request_method && ! in_array( $np_request_method, array( 'GET', 'HEAD' ), true ) ) {
 		return false;
 	}
-	// 任意查询串一律不发缓存头：搜索 / replytocom / 预览 / 统计参数等全部由 CDN 直通。
 	if ( ! empty( $_GET ) ) {
 		return false;
 	}
@@ -71,6 +70,46 @@ function paddysun_ns_edge_cacheable() {
 	}
 	return is_front_page() || is_home() || is_archive() || is_singular();
 }
+
+/**
+ * 评论提交后的回跳地址带一个一次性查询标记。
+ *
+ * EdgeOne 规则可以据此把「刚提交评论后的回跳」送回源站，而普通文章 URL
+ * 仍可继续整页缓存。Fragment 不会发送到 CDN，所以不能单独作为缓存分流条件。
+ *
+ * @param string     $location WordPress 计算出的回跳地址。
+ * @param WP_Comment $comment  新建评论对象。
+ * @return string
+ */
+function paddysun_ns_comment_post_redirect( $location, $comment ) {
+	if ( ! $comment instanceof WP_Comment || empty( $comment->comment_ID ) ) {
+		return $location;
+	}
+
+	$parts = wp_parse_url( $location );
+	if ( false === $parts || empty( $parts['host'] ) ) {
+		return $location;
+	}
+
+	$query = array();
+	if ( ! empty( $parts['query'] ) ) {
+		parse_str( $parts['query'], $query );
+	}
+	$query['np_comment'] = '1';
+	$rebuilt = '';
+	if ( ! empty( $parts['scheme'] ) ) {
+		$rebuilt .= $parts['scheme'] . '://';
+	}
+	$rebuilt .= $parts['host'];
+	if ( ! empty( $parts['port'] ) ) {
+		$rebuilt .= ':' . $parts['port'];
+	}
+	$rebuilt .= $parts['path'] ?? '/';
+	$rebuilt .= '?' . http_build_query( $query, '', '&' );
+	$rebuilt .= '#comment-' . (int) $comment->comment_ID;
+	return $rebuilt;
+}
+add_filter( 'comment_post_redirect', 'paddysun_ns_comment_post_redirect', 10, 2 );
 
 /**
  * 全站内容验证时间（Last-Modified 原料，请求内静态缓存）。
