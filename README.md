@@ -5,7 +5,7 @@
 ![版本 1.2.1](https://img.shields.io/badge/version-1.2.1-6b1f1f)
 ![WordPress 7.1+](https://img.shields.io/badge/WordPress-7.1%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
-![许可证 GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0-or--later-blue)
+![许可证 GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
 
 报纸风格的中文 WordPress 块主题：完整头版、双耳报头、三栏内容与适合长文的阅读排印。Markdown 写作流、KaTeX 公式、Mermaid 图表、代码高亮、失效图艺术品兜底；站点编辑器所见即所得，主题资产全部本地加载。1.2 起内置报纸风出站邮件模板（六类核心邮件适配器 +「外观 → 邮件」设置页）、评论回复通知（逐评论退订 + 确认页）与评论区「投递凭单」。
 
