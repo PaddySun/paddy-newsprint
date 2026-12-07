@@ -71,7 +71,7 @@
                   ]
                 },
                 {
-                  "Condition": "${http.request.method} in ['POST', 'PUT', 'PATCH', 'DELETE'] or ${http.request.file_extension} in ['php', 'asp', 'aspx', 'jsp', 'do', 'cgi'] or ${http.request.uri.path} in ['/wp-comments-post.php', '/wp-admin/admin-ajax.php'] or ${http.request.uri.path} matches '^/wp-json/wp/v2/comments(/.*)?$' or ${http.request.uri.args['np_comment']} in ['1']",
+                  "Condition": "${http.request.file_extension} in ['php', 'asp', 'aspx', 'jsp', 'do', 'cgi'] or ${http.request.uri.path} in ['/wp-comments-post.php', '/wp-json/wp/v2/comments', '/wp-admin/admin-ajax.php'] or ${http.request.uri.path} matches '^/wp-json/wp/v2/comments(/.*)?$' or ${http.request.uri.args['np_comment']} in ['1']",
                   "Actions": [
                     {
                       "Name": "Cache",
