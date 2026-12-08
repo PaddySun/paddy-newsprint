@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<ruleset name="PaddySun Newsprint">
+    <description>WordPress coding standards for the PaddySun Newsprint theme.</description>
+    <file>paddysun-newsprint</file>
+    <exclude-pattern>paddysun-newsprint/assets/vendor/</exclude-pattern>
+    <exclude-pattern>paddysun-newsprint/languages/</exclude-pattern>
+    <arg name="basepath" value="."/>
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <rule ref="WordPress-Core">
+        <exclude name="WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase"/>
+    </rule>
+    <rule ref="WordPress-Docs">
+        <exclude name="Squiz.Commenting.BlockComment.CloserSameLine"/>
+        <exclude name="Squiz.Commenting.BlockComment.NoEmptyLineBefore"/>
+        <exclude name="Squiz.Commenting.BlockComment.NoCapital"/>
+        <exclude name="Squiz.Commenting.FunctionComment.Missing"/>
+        <exclude name="Squiz.Commenting.FunctionComment.MissingParamTag"/>
+        <exclude name="Squiz.Commenting.FunctionComment.ParamCommentFullStop"/>
+        <exclude name="Squiz.Commenting.FunctionComment.WrongStyle"/>
+        <exclude name="Generic.Commenting.DocComment.ShortNotCapital"/>
+        <exclude name="Generic.Commenting.DocComment.LongNotCapital"/>
+        <exclude name="Squiz.Commenting.InlineComment.InvalidEndChar"/>
+    </rule>
+    <rule ref="WordPress-Extra"/>
+    <rule ref="WordPress.Files.FileName.InvalidClassFileName">
+        <exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+    </rule>
+    <rule ref="Squiz.Commenting.FunctionComment.InvalidReturnVoid">
+        <exclude name="Squiz.Commenting.FunctionComment.InvalidReturnVoid"/>
+    </rule>
+    <rule ref="PHPCompatibility"/>
+</ruleset>
