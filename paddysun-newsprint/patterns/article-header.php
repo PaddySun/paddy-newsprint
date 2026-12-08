@@ -47,7 +47,7 @@
 			<!-- /wp:buttons -->
 
 			<!-- wp:html -->
-			<?php echo paddysun_ns_engage_buttons( 'byline' ); ?>
+			<?php /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme-generated HTML. */ echo paddysun_ns_engage_buttons( 'byline' ); ?>
 			<!-- /wp:html -->
 		</div>
 		<!-- /wp:group -->

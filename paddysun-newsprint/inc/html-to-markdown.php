@@ -17,9 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* 入口字节预算（站长裁决：超限戒断，调用方降级为摘要） */
 const PADDYSUN_NS_MD_MAX_HTML_BYTES = 524288;
 /* DOM 规模预算（0.9.1 审查整改）：节点数与嵌套深度双重戒断 */
-const PADDYSUN_NS_MD_MAX_DOM_NODES  = 20000;
-const PADDYSUN_NS_MD_MAX_DEPTH       = 50;
-/* 表格预算（第三轮审查）：稀疏表按「行×最大列」补齐会放大工作量与输出，
+const PADDYSUN_NS_MD_MAX_DOM_NODES = 20000;
+const PADDYSUN_NS_MD_MAX_DEPTH     = 50;
+/*
+表格预算（第三轮审查）：稀疏表按「行×最大列」补齐会放大工作量与输出，
  * 行数、单元格乘积、单格字节、表格输出总量四重戒断 */
 const PADDYSUN_NS_MD_MAX_TABLE_ROWS  = 500;
 const PADDYSUN_NS_MD_MAX_TABLE_CELLS = 10000;
@@ -36,8 +37,8 @@ function paddysun_ns_md_safe_url( $url ) {
 	if ( '' === $url ) {
 		return '';
 	}
-	$probe = html_entity_decode( $url, ENT_QUOTES | ENT_HTML5 );
-	$probe = preg_replace( '/[\x00-\x20\x7f\\\\]+/', '', $probe );
+	$probe  = html_entity_decode( $url, ENT_QUOTES | ENT_HTML5 );
+	$probe  = preg_replace( '/[\x00-\x20\x7f\\\\]+/', '', $probe );
 	$scheme = strtolower( (string) parse_url( $probe, PHP_URL_SCHEME ) );
 	// 无 scheme（含协议相对 //host/…）放行——导出方向处理的是已发布正文中
 	// 作者自填链接，非新鲜不可信输入，与素材清单白名单（inc/img-fallback.php
@@ -45,10 +46,11 @@ function paddysun_ns_md_safe_url( $url ) {
 	if ( '' !== $scheme && ! in_array( $scheme, array( 'http', 'https', 'mailto' ), true ) ) {
 		return '';
 	}
-	/* 换行/回车一并编码：HTML 属性中合法存在的换行进入 DOM 后会原样
+	/*
+	换行/回车一并编码：HTML 属性中合法存在的换行进入 DOM 后会原样
 	 * 进入 `](dest)`，GFM 渲染时可断开链接或与后续文本拼成意外结构。 */
 	return str_replace(
-		array( "\r", "\n", "	", ' ', '(', ')' ),
+		array( "\r", "\n", '	', ' ', '(', ')' ),
 		array( '%0D', '%0A', '%09', '%20', '%28', '%29' ),
 		$url
 	);
@@ -75,7 +77,7 @@ function paddysun_ns_html_to_markdown( $html ) {
 		return wp_strip_all_tags( $html );
 	}
 
-	$dom = new DOMDocument();
+	$dom         = new DOMDocument();
 	$prev_libxml = libxml_use_internal_errors( true );
 	// UTF-8 声明前缀保证中文按 UTF-8 解析（HTML-ENTITIES 转码在 PHP 8.2+ 已移除）
 	$dom->loadHTML( '<?xml encoding="utf-8"?><body>' . $html . '</body>', LIBXML_NOWARNING | LIBXML_NOERROR );
@@ -97,7 +99,8 @@ function paddysun_ns_html_to_markdown( $html ) {
 	return trim( $md ) . "\n";
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 块级遍历
  * ---------------------------------------------------------- */
 function paddysun_ns_md_blocks( DOMNode $node, $depth = 0 ) {
@@ -162,9 +165,9 @@ function paddysun_ns_md_block_element( DOMElement $el, $depth = 0 ) {
 			return str_repeat( '#', $level ) . ' ' . $text . "\n\n";
 
 		case 'blockquote':
-			$inner = paddysun_ns_md_blocks( $el, $depth + 1 );
-			$inner = trim( $inner );
-			$lines = preg_split( '/\n/', $inner );
+			$inner  = paddysun_ns_md_blocks( $el, $depth + 1 );
+			$inner  = trim( $inner );
+			$lines  = preg_split( '/\n/', $inner );
 			$quoted = '';
 			foreach ( $lines as $line ) {
 				$quoted .= ( '' === trim( $line ) ? '>' : '> ' . $line ) . "\n";
@@ -222,12 +225,13 @@ function paddysun_ns_md_block_element( DOMElement $el, $depth = 0 ) {
 	}
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 围栏代码
  * ---------------------------------------------------------- */
 function paddysun_ns_md_fenced_code( DOMElement $pre ) {
-	$code = $pre;
-	$lang = '';
+	$code     = $pre;
+	$lang     = '';
 	$code_els = $pre->getElementsByTagName( 'code' );
 	if ( $code_els->length > 0 ) {
 		$code = $code_els->item( 0 );
@@ -239,7 +243,7 @@ function paddysun_ns_md_fenced_code( DOMElement $pre ) {
 	}
 	$src = '';
 	foreach ( $code->childNodes as $c ) {
-		if ( $c->nodeType === XML_TEXT_NODE ) {
+		if ( $c instanceof DOMText ) {
 			$src .= $c->wholeText;
 		} else {
 			$src .= $c->ownerDocument->saveHTML( $c );
@@ -260,21 +264,22 @@ function paddysun_ns_md_fenced_code( DOMElement $pre ) {
 	return $fence . $lang . "\n" . $src . "\n" . $fence;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 列表（支持嵌套）
  * ---------------------------------------------------------- */
 function paddysun_ns_md_list( DOMElement $list, $tag, $depth ) {
 	if ( $depth > PADDYSUN_NS_MD_MAX_DEPTH ) {
 		return ''; // 嵌套深度戒断（第三轮审查：与块级/行内同帽）
 	}
-	$idx   = 0;
+	$idx    = 0;
 	$indent = str_repeat( '    ', $depth );
-	$out   = '';
+	$out    = '';
 	foreach ( $list->childNodes as $li ) {
 		if ( ! ( $li instanceof DOMElement ) || 'li' !== strtolower( $li->tagName ) ) {
 			continue;
 		}
-		$idx++;
+		++$idx;
 		$marker = ( 'ol' === $tag ) ? ( $idx . '. ' ) : '- ';
 		$marker = $indent . $marker;
 
@@ -298,7 +303,8 @@ function paddysun_ns_md_list( DOMElement $list, $tag, $depth ) {
 	return $out . ( 0 === $depth ? "\n" : '' );
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 表格 → GFM 管道表（含对齐）
  * ---------------------------------------------------------- */
 function paddysun_ns_md_table( DOMElement $table ) {
@@ -382,7 +388,7 @@ function paddysun_ns_md_table( DOMElement $table ) {
 		$sep[] = ( 'right' === $a ) ? '---:' : ( ( 'center' === $a ) ? ':---:' : '---' );
 	}
 
-	$out = '| ' . implode( ' | ', array_map( $clean, $rows[0] ) ) . " |\n";
+	$out  = '| ' . implode( ' | ', array_map( $clean, $rows[0] ) ) . " |\n";
 	$out .= '| ' . implode( ' | ', $sep ) . " |\n";
 	$body = array_slice( $rows, 1 );
 	foreach ( $body as $r ) {
@@ -395,7 +401,8 @@ function paddysun_ns_md_table( DOMElement $table ) {
 	return $out;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 脚注定义列表 → Markdown 定义行（M-01）
  * ---------------------------------------------------------- */
 function paddysun_ns_md_footnote_defs( DOMElement $ol ) {
@@ -417,7 +424,8 @@ function paddysun_ns_md_footnote_defs( DOMElement $ol ) {
 	return '' === $out ? '' : $out . "\n";
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 行内转换
  * ---------------------------------------------------------- */
 function paddysun_ns_md_inline_children( DOMNode $node, $depth = 0 ) {
@@ -455,11 +463,12 @@ function paddysun_ns_md_inline_node( DOMElement $el, $depth = 0 ) {
 			return '' === $t ? '' : '~~' . $t . '~~';
 		case 'code':
 			$t = trim( paddysun_ns_md_inline_children( $el, $depth + 1 ) );
-			/* GFM code span：反斜杠转义在 span 内是字面量（`a\`b` 渲染为
-			   "a\"+断开的 span），不符语义（P3-4）。改按内容最长反引号 run
-			   选定界符（run 长度 + 1）；首尾是反引号时两侧补一个空格（GFM
-			   渲染时自动剥离）。普通内容（无反引号）定界符仍为单反引号，
-			   输出与旧实现逐字节一致（含空 code 的 `` 形态）。 */
+			/*
+			GFM code span：反斜杠转义在 span 内是字面量（`a\`b` 渲染为
+				"a\"+断开的 span），不符语义（P3-4）。改按内容最长反引号 run
+				选定界符（run 长度 + 1）；首尾是反引号时两侧补一个空格（GFM
+				渲染时自动剥离）。普通内容（无反引号）定界符仍为单反引号，
+				输出与旧实现逐字节一致（含空 code 的 `` 形态）。 */
 			$max_run = 0;
 			if ( preg_match_all( '/`+/', $t, $bm ) ) {
 				foreach ( $bm[0] as $run ) {
@@ -485,9 +494,9 @@ function paddysun_ns_md_inline_node( DOMElement $el, $depth = 0 ) {
 			}
 			return '[' . paddysun_ns_md_escape_text( $text ) . '](' . $safe . ')';
 		case 'img':
-			$src   = $el->getAttribute( 'src' );
-			$alt   = $el->getAttribute( 'alt' );
-			$safe  = paddysun_ns_md_safe_url( $src );
+			$src  = $el->getAttribute( 'src' );
+			$alt  = $el->getAttribute( 'alt' );
+			$safe = paddysun_ns_md_safe_url( $src );
 			if ( '' === $safe ) {
 				return '';
 			}

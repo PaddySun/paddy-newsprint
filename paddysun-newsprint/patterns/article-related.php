@@ -11,7 +11,7 @@
 ?>
 <!-- wp:html -->
 <?php
-$paddysun_related_id = get_the_ID();
+$paddysun_related_id   = get_the_ID();
 $paddysun_related_cats = $paddysun_related_id ? wp_get_post_categories( $paddysun_related_id ) : array();
 if ( $paddysun_related_cats && ! post_password_required( $paddysun_related_id ) ) :
 	$paddysun_related_q = new WP_Query(

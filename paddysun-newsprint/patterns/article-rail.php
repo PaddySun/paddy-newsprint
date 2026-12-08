@@ -12,7 +12,7 @@
 <!-- wp:group {"className":"np-rail-wrap","layout":{"type":"default"}} -->
 <div class="wp-block-group np-rail-wrap">
 	<!-- wp:html -->
-	<?php echo paddysun_ns_engage_rail(); ?>
+	<?php /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme-generated HTML. */ echo paddysun_ns_engage_rail(); ?>
 	<!-- /wp:html -->
 </div>
 <!-- /wp:group -->

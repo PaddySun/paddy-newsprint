@@ -11,11 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const PADDYSUN_NS_MD_META           = '_paddysun_source_md';
-const PADDYSUN_NS_COPY_META         = '_paddysun_copy_enabled';
-const PADDYSUN_NS_MD_MAX_OUT_BYTES  = 262144; // 单次导出上限（256KB），超出截断并标注
+const PADDYSUN_NS_MD_META          = '_paddysun_source_md';
+const PADDYSUN_NS_COPY_META        = '_paddysun_copy_enabled';
+const PADDYSUN_NS_MD_MAX_OUT_BYTES = 262144; // 单次导出上限（256KB），超出截断并标注
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 0. 公共导出口径（站长裁决 2026-09-12）：
  *    post 类型 + 已发布 + 无密码 + 单篇复制开关未关闭。
  *    密码文章一律排除 REST / llms.txt / 首页摘要 / SEO 输出。
@@ -34,7 +35,8 @@ function paddysun_ns_is_public_content( $post ) {
 	return paddysun_ns_copy_enabled( $post->ID );
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 1. 后台存档框
  * ---------------------------------------------------------- */
 function paddysun_ns_add_meta_box() {
@@ -98,7 +100,8 @@ function paddysun_ns_save_meta( $post_id ) {
 }
 add_action( 'save_post', 'paddysun_ns_save_meta' );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 2. REST 端点：GET /wp-json/paddysun/v1/posts/{id}/markdown
  *    原文优先；无原文时服务端 HTML→Markdown 反推（公式/图表天然保留原文形态）。
  * ---------------------------------------------------------- */
@@ -143,14 +146,14 @@ function paddysun_ns_rest_markdown( WP_REST_Request $request ) {
 	}
 
 	$result = array(
-		'id'        => $post_id,
-		'title'     => get_the_title( $post ),
-		'slug'      => $post->post_name,
-		'link'      => get_permalink( $post ),
-		'date'      => get_the_date( 'c', $post ),
-		'modified'  => get_the_modified_date( 'c', $post ),
-		'origin'    => $origin,
-		'markdown'  => paddysun_ns_truncate_markdown( $markdown ),
+		'id'       => $post_id,
+		'title'    => get_the_title( $post ),
+		'slug'     => $post->post_name,
+		'link'     => get_permalink( $post ),
+		'date'     => get_the_date( 'c', $post ),
+		'modified' => get_the_modified_date( 'c', $post ),
+		'origin'   => $origin,
+		'markdown' => paddysun_ns_truncate_markdown( $markdown ),
 	);
 
 	$response = new WP_REST_Response( $result, 200 );
@@ -179,7 +182,8 @@ function paddysun_ns_get_markdown( $post_id ) {
 	if ( function_exists( 'paddysun_ns_md_context_post_id' ) ) {
 		paddysun_ns_md_context_post_id( $post_id ); // 供 core/footnotes 顶层渲染取上下文
 	}
-	/* 导出渲染期约束嵌套查询（第三轮审查）：嵌入的 Query Loop 只能看到
+	/*
+	导出渲染期约束嵌套查询（第三轮审查）：嵌入的 Query Loop 只能看到
 	 * 公开已发布、无密码、未关闭导出的文章——与访问者权限无关，
 	 * 也防止借本篇导出带出其他篇目的受保护内容。 */
 	add_filter( 'pre_get_posts', 'paddysun_ns_export_public_query', 999 );
@@ -208,8 +212,15 @@ function paddysun_ns_export_public_query( $query ) {
 		'meta_query',
 		array(
 			'relation' => 'OR',
-			array( 'key' => PADDYSUN_NS_COPY_META, 'compare' => 'NOT EXISTS' ),
-			array( 'key' => PADDYSUN_NS_COPY_META, 'value' => '0', 'compare' => '!=' ),
+			array(
+				'key'     => PADDYSUN_NS_COPY_META,
+				'compare' => 'NOT EXISTS',
+			),
+			array(
+				'key'     => PADDYSUN_NS_COPY_META,
+				'value'   => '0',
+				'compare' => '!=',
+			),
 		)
 	);
 	return $query;
@@ -237,7 +248,7 @@ function paddysun_ns_safe_cut_bytes( $s, $max ) {
 	}
 	$i = $max;
 	while ( $i > 0 && ( ord( $s[ $i ] ) & 0xC0 ) === 0x80 ) {
-		$i--; // 回退到 UTF-8 字符起始字节
+		--$i; // 回退到 UTF-8 字符起始字节
 	}
 	if ( 0 === $i ) {
 		$i = $max; // 非 UTF-8 内容按字节截
@@ -258,7 +269,8 @@ function paddysun_ns_truncate_markdown( $md, $max = PADDYSUN_NS_MD_MAX_OUT_BYTES
 	if ( false !== $pos && $pos > 0 ) {
 		$cut = substr( $cut, 0, $pos );
 	}
-	/* 围栏闭合（第三轮审查修正）：按「围栏定界行」奇偶判断，
+	/*
+	围栏闭合（第三轮审查修正）：按「围栏定界行」奇偶判断，
 	 * 定界长度取内容内最长 run+1——四反引号围栏也能正确补齐 */
 	if ( preg_match_all( '/^`{3,}/m', $cut, $fm ) && 1 === count( $fm[0] ) % 2 ) {
 		$maxrun = 0;

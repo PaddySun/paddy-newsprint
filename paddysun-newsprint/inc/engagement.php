@@ -45,7 +45,8 @@ function paddysun_ns_is_valid_like_delta( $value ) {
 	return 1 === $value || -1 === $value || '1' === $value || '-1' === $value;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 1. 图标表（Phosphor Regular，MIT，见 resource-licenses.json）
  * ---------------------------------------------------------- */
 
@@ -59,19 +60,20 @@ function paddysun_ns_icon( $name ) {
 	static $icons = null;
 	if ( null === $icons ) {
 		$icons = array(
-		'heart' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M128,224S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32a54,54,0,0,1,54,54C232,168,128,224,128,224Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
-		'share-network' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><circle cx="64" cy="128" r="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="176" cy="200" r="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="176" cy="56" r="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="149.09" y1="73.3" x2="90.91" y2="110.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="90.91" y1="145.3" x2="149.09" y2="182.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
-		'house-line' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><line x1="16" y1="216" x2="240" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="152 216 152 152 104 152 104 216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="40" y1="116.69" x2="40" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="216" y1="216" x2="216" y2="116.69" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M24,132.69l98.34-98.35a8,8,0,0,1,11.32,0L232,132.69" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
-		'shuffle' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M32,72H55.06a64,64,0,0,1,52.08,26.8l41.72,58.4A64,64,0,0,0,200.94,184H232" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="208 48 232 72 208 96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="208 160 232 184 208 208" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M147.66,100.47l1.2-1.67A64,64,0,0,1,200.94,72H232" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,184H55.06a64,64,0,0,0,52.08-26.8l1.2-1.67" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
-		'chat-circle-text' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><line x1="96" y1="112" x2="160" y2="112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="96" y1="144" x2="160" y2="144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M79.93,211.11a96,96,0,1,0-35-35h0L32.42,213.46a8,8,0,0,0,10.12,10.12l37.39-12.47Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
-		'arrow-up' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><line x1="128" y1="216" x2="128" y2="40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="56 112 128 40 200 112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
-		'check' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><polyline points="40 144 96 200 224 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+			'heart'            => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M128,224S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32a54,54,0,0,1,54,54C232,168,128,224,128,224Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+			'share-network'    => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><circle cx="64" cy="128" r="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="176" cy="200" r="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="176" cy="56" r="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="149.09" y1="73.3" x2="90.91" y2="110.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="90.91" y1="145.3" x2="149.09" y2="182.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+			'house-line'       => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><line x1="16" y1="216" x2="240" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="152 216 152 152 104 152 104 216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="40" y1="116.69" x2="40" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="216" y1="216" x2="216" y2="116.69" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M24,132.69l98.34-98.35a8,8,0,0,1,11.32,0L232,132.69" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+			'shuffle'          => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M32,72H55.06a64,64,0,0,1,52.08,26.8l41.72,58.4A64,64,0,0,0,200.94,184H232" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="208 48 232 72 208 96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="208 160 232 184 208 208" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M147.66,100.47l1.2-1.67A64,64,0,0,1,200.94,72H232" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,184H55.06a64,64,0,0,0,52.08-26.8l1.2-1.67" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+			'chat-circle-text' => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><line x1="96" y1="112" x2="160" y2="112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="96" y1="144" x2="160" y2="144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M79.93,211.11a96,96,0,1,0-35-35h0L32.42,213.46a8,8,0,0,0,10.12,10.12l37.39-12.47Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+			'arrow-up'         => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><line x1="128" y1="216" x2="128" y2="40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="56 112 128 40 200 112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+			'check'            => '<svg class="np-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><polyline points="40 144 96 200 224 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
 		);
 	}
 	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 2. 文章互动按钮（标题旁 byline / 评论区上方 bar 两处同源）
  * ---------------------------------------------------------- */
 
@@ -101,7 +103,8 @@ function paddysun_ns_engage_buttons( $context = 'bar' ) {
 	return $html;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 3. 左侧悬浮快捷栏（回主页 / 随机换一篇 / 去读者来信 / 回到顶部）
  * ---------------------------------------------------------- */
 
@@ -119,7 +122,7 @@ function paddysun_ns_engage_rail() {
 		return '';
 	}
 	$count = (int) get_post_meta( $post_id, PADDYSUN_NS_LIKE_META, true );
-	$html = '<nav class="np-rail np-engage-boot" aria-label="' . esc_attr__( '文章快捷操作', 'paddysun-newsprint' ) . '">';
+	$html  = '<nav class="np-rail np-engage-boot" aria-label="' . esc_attr__( '文章快捷操作', 'paddysun-newsprint' ) . '">';
 	$html .= '<a class="np-rail__btn np-rail__home" href="' . esc_url( home_url( '/' ) ) . '" aria-label="' . esc_attr__( '回到主页', 'paddysun-newsprint' ) . '">' . paddysun_ns_icon( 'house-line' ) . '</a>';
 	$html .= '<button type="button" class="np-rail__btn np-rail__random" aria-label="' . esc_attr__( '随机换一篇', 'paddysun-newsprint' ) . '">' . paddysun_ns_icon( 'shuffle' ) . '</button>';
 	$html .= '<button type="button" class="np-rail__btn np-rail__tocomments" aria-label="' . esc_attr__( '去读者来信', 'paddysun-newsprint' ) . '">' . paddysun_ns_icon( 'chat-circle-text' ) . '</button>';
@@ -135,7 +138,8 @@ function paddysun_ns_engage_rail() {
 	return $html;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 3b. 评论分页导航（站长 2026-12-07）：核心 comments-pagination 块在本
  *     版 WP 的块上下文里拿不到分页总数，prev/next 恒为空壳（9461 实测）。
  *     这里按 core 同口径自算（顶层评论数 / 每页条数），用
@@ -154,9 +158,9 @@ function paddysun_ns_comments_pager() {
 	if ( ! $post_id || ! get_option( 'page_comments' ) ) {
 		return '';
 	}
-	$per  = max( 1, (int) get_option( 'comments_per_page', 50 ) );
+	$per = max( 1, (int) get_option( 'comments_per_page', 50 ) );
 	global $wpdb;
-	$top = (int) $wpdb->get_var(
+	$top   = (int) $wpdb->get_var(
 		$wpdb->prepare(
 			"SELECT COUNT(*) FROM {$wpdb->comments} WHERE comment_post_ID = %d AND comment_approved = '1' AND comment_parent = 0",
 			$post_id
@@ -188,7 +192,8 @@ function paddysun_ns_comments_pager() {
 	return '<nav class="np-comments-pager" aria-label="' . esc_attr__( '评论分页', 'paddysun-newsprint' ) . '">' . $links . '</nav>';
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 4. REST 端点
  * ---------------------------------------------------------- */
 
@@ -324,4 +329,3 @@ function paddysun_ns_rest_random_post( WP_REST_Request $request ) {
 	nocache_headers();
 	return rest_ensure_response( array( 'link' => get_permalink( $target ) ) );
 }
-

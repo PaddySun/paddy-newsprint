@@ -10,5 +10,5 @@
 
 ?>
 <!-- wp:html -->
-<?php echo paddysun_ns_ad_slot( 'article_bottom' ); ?>
+<?php /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized trusted admin HTML. */ echo paddysun_ns_ad_slot( 'article_bottom' ); ?>
 <!-- /wp:html -->
