@@ -22,8 +22,13 @@
 	var foldLabel = L.fold || '收起来信';
 
 	function init(root) {
-		var scope = root && root.querySelectorAll ? root : document;
-		var region = scope.matches('.np-comments') ? scope : scope.querySelector('.np-comments');
+		/* document 没有 .matches（Element 才有）：root 为 document 时直接降级
+		 * 到全页查询，不可对 document 调 matches（否则 TypeError 中断脚本，
+		 * 折叠与后续绑定全灭——9461 实测坑）。 */
+		var scope = root && typeof root.matches === 'function' ? root : document;
+		var region = scope === document
+			? document.querySelector('.np-comments')
+			: (scope.matches('.np-comments') ? scope : scope.querySelector('.np-comments'));
 		if (!region || region.dataset.npFolded) return;
 		region.dataset.npFolded = '1';
 

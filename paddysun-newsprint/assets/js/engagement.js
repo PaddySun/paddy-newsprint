@@ -171,8 +171,13 @@
 	 * （comments-page.js）替换评论区后对新区重挂（幂等：已有按钮跳过）。 */
 
 	function mountCommentLikes(root) {
-		var scope = root && root.querySelectorAll ? root : document;
-		var commentList = scope.matches('.np-comments') ? scope : scope.querySelector('.np-comments');
+		/* document 没有 .matches（Element 才有）：root 为 document 时降级为
+		 * 全页查询（对 document 调 matches 会 TypeError 中断整个脚本——悬浮栏
+		 * 与评论点赞全灭的 9461 实测坑）。 */
+		var scope = root && typeof root.matches === 'function' ? root : document;
+		var commentList = scope === document
+			? document.querySelector('.np-comments')
+			: (scope.matches('.np-comments') ? scope : scope.querySelector('.np-comments'));
 		if (!commentList || !CFG.heartSvg) return;
 		var clikeMap = store('paddysun-clikes');
 
