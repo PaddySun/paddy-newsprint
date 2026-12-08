@@ -17,9 +17,13 @@
 	if (!window.DOMParser || !window.fetch) return;
 
 	var busy = false;
+	var pendingUrl = null;
 
 	function swapFrom(url, push) {
-		if (busy) return;
+		if (busy) {
+			pendingUrl = { url: url, push: push };
+			return;
+		}
 		var region = document.querySelector(REGION);
 		if (!region) {
 			window.location.assign(url);
@@ -45,20 +49,29 @@
 				}
 
 				/* 评论区内部重初始化（各自幂等；核心 Reply 由 MutationObserver 自愈） */
-				if (window.paddysunNSCommentsFold) window.paddysunNSCommentsFold(fresh);
-				if (window.paddysunNSCommentsForm) {
-					try { window.paddysunNSCommentsForm(); } catch (e) { /* 表单增强失败不影响换页 */ }
-				}
-				if (window.paddysunNSEngagementLikes) window.paddysunNSEngagementLikes(fresh);
+				try {
+					if (window.paddysunNSCommentsFold) window.paddysunNSCommentsFold(fresh);
+					if (window.paddysunNSCommentsForm) window.paddysunNSCommentsForm();
+					if (window.paddysunNSEngagementLikes) window.paddysunNSEngagementLikes(fresh);
+				} catch (e) { /* 增强失败不影响已完成的局部换页 */ }
 
 				var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-				fresh.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+				try {
+					if (fresh.scrollIntoView) fresh.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+				} catch (e) { /* 滚动增强失败不影响已完成的局部换页 */ }
 			})
 			.catch(function () {
+				/* 整页回退后不要再调度请求期间积累的局部导航。 */
+				pendingUrl = null;
 				window.location.assign(url); // 兜底：任何失败退回整页导航
 			})
 			.then(function () {
 				busy = false;
+				if (pendingUrl) {
+					var next = pendingUrl;
+					pendingUrl = null;
+					swapFrom(next.url, next.push);
+				}
 			});
 	}
 
