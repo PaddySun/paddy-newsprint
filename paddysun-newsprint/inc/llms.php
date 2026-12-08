@@ -52,7 +52,7 @@ function paddysun_ns_llms_render_refusal() {
 	header( 'Content-Type: text/plain; charset=utf-8' );
 	header( 'X-Robots-Tag: noindex, nofollow' );
 	header( 'Cache-Control: private, no-store' );
-	echo __( 'llms 索引已由站长关闭。', 'paddysun-newsprint' ) . "\n";
+	echo esc_html__( 'llms 索引已由站长关闭。', 'paddysun-newsprint' ) . "\n";
 }
 
 /**
@@ -107,12 +107,12 @@ function paddysun_ns_llms_render_index( $settings ) {
 
 	$posts = get_posts(
 		array(
-			'post_type'        => 'post',
-			'post_status'      => 'publish',
-			'has_password'     => false, // 密码文章一律排除（站长裁决 2026-09-12）
-			'posts_per_page'   => 200,
-			'orderby'          => 'date',
-			'order'            => 'DESC',
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'has_password'   => false, // 密码文章一律排除（站长裁决 2026-09-12）
+			'posts_per_page' => 200,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
 		)
 	);
 
@@ -154,17 +154,17 @@ function paddysun_ns_llms_render_index( $settings ) {
 		if ( $cats && 'uncategorized' === $cats[0]->slug ) {
 			$catname = __( '其他', 'paddysun-newsprint' );
 		}
-		$title   = wp_specialchars_decode( get_the_title( $p ), ENT_QUOTES );
-		$title   = '' !== trim( $title ) ? $title : __( '（无标题）', 'paddysun-newsprint' ); // 空标题兜底
-		$date    = get_the_date( 'Y-m-d', $p );
-		$mod     = get_post_modified_time( 'Y-m-d', true, $p );
-		$stamp   = $date;
+		$title = wp_specialchars_decode( get_the_title( $p ), ENT_QUOTES );
+		$title = '' !== trim( $title ) ? $title : __( '（无标题）', 'paddysun-newsprint' ); // 空标题兜底
+		$date  = get_the_date( 'Y-m-d', $p );
+		$mod   = get_post_modified_time( 'Y-m-d', true, $p );
+		$stamp = $date;
 		if ( $mod && $mod > $date && strtotime( $mod ) - strtotime( $date ) > DAY_IN_SECONDS ) {
 			/* translators: %s: post modified date (YYYY-MM-DD). */
 			$stamp .= sprintf( __( ' · 更新 %s', 'paddysun-newsprint' ), $mod );
 		}
 		/* translators: %s: publish (and update) date stamp. */
-		$groups[ $catname ][] = "- [" . str_replace( ']', '\\]', $title ) . "](" . get_permalink( $p ) . ")" . sprintf( __( '（%s）', 'paddysun-newsprint' ), $stamp );
+		$groups[ $catname ][] = '- [' . str_replace( ']', '\\]', $title ) . '](' . get_permalink( $p ) . ')' . sprintf( __( '（%s）', 'paddysun-newsprint' ), $stamp );
 	}
 	foreach ( $groups as $catname => $items ) {
 		$out .= "## {$catname}\n\n" . implode( "\n", $items ) . "\n\n";
@@ -183,7 +183,7 @@ function paddysun_ns_llms_render_index( $settings ) {
 function paddysun_ns_llms_render_full( $settings ) {
 	$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 	/* translators: %s: site name. */
-	$out  = sprintf( __( '# %s — 全量正文', 'paddysun-newsprint' ), $site ) . "\n\n";
+	$out = sprintf( __( '# %s — 全量正文', 'paddysun-newsprint' ), $site ) . "\n\n";
 
 	$posts = get_posts(
 		array(
@@ -214,7 +214,7 @@ function paddysun_ns_llms_render_full( $settings ) {
 			$out .= "\n\n" . __( '（全量导出已达字节预算，其余文章请用单篇接口 /wp-json/paddysun/v1/posts/{id}/markdown 获取）', 'paddysun-newsprint' ) . "\n";
 			break;
 		}
-		$out .= $entry;
+		$out       .= $entry;
 		$bytes_out += strlen( $entry );
 	}
 	return $out;
@@ -234,13 +234,16 @@ function paddysun_ns_llms_template_redirect() {
 
 	header( 'Content-Type: text/plain; charset=utf-8' );
 	header( 'X-Robots-Tag: noindex, follow' );
-	/* 输出面已过滤为纯公开内容；登录态禁共享缓存（第三轮审查），
+	/*
+	输出面已过滤为纯公开内容；登录态禁共享缓存（第三轮审查），
 	 * 匿名公共响应可进边缘缓存——TTL 口径见站长手册 purge 一节 */
 	paddysun_ns_export_cache_header();
 
+	/* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderers return server-generated plain text. */
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderer returns server-generated plain text.
 	echo 'full' === $mode
-		? paddysun_ns_llms_render_full( $settings )
-		: paddysun_ns_llms_render_index( $settings );
+		? paddysun_ns_llms_render_full( $settings ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- server-generated plain text.
+		: paddysun_ns_llms_render_index( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- server-generated plain text.
 	exit;
 }
 add_action( 'template_redirect', 'paddysun_ns_llms_template_redirect', 1 );

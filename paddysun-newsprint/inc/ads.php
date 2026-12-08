@@ -47,13 +47,13 @@ const PADDYSUN_NS_AD_CODE_MAX = 65536;
  */
 function paddysun_ns_ad_device_boxes() {
 	return array(
-		'home'    => array(
+		'home'           => array(
 			// 桌面端随整版分隔线宽度（≈1180），框高固定 100：避免 728/90 拉伸到 146px（站长验收四轮口径）
 			'desktop' => array( 1180, 100, 'ad-728x90.png' ),
 			'tablet'  => array( 468, 60, 'ad-468x60.png' ),
 			'mobile'  => array( 320, 50, 'ad-320x50.png' ),
 		),
-		'article' => array(
+		'article'        => array(
 			'desktop' => array( 300, 250, 'ad-300x250.png' ),
 			'tablet'  => array( 300, 250, 'ad-300x250.png' ),
 			'mobile'  => array( 300, 250, 'ad-300x250.png' ),
@@ -79,13 +79,28 @@ function paddysun_ns_ads_defaults() {
 			'enabled' => true,
 			'code'    => '',
 			'devices' => array(
-				'desktop' => array( 'enabled' => true, 'ph_id' => 0, 'ph_link' => '' ),
-				'tablet'  => array( 'enabled' => true, 'ph_id' => 0, 'ph_link' => '' ),
-				'mobile'  => array( 'enabled' => true, 'ph_id' => 0, 'ph_link' => '' ),
+				'desktop' => array(
+					'enabled' => true,
+					'ph_id'   => 0,
+					'ph_link' => '',
+				),
+				'tablet'  => array(
+					'enabled' => true,
+					'ph_id'   => 0,
+					'ph_link' => '',
+				),
+				'mobile'  => array(
+					'enabled' => true,
+					'ph_id'   => 0,
+					'ph_link' => '',
+				),
 			),
 		);
 	}
-	return array( 'cleanup' => 'placeholder', 'slots' => $slots );
+	return array(
+		'cleanup' => 'placeholder',
+		'slots'   => $slots,
+	);
 }
 
 /**
@@ -125,7 +140,7 @@ function paddysun_ns_ads_normalize( $raw ) {
 			$dev = is_array( $dev ) ? $dev : array();
 			$out['slots'][ $key ]['devices'][ $device ]['enabled'] = ! isset( $dev['enabled'] ) || ! empty( $dev['enabled'] );
 			$out['slots'][ $key ]['devices'][ $device ]['ph_id']   = absint( $dev['ph_id'] ?? 0 );
-			$link                                                  = esc_url_raw( trim( (string) ( $dev['ph_link'] ?? '' ) ) );
+			$link = esc_url_raw( trim( (string) ( $dev['ph_link'] ?? '' ) ) );
 			// 旧版槽位级链接迁移：各端无独立链接时继承。
 			$out['slots'][ $key ]['devices'][ $device ]['ph_link'] = '' !== $link ? $link : $legacy_link;
 		}
@@ -234,11 +249,11 @@ function paddysun_ns_ads_render_page() {
 	$settings = paddysun_ns_ads_normalize( get_option( 'paddysun_ns_ads', array() ) );
 	$boxes    = paddysun_ns_ad_device_boxes();
 	$slots    = array(
-		'home'    => array(
+		'home'           => array(
 			'title' => __( '首页横幅位', 'paddysun-newsprint' ),
 			'desc'  => __( '输出在首页「订阅栏」与「本期要目」之间，宽度与整版分隔线一致（自适应缩放）；三端均输出。', 'paddysun-newsprint' ),
 		),
-		'article' => array(
+		'article'        => array(
 			'title' => __( '文章页侧栏位（方形，桌面端专属）', 'paddysun-newsprint' ),
 			'desc'  => __( '仅桌面端（≥1240px）：固定右栏，随悬浮目录（有目录贴其下方并整体较目录右移，未开启目录时替代其固定位）。手机/平板不输出——页末位由「读者来信上方」槽位承担。设备框 300×250。', 'paddysun-newsprint' ),
 		),
@@ -293,11 +308,15 @@ function paddysun_ns_ads_render_page() {
 							<td>
 								<?php
 								list( $bw, $bh, $default_file ) = $boxes[ $key ]['desktop'];
-								$dev  = $settings['slots'][ $key ]['devices']['desktop'];
-								$asset = paddysun_ns_ad_placeholder_asset( $key, 'desktop', $settings['slots'][ $key ] );
+								$dev                            = $settings['slots'][ $key ]['devices']['desktop'];
+								$asset                          = paddysun_ns_ad_placeholder_asset( $key, 'desktop', $settings['slots'][ $key ] );
 								?>
 								<input type="hidden" name="paddysun_ns_ads[slots][<?php echo esc_attr( $key ); ?>][devices][desktop][ph_id]" value="<?php echo esc_attr( (string) $dev['ph_id'] ); ?>" data-np-ph-input="<?php echo esc_attr( $key . ':desktop' ); ?>" />
-								<span data-np-ph-preview="<?php echo esc_attr( $key . ':desktop' ); ?>"><?php if ( $asset['custom'] ) : ?><img src="<?php echo esc_url( $asset['url'] ); ?>" alt="" style="max-width:280px;max-height:110px;display:block;margin-bottom:6px;" /><?php endif; ?></span>
+								<span data-np-ph-preview="<?php echo esc_attr( $key . ':desktop' ); ?>">
+								<?php
+								if ( $asset['custom'] ) :
+									?>
+									<img src="<?php echo esc_url( $asset['url'] ); ?>" alt="" style="max-width:280px;max-height:110px;display:block;margin-bottom:6px;" /><?php endif; ?></span>
 								<button type="button" class="button" data-np-ph-pick="<?php echo esc_attr( $key . ':desktop' ); ?>"><?php esc_html_e( '从媒体库选择', 'paddysun-newsprint' ); ?></button>
 								<button type="button" class="button-link" data-np-ph-clear="<?php echo esc_attr( $key . ':desktop' ); ?>"><?php esc_html_e( '清除（回内置占位图）', 'paddysun-newsprint' ); ?></button>
 								<p style="margin:6px 0;">
@@ -315,8 +334,8 @@ function paddysun_ns_ads_render_page() {
 							<?php foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) : ?>
 								<?php
 								list( $bw, $bh, $default_file ) = $boxes[ $key ][ $device ];
-								$dev  = $settings['slots'][ $key ]['devices'][ $device ];
-								$asset = paddysun_ns_ad_placeholder_asset( $key, $device, $settings['slots'][ $key ] );
+								$dev                            = $settings['slots'][ $key ]['devices'][ $device ];
+								$asset                          = paddysun_ns_ad_placeholder_asset( $key, $device, $settings['slots'][ $key ] );
 								?>
 								<fieldset style="margin:10px 0;padding:8px 12px;border:1px solid #dcdcde;">
 									<legend><strong><?php echo esc_html( $labels[ $device ] ); ?></strong></legend>
@@ -325,7 +344,11 @@ function paddysun_ns_ads_render_page() {
 										<?php esc_html_e( '在该端输出此槽位（关掉 = 该端整块不输出）', 'paddysun-newsprint' ); ?>
 									</label>
 									<input type="hidden" name="paddysun_ns_ads[slots][<?php echo esc_attr( $key ); ?>][devices][<?php echo esc_attr( $device ); ?>][ph_id]" value="<?php echo esc_attr( (string) $dev['ph_id'] ); ?>" data-np-ph-input="<?php echo esc_attr( $key . ':' . $device ); ?>" />
-									<span data-np-ph-preview="<?php echo esc_attr( $key . ':' . $device ); ?>"><?php if ( $asset['custom'] ) : ?><img src="<?php echo esc_url( $asset['url'] ); ?>" alt="" style="max-width:280px;max-height:110px;display:block;margin-bottom:6px;" /><?php endif; ?></span>
+									<span data-np-ph-preview="<?php echo esc_attr( $key . ':' . $device ); ?>">
+									<?php
+									if ( $asset['custom'] ) :
+										?>
+										<img src="<?php echo esc_url( $asset['url'] ); ?>" alt="" style="max-width:280px;max-height:110px;display:block;margin-bottom:6px;" /><?php endif; ?></span>
 									<button type="button" class="button" data-np-ph-pick="<?php echo esc_attr( $key . ':' . $device ); ?>"><?php esc_html_e( '从媒体库选择', 'paddysun-newsprint' ); ?></button>
 									<button type="button" class="button-link" data-np-ph-clear="<?php echo esc_attr( $key . ':' . $device ); ?>"><?php esc_html_e( '清除（回内置占位图）', 'paddysun-newsprint' ); ?></button>
 									<p style="margin:6px 0;">
@@ -354,7 +377,9 @@ function paddysun_ns_ads_admin_assets( $hook ) {
 	wp_enqueue_media();
 	wp_enqueue_script( 'jquery' );
 	$media_title_js = esc_js( __( '选择占位图', 'paddysun-newsprint' ) );
-	wp_add_inline_script( 'jquery', <<<JS
+	wp_add_inline_script(
+		'jquery',
+		<<<JS
 jQuery(function ($) {
 	var frame;
 	$(document).on('click', '[data-np-ph-pick]', function (e) {
@@ -377,7 +402,8 @@ jQuery(function ($) {
 		$('[data-np-ph-preview="' + key + '"]').empty();
 	});
 });
-JS );
+JS
+	);
 }
 add_action( 'admin_enqueue_scripts', 'paddysun_ns_ads_admin_assets' );
 
@@ -391,11 +417,16 @@ add_action( 'admin_enqueue_scripts', 'paddysun_ns_ads_admin_assets' );
  */
 function paddysun_ns_ad_placeholder_asset( $key, $device, $slot ) {
 	list( $bw, $bh, $file ) = paddysun_ns_ad_device_boxes()[ $key ][ $device ];
-	$ph_id = is_array( $slot ) ? absint( $slot['devices'][ $device ]['ph_id'] ?? 0 ) : 0;
+	$ph_id                  = is_array( $slot ) ? absint( $slot['devices'][ $device ]['ph_id'] ?? 0 ) : 0;
 	if ( $ph_id ) {
 		$src = wp_get_attachment_image_src( $ph_id, 'full' );
 		if ( is_array( $src ) && $src[1] > 0 && $src[2] > 0 ) {
-			return array( 'url' => $src[0], 'w' => (int) $src[1], 'h' => (int) $src[2], 'custom' => true );
+			return array(
+				'url'    => $src[0],
+				'w'      => (int) $src[1],
+				'h'      => (int) $src[2],
+				'custom' => true,
+			);
 		}
 	}
 	return array(
@@ -427,7 +458,7 @@ function paddysun_ns_ad_placeholder_nodes( $key, $slot ) {
 			$asset['w'],
 			$asset['h']
 		);
-		$link = is_array( $dev ) ? (string) ( $dev['ph_link'] ?? '' ) : '';
+		$link  = is_array( $dev ) ? (string) ( $dev['ph_link'] ?? '' ) : '';
 		if ( '' !== $link ) {
 			$img = '<a href="' . esc_url( $link ) . '" rel="nofollow sponsored noopener">' . $img . '</a>';
 		}
@@ -450,14 +481,14 @@ function paddysun_ns_ad_slot( $key ) {
 	if ( ! isset( $settings['slots'][ $key ] ) || empty( $settings['slots'][ $key ]['enabled'] ) ) {
 		return '';
 	}
-	$slot = $settings['slots'][ $key ];
+	$slot  = $settings['slots'][ $key ];
 	$boxes = paddysun_ns_ad_device_boxes();
 
 	$vars = '';
 	$off  = '';
 	foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
 		list( $bw, $bh ) = $boxes[ $key ][ $device ];
-		$vars .= '--np-ad-ratio-' . $device[0] . ':' . $bw . '/' . $bh . ';';
+		$vars           .= '--np-ad-ratio-' . $device[0] . ':' . $bw . '/' . $bh . ';';
 		if ( empty( $slot['devices'][ $device ]['enabled'] ) ) {
 			$off .= ' np-ad--no-' . $device; // 该端关掉 = 该端整块不输出（CSS 按断点隐藏）。
 		}
@@ -468,7 +499,7 @@ function paddysun_ns_ad_slot( $key ) {
 	/* 后台（站点编辑器画布）只预览占位，不输出受信代码。 */
 	$show_code = '' !== trim( $slot['code'] ) && ! is_admin();
 
-	$html  = '<div class="' . esc_attr( $class ) . '" data-np-ad="' . esc_attr( $key ) . '" style="' . esc_attr( $vars ) . '">';
+	$html = '<div class="' . esc_attr( $class ) . '" data-np-ad="' . esc_attr( $key ) . '" style="' . esc_attr( $vars ) . '">';
 	if ( $show_code ) {
 		/* 受信管理员内容（manage_options 专写、去 NUL、体积上限），不过 kses——见文件头。 */
 		$html .= '<div class="np-ad__code">' . $slot['code'] . '</div>';

@@ -35,7 +35,8 @@ require_once PADDYSUN_NS_DIR . '/inc/engagement.php';
 require_once PADDYSUN_NS_DIR . '/inc/login-style.php';
 require_once PADDYSUN_NS_DIR . '/inc/cache.php';
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 主题初始化
  * ---------------------------------------------------------- */
 function paddysun_ns_setup() {
@@ -49,7 +50,15 @@ function paddysun_ns_setup() {
 		'html5',
 		array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' )
 	);
-	add_theme_support( 'custom-logo', array( 'height' => 120, 'width' => 480, 'flex-height' => true, 'flex-width' => true ) );
+	add_theme_support(
+		'custom-logo',
+		array(
+			'height'      => 120,
+			'width'       => 480,
+			'flex-height' => true,
+			'flex-width'  => true,
+		)
+	);
 
 	// 编辑器所见即所得：整份前台样式 + 编辑器专属微调一并载入画布（theme.json 的令牌两端共用）。
 	add_theme_support( 'editor-styles' );
@@ -60,7 +69,8 @@ function paddysun_ns_setup() {
 }
 add_action( 'after_setup_theme', 'paddysun_ns_setup' );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 资源加载：单 CSS；按需 JS；版本号双轨——主 CSS/login.css/vendor 库用
  * filemtime（文件变动自动换 URL），主题自有 JS 用 PADDYSUN_NS_VERSION 常量
  * （cache-buster：改 JS 必须升版本，0.9.2 教训）（审查 C-F21 表述精确化）
@@ -152,29 +162,29 @@ function paddysun_ns_assets() {
 					array(),
 					PADDYSUN_NS_VERSION,
 					true
-			);
-			wp_localize_script(
-				'paddysun-comments-form',
-				'PADDYSUN_COMMENT_FORM',
-				array(
-					'busy'      => __( '投递中…', 'paddysun-newsprint' ),
-					'sending'   => __( '正在投递，请稍候…', 'paddysun-newsprint' ),
-					'needEmail' => __( '请先填写邮箱，回信才能送达。点此转到邮箱', 'paddysun-newsprint' ),
-				)
-			);
+				);
+				wp_localize_script(
+					'paddysun-comments-form',
+					'PADDYSUN_COMMENT_FORM',
+					array(
+						'busy'      => __( '投递中…', 'paddysun-newsprint' ),
+						'sending'   => __( '正在投递，请稍候…', 'paddysun-newsprint' ),
+						'needEmail' => __( '请先填写邮箱，回信才能送达。点此转到邮箱', 'paddysun-newsprint' ),
+					)
+				);
 
-			// 评论分页丝滑换页（v1.3.0，站长 2026-12-07）：拦截分页链接原地
-			// 替换评论区，消除整页刷新的闪动；无 JS 时普通导航。依赖折叠/
-			// 表单脚本先载（换页后调用其重初始化；核心 Reply 由核心
-			// MutationObserver 自愈，无须依赖）。
-			wp_enqueue_script(
-				'paddysun-comments-page',
-				PADDYSUN_NS_URI . '/assets/js/comments-page.js',
-				array( 'paddysun-comments-fold', 'paddysun-comments-form' ),
-				PADDYSUN_NS_VERSION,
-				true
-			);
-		}
+				// 评论分页丝滑换页（v1.3.0，站长 2026-12-07）：拦截分页链接原地
+				// 替换评论区，消除整页刷新的闪动；无 JS 时普通导航。依赖折叠/
+				// 表单脚本先载（换页后调用其重初始化；核心 Reply 由核心
+				// MutationObserver 自愈，无须依赖）。
+				wp_enqueue_script(
+					'paddysun-comments-page',
+					PADDYSUN_NS_URI . '/assets/js/comments-page.js',
+					array( 'paddysun-comments-fold', 'paddysun-comments-form' ),
+					PADDYSUN_NS_VERSION,
+					true
+				);
+			}
 
 			// 文章互动（v1.3.0）：点赞 / 分享 / 评论点赞 / 悬浮快捷栏。
 			// 仅公开文章页加载；密码文章不加载（按钮服务端也不输出）。
@@ -217,7 +227,7 @@ add_action( 'wp_enqueue_scripts', 'paddysun_ns_assets' );
  * 检测基于原始内容（KaTeX 在服务端尚未渲染，$...$ 原文仍在 HTML 中）。
  */
 function paddysun_ns_maybe_enqueue_rich_renderers( $content ) {
-	$has_math    = (bool) preg_match( '/\$\$[^$]+\$\$|\$[^\s$][^$]*[^\s$]\$|\\\\\(|\\\\\[/', $content );
+	$has_math = (bool) preg_match( '/\$\$[^$]+\$\$|\$[^\s$][^$]*[^\s$]\$|\\\\\(|\\\\\[/', $content );
 	// mermaid 探测：显式类 + 无类代码块首行关键字（渲染层会补类，此处需同步认）
 	$has_mermaid = false !== stripos( $content, 'language-mermaid' )
 		|| false !== stripos( $content, 'np-mermaid' )
@@ -259,7 +269,7 @@ function paddysun_ns_maybe_enqueue_rich_renderers( $content ) {
 
 	// 代码高亮 + 一键复制：只要存在「非 mermaid」的 pre>code 就加载
 	// （0.5.0 修正：混合文章——代码 + 图表——此前误判为无需高亮；
-	//   mermaid 块渲染期已转为图表容器，不会被 hljs 误处理）
+	// mermaid 块渲染期已转为图表容器，不会被 hljs 误处理）
 	$has_plain_code = (bool) preg_match( '#<pre(?![^>]*language-mermaid)[^>]*>\s*<code(?![^>]*language-mermaid)#i', $content );
 	if ( $has_plain_code ) {
 		$v = paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/vendor/highlight/highlight.min.js' );
@@ -284,9 +294,10 @@ function paddysun_ns_maybe_enqueue_rich_renderers( $content ) {
 	}
 }
 
-/* 字体 preload（核心只输出 @font-face，不做 preload；正文拉丁衬线 + 报头/标题
-   显示字体 Libre Caslon 两枚首屏必用。哥特体 UnifrakturMaguntia 仅 masthead
-   大字使用且字体子集小，未 preload——审查 C-F08 原注释误标「哥特体」） */
+/*
+字体 preload（核心只输出 @font-face，不做 preload；正文拉丁衬线 + 报头/标题
+	显示字体 Libre Caslon 两枚首屏必用。哥特体 UnifrakturMaguntia 仅 masthead
+	大字使用且字体子集小，未 preload——审查 C-F08 原注释误标「哥特体」） */
 function paddysun_ns_font_preload() {
 	$fonts = array(
 		'source-serif-4-normal.woff2',
@@ -301,7 +312,8 @@ function paddysun_ns_font_preload() {
 }
 add_action( 'wp_head', 'paddysun_ns_font_preload', 1 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 头部清理：仅移除展示性的 emoji 替换脚本/样式（中文站点用系统 emoji 即可）。
  * 审核手册 required 项禁止移除非展示性 hooks（wp_generator / rsd_link /
  * feed_links_extra / wp_shortlink_wp_head / adjacent_posts_rel_link_wp_head 等），
@@ -316,7 +328,8 @@ remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
 remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
 add_filter( 'emoji_svg_url', '__return_false' );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 本地头像徽章（F-04）：gravatar.com 在国内不可达且违背零外部请求
  * 承诺，前台一律以内联 SVG 首字母徽章替代（纸影底 + 墨字铅印感）。
  * 仅前台；后台（用户列表等）保持原生头像。
@@ -355,7 +368,7 @@ function paddysun_ns_local_avatar( $avatar, $id_or_email, $args ) {
 		$fs,
 		esc_html( $initial )
 	);
-	$url = 'data:image/svg+xml;charset=utf-8,' . rawurlencode( $svg );
+	$url  = 'data:image/svg+xml;charset=utf-8,' . rawurlencode( $svg );
 
 	$alt = $name ? sprintf( /* translators: %s: 作者名 */ __( '%s 的头像', 'paddysun-newsprint' ), $name ) : __( '访客头像', 'paddysun-newsprint' );
 	// 注：data: URI 不可过 esc_url（会被协议白名单清空）；SVG 已整体 rawurlencode，属性内安全
@@ -369,7 +382,8 @@ function paddysun_ns_local_avatar( $avatar, $id_or_email, $args ) {
 }
 add_filter( 'pre_get_avatar', 'paddysun_ns_local_avatar', 10, 3 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * REST 输出中文原样（不转 \uXXXX），复制按钮与 AI 抓取可读性更好
  * ---------------------------------------------------------- */
 function paddysun_ns_rest_encode_options( $options ) {
@@ -378,7 +392,8 @@ function paddysun_ns_rest_encode_options( $options ) {
 }
 add_filter( 'rest_json_encode_options', 'paddysun_ns_rest_encode_options' );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 区块模式分类 / 区块样式（替代原 Customizer「排印」开关）
  * ---------------------------------------------------------- */
 function paddysun_ns_pattern_categories() {
@@ -417,7 +432,8 @@ function paddysun_ns_block_styles() {
 }
 add_action( 'init', 'paddysun_ns_block_styles' );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 「文章内容」区块变体：目录形态三选一（V-07）。
  * 站长在站点编辑器里选中文章内容区块 → 工具栏「变换/替换」即可切换：
  *  - 目录（头部）np-toc-head：正文前目录盒（默认，兼容裸 np-content 类）
@@ -454,14 +470,16 @@ function paddysun_ns_post_content_variations( $variations, $block_type ) {
 }
 add_filter( 'get_block_type_variations', 'paddysun_ns_post_content_variations', 10, 2 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * Feed 输出：主题不控制全文/摘要（0.6.1 起移除强制全文过滤器，由系统
  * 「设置 → 阅读」决定），标题转义在 Feed 内跳过；唯一保留的改动是
  * content-filters 对 Feed 图片注入 loading=lazy（0.8.0 旧全量行为，
  * 审查 C-F09：原「完全放弃控制」与该保留行为矛盾，统一口径）.
  * ------------------------------------------------------------ */
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 阅读时间（中文 400 字/分钟，拉丁 200 词/分钟）
  * ---------------------------------------------------------- */
 function paddysun_ns_reading_time( $post_id = 0 ) {

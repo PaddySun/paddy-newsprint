@@ -35,7 +35,8 @@ const PADDYSUN_NS_RECEIPT_META = 'paddysun_ns_receipt';
 /* 「已通知」去重标记（回复评论上）。 */
 const PADDYSUN_NS_NOTIFIED_META = '_paddysun_ns_reply_notified';
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 评论区「回执」选项：comment_form_default_fields 自定义键
  * （comment_form_before_fields / after_fields 对登录用户不触发，不能用）
  * ---------------------------------------------------------- */
@@ -89,7 +90,8 @@ function paddysun_ns_notify_capture_optin( $commentdata ) {
 }
 add_filter( 'preprocess_comment', 'paddysun_ns_notify_capture_optin', 20 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 触发器：三处，去重后发信
  * ---------------------------------------------------------- */
 
@@ -100,7 +102,7 @@ add_action( 'rest_insert_comment', 'paddysun_ns_notify_on_rest', 20, 3 );
 /**
  * comment_post：入库即已批准才发（待审的等 transition）。
  *
- * @param int    $comment_id 评论 ID。
+ * @param int        $comment_id 评论 ID。
  * @param int|string $approved 批准状态。
  * @return void
  */
@@ -175,7 +177,8 @@ function paddysun_ns_notify_maybe_send( $reply_id ) {
 	if ( ! $reply ) {
 		return;
 	}
-	/* pingback / trackback 不是「回信」。核心自身路径带不上父评论，这里显式
+	/*
+	pingback / trackback 不是「回信」。核心自身路径带不上父评论，这里显式
 	 * 挡住插件改动后漏出的情形。 */
 	if ( 'comment' !== $reply->comment_type ) {
 		return;
@@ -188,7 +191,8 @@ function paddysun_ns_notify_maybe_send( $reply_id ) {
 	if ( ! $parent || '1' !== (string) $parent->comment_approved ) {
 		return;
 	}
-	/* 回复与被回复的评论不在同一篇文章下不发（正文与「您的来信」引用的
+	/*
+	回复与被回复的评论不在同一篇文章下不发（正文与「您的来信」引用的
 	 * 不是同一篇文章下的对话）。 */
 	if ( (int) $parent->comment_post_ID !== (int) $reply->comment_post_ID ) {
 		return;
@@ -218,7 +222,8 @@ function paddysun_ns_notify_maybe_send( $reply_id ) {
 		return;
 	}
 
-	/* 去重：先写唯一标记，写不进去说明发过（取消批准再批准、回收站恢复等都只发一封）。
+	/*
+	去重：先写唯一标记，写不进去说明发过（取消批准再批准、回收站恢复等都只发一封）。
 	 * 发送失败时回滚标记：一次性 SMTP 故障（请求内熔断、连接失败）不应把通知
 	 * 永久标记为已发，否则后续请求即使恢复也不再补发。 */
 	if ( ! add_comment_meta( $reply_id, PADDYSUN_NS_NOTIFIED_META, 1, true ) ) {
@@ -230,7 +235,8 @@ function paddysun_ns_notify_maybe_send( $reply_id ) {
 	}
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 信件组装（经 email-style 的报纸壳渲染）
  * ---------------------------------------------------------- */
 
@@ -279,8 +285,8 @@ function paddysun_ns_notify_send( $reply, $parent, $recipient ) {
 	$reply_url = get_comment_link( $reply );
 	$respond   = $permalink . '#respond';
 
-	$replyer = '' !== $reply->comment_author ? $reply->comment_author : __( '一位读者', 'paddysun-newsprint' );
-	$date_fmt = __( /* translators: 日期格式。 */ 'n月j日', 'paddysun-newsprint' );
+	$replyer     = '' !== $reply->comment_author ? $reply->comment_author : __( '一位读者', 'paddysun-newsprint' );
+	$date_fmt    = __( /* translators: 日期格式。 */ 'n月j日', 'paddysun-newsprint' );
 	$parent_date = date_i18n( $date_fmt, get_comment_date( 'U', $parent ) );
 	$reply_date  = date_i18n( $date_fmt, get_comment_date( 'U', $reply ) );
 	$parent_text = paddysun_ns_notify_excerpt( $parent->comment_content );
@@ -290,7 +296,7 @@ function paddysun_ns_notify_send( $reply, $parent, $recipient ) {
 	$p    = paddysun_ns_mail_palette();
 
 	/* 您的来信：楷体、淡色细竖条、无底色（旧的、静的）。 */
-	$old_cell = 'padding:10px 16px;border-left:3px solid ' . $p['rule'] . ';font-family:' . $look['kai']
+	$old_cell  = 'padding:10px 16px;border-left:3px solid ' . $p['rule'] . ';font-family:' . $look['kai']
 		. ';font-size:15px;line-height:1.75;color:' . $p['ink_muted'] . ';word-wrap:break-word';
 	$old_quote = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr>'
 		. '<td style="' . esc_attr( $old_cell ) . '">'
@@ -299,7 +305,7 @@ function paddysun_ns_notify_send( $reply, $parent, $recipient ) {
 		. '</td></tr></table>';
 
 	/* 对方的回信：宋体、墨色实线竖条、纸晕底（新的、重）。 */
-	$new_cell = 'padding:10px 18px 12px 16px;border-left:3px solid ' . $p['ink']
+	$new_cell  = 'padding:10px 18px 12px 16px;border-left:3px solid ' . $p['ink']
 		. ';font-family:' . $look['body'] . ';font-size:15px;line-height:1.75;color:' . $p['ink'] . ';word-wrap:break-word';
 	$new_quote = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr><td style="padding-top:14px">'
 		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' . $p['paper_tint'] . '" style="width:100%;background:' . $p['paper_tint'] . '"><tr>'
@@ -308,20 +314,21 @@ function paddysun_ns_notify_send( $reply, $parent, $recipient ) {
 		. nl2br( esc_html( $reply_text ) )
 		. '</td></tr></table></td></tr></table>';
 
-	$body  = paddysun_ns_mail_headline( esc_html__( '读者来信 · 回信', 'paddysun-newsprint' ), __( '有人回复了您的来信', 'paddysun-newsprint' ) );
+	$body = paddysun_ns_mail_headline( esc_html__( '读者来信 · 回信', 'paddysun-newsprint' ), __( '有人回复了您的来信', 'paddysun-newsprint' ) );
 	/* translators: 1: 回信人，2: 文章标题链接。 */
 	$body .= paddysun_ns_mail_para( sprintf( __( '%1$s 回复了您在《%2$s》下的来信：', 'paddysun-newsprint' ), esc_html( $replyer ), paddysun_ns_mail_link( $permalink, esc_html( $title ) ) ) );
 	$body .= $old_quote;
 	$body .= $new_quote;
 	/* translators: 指向评论区完整对话的链接文字。 */
 	$view_text = __( '查看完整对话', 'paddysun-newsprint' );
-	$body .= paddysun_ns_mail_para( esc_html__( '完整对话在原文的评论区：', 'paddysun-newsprint' ) . paddysun_ns_mail_link( $reply_url, esc_html( $view_text ), '15px' ), 'ink', 'margin:22px 0 16px' );
-	$body .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr>'
+	$body     .= paddysun_ns_mail_para( esc_html__( '完整对话在原文的评论区：', 'paddysun-newsprint' ) . paddysun_ns_mail_link( $reply_url, esc_html( $view_text ), '15px' ), 'ink', 'margin:22px 0 16px' );
+	$body     .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr>'
 		. '<td style="padding:16px 0 0;font-family:' . $look['body'] . ';font-size:14px;line-height:1.75;color:' . $p['ink_muted'] . ';word-wrap:break-word">'
 		. sprintf( /* translators: %1$s: 评论区链接。 */ __( '如需回信，请回到%1$s。', 'paddysun-newsprint' ), paddysun_ns_mail_link( $respond, esc_html__( '原文的评论区', 'paddysun-newsprint' ), '14px' ) )
 		. '</td></tr></table>';
 
-	/* 页脚：收信原因（原话引用勾选项）+ 一键退订（逐评论生效）。
+	/*
+	页脚：收信原因（原话引用勾选项）+ 一键退订（逐评论生效）。
 	 * 收信原因分两份：HTML 信里的标题转义；纯文本降级里保持标题原样。 */
 	$reason = sprintf(
 		/* translators: 1: 文章标题。 */
@@ -334,7 +341,7 @@ function paddysun_ns_notify_send( $reply, $parent, $recipient ) {
 		$title
 	);
 	$unsub_url = paddysun_ns_notify_unsubscribe_url( (int) $parent->comment_ID, $recipient );
-	$extra = '';
+	$extra     = '';
 	if ( '' !== $unsub_url ) {
 		$extra = '<p style="margin:6px 0 0;font-family:' . $look['body'] . ';font-size:12px;line-height:1.7;word-wrap:break-word">'
 			. paddysun_ns_mail_link( $unsub_url, esc_html__( '不再接收回信通知', 'paddysun-newsprint' ), '12px' )
@@ -376,7 +383,8 @@ function paddysun_ns_notify_send( $reply, $parent, $recipient ) {
 		$site,
 		$replyer
 	);
-	/* List-* 头：通知属事务性邮件，显式声明退订渠道可降低 Gmail 等的垃圾分
+	/*
+	List-* 头：通知属事务性邮件，显式声明退订渠道可降低 Gmail 等的垃圾分
 	 * （Gmail 实测丢弃过这封信；腾讯 SMTP 已 250 接受）。头内站名去 CR/LF
 	 * （换行后的内容会被 wp_mail 当成另一条头）；主机段只删 <、> 与空白
 	 * （保留数字/点/连字符，IP 与带连字符的域名不失真），删完为空回退 invalid。 */
@@ -384,22 +392,24 @@ function paddysun_ns_notify_send( $reply, $parent, $recipient ) {
 	if ( '' !== $unsub_url ) {
 		$header_site = str_replace( array( "\r", "\n" ), '', $site );
 		$header_host = (string) preg_replace( '/[<>\s]/', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
-		/* 退订 URL 同样剥 CR/LF：当前来源（home_url + 固定参数）不可控换行，
+		/*
+		退订 URL 同样剥 CR/LF：当前来源（home_url + 固定参数）不可控换行，
 		 * 但这是该函数最后一个未做头注入防护的拼接出口，与上面口径保持一致。 */
 		$header_unsub = str_replace( array( "\r", "\n" ), '', $unsub_url );
-		$headers = 'List-Unsubscribe: <' . $header_unsub . ">\r\nList-Id: " . $header_site . ' Comment Reply Notifications <paddysun-ns-reply-notify.' . ( '' !== $header_host ? $header_host : 'invalid' ) . '>';
+		$headers      = 'List-Unsubscribe: <' . $header_unsub . ">\r\nList-Id: " . $header_site . ' Comment Reply Notifications <paddysun-ns-reply-notify.' . ( '' !== $header_host ? $header_host : 'invalid' ) . '>';
 	}
 
 	$ok = paddysun_ns_mail_deliver( $recipient, $subject, $html, paddysun_ns_mail_plain( $plain ), $headers );
 
 	if ( ! $ok ) {
-		/* 失败兜底记录：异常路径的失败（SMTP 连不上、收件人非法等，wp_mail_failed
+		/*
+		失败兜底记录：异常路径的失败（SMTP 连不上、收件人非法等，wp_mail_failed
 		 * 触发）已由 mail-smtp 的无条件钩子记过——发送记录最新一条 ok=false 且收件人、
 		 * 主题都与本次相同即视为已记，不双写；mail() 静默返回 false（PHPMailer 不抛
 		 * 异常、wp_mail_failed 不触发）与 pre_wp_mail 短路（熔断器）这类没有钩子记录
 		 * 的路径由这里兜底补一条。去重标记已随发送结果回滚（见调用处）。 */
-		$last = paddysun_ns_mail_log_entries();
-		$last = isset( $last[0] ) && is_array( $last[0] ) ? $last[0] : array();
+		$last           = paddysun_ns_mail_log_entries();
+		$last           = isset( $last[0] ) && is_array( $last[0] ) ? $last[0] : array();
 		$already_logged = ! empty( $last )
 			&& isset( $last['ok'], $last['to'], $last['subject'] )
 			&& false === (bool) $last['ok']
@@ -428,8 +438,8 @@ function paddysun_ns_notify_unsubscribe_url( $comment_id, $email ) {
 	return add_query_arg(
 		array(
 			'paddysun_ns_unsubscribe' => '1',
-			'c' => $comment_id,
-			't' => $t,
+			'c'                       => $comment_id,
+			't'                       => $t,
 		),
 		home_url( '/' )
 	);
@@ -449,7 +459,8 @@ function paddysun_ns_notify_token( $comment_id, $email ) {
 	return wp_hash( $comment_id . '|' . strtolower( (string) $email ), 'auth' );
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 退订：模板路由前拦截，两段式（GET 出确认页，POST 才退订）——
  * 邮件客户端安全扫描器会预取 GET 链接，直接退订会让预取替用户退订；
  * 令牌单向哈希仍是唯一凭证，确认页不写库。
@@ -482,7 +493,7 @@ function paddysun_ns_notify_handle_unsubscribe() {
 		/* 确认表单以同一链接为 action 提交，c/t 在 POST 体里原值回填。 */
 		$comment_id = isset( $_POST['c'] ) ? absint( $_POST['c'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- 理由同上。
 		/* 数组形态（t[]=x）按无效处理，不做数组转字符串（会触发 PHP 警告）。 */
-		$token      = ( isset( $_POST['t'] ) && is_string( $_POST['t'] ) ) ? wp_unslash( $_POST['t'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- 理由同上。
+		$token = ( isset( $_POST['t'] ) && is_string( $_POST['t'] ) ) ? wp_unslash( $_POST['t'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- 理由同上。
 	} else {
 		$comment_id = isset( $_GET['c'] ) ? absint( $_GET['c'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 理由同上。
 		$token      = ( isset( $_GET['t'] ) && is_string( $_GET['t'] ) ) ? wp_unslash( $_GET['t'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 理由同上。
@@ -503,7 +514,8 @@ function paddysun_ns_notify_handle_unsubscribe() {
 	$home = '<p><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html( $site ) . '</a></p>';
 
 	if ( ! $is_post ) {
-		/* 确认页：只渲染，不写库。表单回原链接——令牌校验已过，重算的令牌
+		/*
+		确认页：只渲染，不写库。表单回原链接——令牌校验已过，重算的令牌
 		 * 与链接里的逐字节一致（wp_hash 对 c|邮箱确定性），c/t 原值回填。 */
 		$form = '<form method="post" action="' . esc_url( paddysun_ns_notify_unsubscribe_url( $comment_id, $email ) ) . '">'
 			. '<input type="hidden" name="c" value="' . esc_attr( $comment_id ) . '" />'
@@ -511,12 +523,13 @@ function paddysun_ns_notify_handle_unsubscribe() {
 			. '<p><button type="submit">' . esc_html__( '确认退订', 'paddysun-newsprint' ) . '</button></p>'
 			. '</form>';
 		wp_die(
-			$home . '<p>' . sprintf(
+			/* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- URL and form HTML are escaped at construction. */
+			$home . '<p>' . sprintf( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- assembled HTML is escaped at construction.
 				/* translators: 1: 邮箱地址，2: 站点名。 */
 				esc_html__( '您正在退订 %1$s 在「%2$s」的回信通知。退订只作用于这条评论，点击下面的按钮才会生效。', 'paddysun-newsprint' ),
 				esc_html( $email ),
 				esc_html( $site )
-			) . '</p>' . $form,
+			) . '</p>' . $form, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- assembled HTML is escaped at construction.
 			esc_html__( '确认退订', 'paddysun-newsprint' ),
 			array( 'response' => 200 )
 		);
@@ -526,12 +539,13 @@ function paddysun_ns_notify_handle_unsubscribe() {
 	delete_comment_meta( $comment_id, PADDYSUN_NS_RECEIPT_META );
 
 	wp_die(
-		'<p>' . sprintf(
+		/* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- URL is escaped at construction. */
+		'<p>' . sprintf( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- assembled HTML is escaped at construction.
 			/* translators: 1: 邮箱地址，2: 站点名。 */
 			esc_html__( '%1$s 在「%2$s」的回信通知已退订。此前的评论与本次操作不受影响。', 'paddysun-newsprint' ),
 			esc_html( $email ),
 			esc_html( $site )
-		) . '</p>' . $home,
+		) . '</p>' . $home, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- URL is escaped at construction.
 		esc_html__( '已退订', 'paddysun-newsprint' ),
 		array( 'response' => 200 )
 	);

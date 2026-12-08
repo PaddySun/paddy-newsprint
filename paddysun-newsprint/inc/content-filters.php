@@ -30,10 +30,11 @@ function paddysun_ns_filter_content( $content ) {
 		return $content;
 	}
 
-	/* ---- 标题锚点 + 目录 ----
-	   只处理正文里的内容标题（wp-block-heading / 无类），跳过区块动态
-	   生成的标题（term-name / post-title / query-title / comments-title），
-	   否则插入内容里的「本期要目」等版面区块的分类名也会被编进目录。 */
+	/*
+	---- 标题锚点 + 目录 ----
+		只处理正文里的内容标题（wp-block-heading / 无类），跳过区块动态
+		生成的标题（term-name / post-title / query-title / comments-title），
+		否则插入内容里的「本期要目」等版面区块的分类名也会被编进目录。 */
 	global $paddysun_ns_toc;
 	$paddysun_ns_toc = array();
 	$n               = 0;
@@ -50,7 +51,7 @@ function paddysun_ns_filter_content( $content ) {
 			if ( preg_match( '/\sid=["\']([^"\']+)["\']/i', $attr, $idm ) ) {
 				$id = $idm[1];
 			} else {
-				$id = 'sec-' . $n;
+				$id    = 'sec-' . $n;
 				$attr .= ' id="' . esc_attr( $id ) . '"';
 			}
 			$paddysun_ns_toc[] = array(
@@ -63,13 +64,14 @@ function paddysun_ns_filter_content( $content ) {
 		$content
 	);
 
-	/* ---- Mermaid 占位容器（语言类可能在 <pre> 或 <code> 上：规范化与
-	      「附加 CSS 类」产生前者，粘贴产生后者，两者都认） ----
-	      双保险：无类代码块若首行为 mermaid 关键字，先在渲染层补类
-	      （存量/异形粘贴不再因缺类而丢容器）。注意服务端探测清单宽于
-	      前端渲染白名单（mermaid-init.js 仅 flowchart/sequence/class/
-	      state/er/mindmap/pie）：清单外图种补类后走失败回退显示源码，
-	      不渲染成图（审查 C-F10：原「仍可渲染」表述失实）。 */
+	/*
+	---- Mermaid 占位容器（语言类可能在 <pre> 或 <code> 上：规范化与
+			「附加 CSS 类」产生前者，粘贴产生后者，两者都认） ----
+			双保险：无类代码块若首行为 mermaid 关键字，先在渲染层补类
+			（存量/异形粘贴不再因缺类而丢容器）。注意服务端探测清单宽于
+			前端渲染白名单（mermaid-init.js 仅 flowchart/sequence/class/
+			state/er/mindmap/pie）：清单外图种补类后走失败回退显示源码，
+			不渲染成图（审查 C-F10：原「仍可渲染」表述失实）。 */
 	$content = preg_replace_callback(
 		'/<pre([^>]*)>\s*<code([^>]*)>(.*?)<\/code>\s*<\/pre>/is',
 		function ( $m ) {
@@ -101,15 +103,17 @@ function paddysun_ns_filter_content( $content ) {
 		$content
 	);
 
-	/* ---- 图片惰性加载（原生 loading=lazy）---- */
-	/* ---- 图片懒加载兜底 ----
-	   核心只给自带 width/height 的 img 注入 loading（无尺寸则跳过，防 CLS 误判），
-	   外站徽章 / 友链头像等无尺寸图因此漏网。此处在核心之后逐张补：
-	   跳过内容前 N 张（首屏 LCP 候选，对齐核心 wp_omit_loading_attr_threshold
-	   默认 3），已有 loading / fetchpriority 的不动；整段无图零开销。
-	   Feed 分支保持 0.8.0 的旧全量行为不变（对 Feed 图片注入 lazy 属既有
-   保留行为；全文/摘要/标题口径见 functions.php「Feed 输出」节。
-   审查 C-F09：原「不动 feed 输出」与下方实际改写矛盾）。 */
+	/*
+	---- 图片惰性加载（原生 loading=lazy）---- */
+	/*
+	---- 图片懒加载兜底 ----
+		核心只给自带 width/height 的 img 注入 loading（无尺寸则跳过，防 CLS 误判），
+		外站徽章 / 友链头像等无尺寸图因此漏网。此处在核心之后逐张补：
+		跳过内容前 N 张（首屏 LCP 候选，对齐核心 wp_omit_loading_attr_threshold
+		默认 3），已有 loading / fetchpriority 的不动；整段无图零开销。
+		Feed 分支保持 0.8.0 的旧全量行为不变（对 Feed 图片注入 lazy 属既有
+	保留行为；全文/摘要/标题口径见 functions.php「Feed 输出」节。
+	审查 C-F09：原「不动 feed 输出」与下方实际改写矛盾）。 */
 	if ( is_feed() ) {
 		if ( false === strpos( $content, 'loading=' ) ) {
 			$content = str_replace( '<img ', '<img loading="lazy" decoding="async" ', $content );
@@ -166,7 +170,8 @@ function paddysun_ns_filter_comment_author_rss( $text ) {
 }
 add_filter( 'comment_author_rss', 'paddysun_ns_filter_comment_author_rss', 9 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 区块标记规范化（保存时）。
  *
  * 古腾堡的 Markdown 粘贴路径与 WP 7.1 核心的保存标记存在三处不对称，
@@ -200,13 +205,14 @@ function paddysun_ns_normalize_block_markup( $content ) {
 		return $content;
 	}
 
-	/* 1) 代码块语言 → pre 附加类
-	      保存管道收到的是斜杠转义数据（class=\"…\"），字面 class=" 正则永不
-	      匹配（统筹追加：超出审计清单的斜杠失配修复，同规则 2）——匹配面
-	      放宽为属性通配，回调内先去斜杠再经 paddysun_ns_split_tag_attrs
-	      校验「pre 恰为 class=wp-block-code、code 恰为单个 language-x 类」，
-	      校验不过保持原样（与旧字面正则语义一致）；块属性 JSON 同步去斜杠
-	      解析。 */
+	/*
+	1) 代码块语言 → pre 附加类
+			保存管道收到的是斜杠转义数据（class=\"…\"），字面 class=" 正则永不
+			匹配（统筹追加：超出审计清单的斜杠失配修复，同规则 2）——匹配面
+			放宽为属性通配，回调内先去斜杠再经 paddysun_ns_split_tag_attrs
+			校验「pre 恰为 class=wp-block-code、code 恰为单个 language-x 类」，
+			校验不过保持原样（与旧字面正则语义一致）；块属性 JSON 同步去斜杠
+			解析。 */
 	if ( false !== strpos( $content, 'language-' ) ) {
 		$content = preg_replace_callback(
 			'/<!-- wp:code( ' . PADDYSUN_NS_BLOCK_ATTRS . ')? -->\s*<pre([^>]*)>\s*<code([^>]*)>(.*?)<\/code>\s*<\/pre>\s*<!-- \/wp:code -->/s',
@@ -232,29 +238,31 @@ function paddysun_ns_normalize_block_markup( $content ) {
 		);
 	}
 
-	/* 2) 无语言代码块 + mermaid 关键字首行 → 补 language-mermaid
-	      （兼容 pre/code 上已带其他类、以及 wp:code 带属性 JSON 的形态——
-	        站长实测有粘贴形态漏转，规则放宽为「纯内容首行关键字」判定；
-	        属性解析须经 paddysun_ns_split_tag_attrs（F-P3-3），不再把非
-	        class 属性错并进类名清单） */
+	/*
+	2) 无语言代码块 + mermaid 关键字首行 → 补 language-mermaid
+			（兼容 pre/code 上已带其他类、以及 wp:code 带属性 JSON 的形态——
+			站长实测有粘贴形态漏转，规则放宽为「纯内容首行关键字」判定；
+			属性解析须经 paddysun_ns_split_tag_attrs（F-P3-3），不再把非
+			class 属性错并进类名清单） */
 	if ( false !== strpos( $content, 'wp:code' ) ) {
 		$content = preg_replace_callback(
 			'/(<!-- wp:code(?: (' . PADDYSUN_NS_BLOCK_ATTRS . '))? -->)\s*<pre([^>]*)>\s*<code([^>]*)>\s*((?:flowchart|graph TD|graph LR|graph TB|graph RL|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|quadrantChart|gitGraph|sankey-beta|sankey|xychart-beta|block-beta|architecture|packet)(?:[^\n<]|&[a-z#0-9]+;)*)/i',
 			static function ( $m ) {
-				/* content_save_pre 收到的是斜杠转义数据（wp_insert_post 契约，
-				   class=" 在其中是 class=\"），属性 JSON 与标签属性都须先去
-				   斜杠再解析，否则提类正则失配；输出为原始形态（无反斜杠），
-				   落库前核心统一的 wp_unslash 不受影响，转义进出平衡。 */
+				/*
+				content_save_pre 收到的是斜杠转义数据（wp_insert_post 契约，
+					class=" 在其中是 class=\"），属性 JSON 与标签属性都须先去
+					斜杠再解析，否则提类正则失配；输出为原始形态（无反斜杠），
+					落库前核心统一的 wp_unslash 不受影响，转义进出平衡。 */
 				$attrs = isset( $m[2] ) && '' !== trim( $m[2] ) ? json_decode( stripslashes( $m[2] ), true ) : array();
 				if ( ! is_array( $attrs ) ) {
 					$attrs = array();
 				}
-				$attrs['className'] = 'language-mermaid';
+				$attrs['className']               = 'language-mermaid';
 				list( $pre_classes, $pre_rest )   = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[3] ) );
 				list( $code_classes, $code_rest ) = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[4] ) );
-				$code_classes = array_values( array_filter( array_diff( $code_classes, array( 'language-mermaid', 'language-python', 'language-js', 'language-javascript' ) ) ) );
-				$pre_classes  = array_values( array_filter( array_unique( array_merge( array( 'wp-block-code', 'language-mermaid' ), $pre_classes ) ) ) );
-				$code_open    = '<code' . ( '' !== $code_rest ? ' ' . $code_rest : '' );
+				$code_classes                     = array_values( array_filter( array_diff( $code_classes, array( 'language-mermaid', 'language-python', 'language-js', 'language-javascript' ) ) ) );
+				$pre_classes                      = array_values( array_filter( array_unique( array_merge( array( 'wp-block-code', 'language-mermaid' ), $pre_classes ) ) ) );
+				$code_open                        = '<code' . ( '' !== $code_rest ? ' ' . $code_rest : '' );
 				if ( $code_classes ) {
 					$code_open .= ' class="' . esc_attr( implode( ' ', $code_classes ) ) . '"';
 				}
@@ -277,9 +285,10 @@ function paddysun_ns_normalize_block_markup( $content ) {
 		$content = preg_replace_callback(
 			'/(<!-- wp:list(?: (?:' . PADDYSUN_NS_BLOCK_ATTRS . '))? -->)\s*<(ul|ol)([^>]*)>(.*?)<\/\2>\s*(<!-- \/wp:list -->)/s',
 			static function ( $m ) {
-				/* 斜杠失配修复同规则 2（统筹追加）：属性先去斜杠再校验。
-				   与旧字面正则同语义：仅认恰为 class="wp-block-list" 的列表
-				   标签，其余属性/类在场即保持原样。 */
+				/*
+				斜杠失配修复同规则 2（统筹追加）：属性先去斜杠再校验。
+					与旧字面正则同语义：仅认恰为 class="wp-block-list" 的列表
+					标签，其余属性/类在场即保持原样。 */
 				list( $list_classes, $list_rest ) = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[3] ) );
 				if ( array( 'wp-block-list' ) !== array_values( $list_classes ) || '' !== $list_rest ) {
 					return $m[0];
@@ -295,17 +304,19 @@ function paddysun_ns_normalize_block_markup( $content ) {
 		);
 	}
 
-	/* 4) 表格等宽列 → 内容自适应：粘贴产生的 <table class="has-fixed-layout">
-	   与本主题三线表的「列宽随内容」约定冲突（V-09），剥离该类（保留其他类）。 */
+	/*
+	4) 表格等宽列 → 内容自适应：粘贴产生的 <table class="has-fixed-layout">
+		与本主题三线表的「列宽随内容」约定冲突（V-09），剥离该类（保留其他类）。 */
 	if ( false !== strpos( $content, 'has-fixed-layout' ) ) {
 		$content = preg_replace_callback(
 			'/<table([^>]*)>/',
 			static function ( $m ) {
-				/* 斜杠失配修复同规则 2（统筹追加）：属性先去斜杠再经
-				   paddysun_ns_split_tag_attrs 提类（类名白名单顺带剔除历史
-				   损坏 token），其余属性原样保留。 */
+				/*
+				斜杠失配修复同规则 2（统筹追加）：属性先去斜杠再经
+					paddysun_ns_split_tag_attrs 提类（类名白名单顺带剔除历史
+					损坏 token），其余属性原样保留。 */
 				list( $classes, $attrs ) = paddysun_ns_split_tag_attrs( (string) stripslashes( $m[1] ) );
-				$classes = array_values(
+				$classes                 = array_values(
 					array_filter(
 						$classes,
 						static function ( $c ) {
@@ -313,7 +324,7 @@ function paddysun_ns_normalize_block_markup( $content ) {
 						}
 					)
 				);
-				$table = '<table' . ( '' !== $attrs ? ' ' . $attrs : '' );
+				$table                   = '<table' . ( '' !== $attrs ? ' ' . $attrs : '' );
 				if ( $classes ) {
 					$table .= ' class="' . esc_attr( implode( ' ', $classes ) ) . '"';
 				}
@@ -323,13 +334,14 @@ function paddysun_ns_normalize_block_markup( $content ) {
 		);
 	}
 
-	/* 5) Markdown 脚注 → core/footnotes（M-01）：正文 [^id] 引用转为
-	   sup.fn[data-fn] 角标，文末 [^id]: 定义段落提取入 footnotes meta，
-	   并补 <!-- wp:footnotes /--> 区块。幂等；已有角标（含 0.5.0 的 *
-	   存量与编辑器原生 uuid 形态）每次保存按出现序重编号。
-	   1.0.2：定义行支持段落/列表项/裸 <p> 三种块形态；定义行标签
-	   （[^id]: 带冒号）不再被误转为角标；早前版本已把定义行标签转成
-	   角标的存量文（重复角标 + 定义文字游离）在保存时自动还原修复。 */
+	/*
+	5) Markdown 脚注 → core/footnotes（M-01）：正文 [^id] 引用转为
+		sup.fn[data-fn] 角标，文末 [^id]: 定义段落提取入 footnotes meta，
+		并补 <!-- wp:footnotes /--> 区块。幂等；已有角标（含 0.5.0 的 *
+		存量与编辑器原生 uuid 形态）每次保存按出现序重编号。
+		1.0.2：定义行支持段落/列表项/裸 <p> 三种块形态；定义行标签
+		（[^id]: 带冒号）不再被误转为角标；早前版本已把定义行标签转成
+		角标的存量文（重复角标 + 定义文字游离）在保存时自动还原修复。 */
 	if ( false !== strpos( $content, '[^' ) || false !== strpos( $content, 'data-fn=' ) ) {
 		$content = paddysun_ns_normalize_footnotes( $content );
 	}
@@ -371,7 +383,8 @@ function paddysun_ns_split_tag_attrs( $attr_raw ) {
 	return array( $tokens, $rest );
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 脚注归一化（与 core/footnotes 的 meta 协议对齐）
  *
  * core 协议：引用标记 <sup class="fn" data-fn="ID"><a href="#ID"
@@ -425,9 +438,10 @@ function paddysun_ns_stash_footnote_def( array &$defs, $id, $text ) {
 function paddysun_ns_normalize_footnotes( $content ) {
 	$defs = array();
 
-	/* 0) 存量修复：早前版本把定义行标签 [^id]: 误转成了角标，特征是
-	   li/p 块内容以「角标 + 冒号」开头（正文引用后紧跟冒号的实际写作
-	   极少出现在块首）。还原为字面定义行，交由下面的提取统一处理。 */
+	/*
+	0) 存量修复：早前版本把定义行标签 [^id]: 误转成了角标，特征是
+		li/p 块内容以「角标 + 冒号」开头（正文引用后紧跟冒号的实际写作
+		极少出现在块首）。还原为字面定义行，交由下面的提取统一处理。 */
 	$content = preg_replace_callback(
 		'/(<(?:li|p)[^>]*>)(\s*)<sup class="fn" data-fn="([A-Za-z0-9_-]+)"><a href="#\3"[^>]*>[^<]*<\/a><\/sup>(\s*):/',
 		static function ( $m ) {
@@ -445,8 +459,9 @@ function paddysun_ns_normalize_footnotes( $content ) {
 		$content
 	);
 
-	/* 1b) 定义段：列表项形态（1.0.1 起真实写作常用 "- [^id]: text"，此前
-	   完全不被识别，导致定义不入 meta 且标签被二次转成角标） */
+	/*
+	1b) 定义段：列表项形态（1.0.1 起真实写作常用 "- [^id]: text"，此前
+		完全不被识别，导致定义不入 meta 且标签被二次转成角标） */
 	$content = preg_replace_callback(
 		'/<!-- wp:list-item -->\s*<li[^>]*>\s*\[\^([A-Za-z0-9_-]+)\]:\s*(.*?)<\/li>\s*<!-- \/wp:list-item -->/s',
 		static function ( $m ) use ( &$defs ) {
@@ -471,9 +486,10 @@ function paddysun_ns_normalize_footnotes( $content ) {
 		$content
 	);
 
-	/* 2) 引用：[^id] → sup 角标（跳过 pre/code 片段，代码示例里的 [^] 不动；
-	   后跟冒号的定义标签 [^id]: 不在此转换——已由 1) 提取，漏网的定义行
-	   标签保持字面可见，不再制造重复角标） */
+	/*
+	2) 引用：[^id] → sup 角标（跳过 pre/code 片段，代码示例里的 [^] 不动；
+		后跟冒号的定义标签 [^id]: 不在此转换——已由 1) 提取，漏网的定义行
+		标签保持字面可见，不再制造重复角标） */
 	$ref_ids   = array();
 	$ordinals  = array();
 	$seen      = array();
@@ -553,7 +569,7 @@ function paddysun_ns_renumber_footnote_refs( $content ) {
 			if ( false === strpos( $m[1], 'fn' ) || ! preg_match( '/data-fn="([^"]+)"/', $m[1], $dm ) ) {
 				return $m[0];
 			}
-			$id     = $dm[1]; // data-fn 为准（href 应与之相等）
+			$id = $dm[1]; // data-fn 为准（href 应与之相等）
 			$counts++;
 			if ( ! isset( $order[ $id ] ) ) {
 				$order[ $id ] = count( $order ) + 1;
@@ -562,12 +578,12 @@ function paddysun_ns_renumber_footnote_refs( $content ) {
 			// 首次出现保留（或补上）回链 id，后续出现去掉。static 状态按
 			// 文章分区：归档页连续渲染多篇时若不重置，第二篇起首引用的
 			// 回链 id 会被上一篇文章的同名脚注吃掉，跳回静默失效。
-			static $first = array();
+			static $first      = array();
 			static $first_post = null;
-			$np_fn_post_id = (int) get_the_ID();
+			$np_fn_post_id     = (int) get_the_ID();
 			if ( $np_fn_post_id !== $first_post ) {
-				$first       = array();
-				$first_post  = $np_fn_post_id;
+				$first      = array();
+				$first_post = $np_fn_post_id;
 			}
 			if ( isset( $first[ $id ] ) ) {
 				$attrs = preg_replace( '/\s*id="[^"]*"/', '', $m[3] );
@@ -645,9 +661,9 @@ function paddysun_ns_sync_footnotes_meta( $post_id, $post ) {
 		if ( isset( $seen[ $id ] ) ) {
 			continue;
 		}
-		$seen[ $id ]    = true;
-		$entry_content  = isset( $defs[ $id ] ) ? $defs[ $id ] : ( isset( $existing[ $id ]['content'] ) ? $existing[ $id ]['content'] : '' );
-		$list[]         = array(
+		$seen[ $id ]   = true;
+		$entry_content = isset( $defs[ $id ] ) ? $defs[ $id ] : ( isset( $existing[ $id ]['content'] ) ? $existing[ $id ]['content'] : '' );
+		$list[]        = array(
 			'id'      => $id,
 			'content' => $entry_content,
 		);
@@ -702,7 +718,7 @@ function paddysun_ns_get_toc( $extra_class = '' ) {
 	$h2 = 0;
 	foreach ( $paddysun_ns_toc as $item ) {
 		if ( 2 === $item['level'] ) {
-			$h2++;
+			++$h2;
 		}
 	}
 	if ( $h2 < 3 ) {
@@ -710,16 +726,17 @@ function paddysun_ns_get_toc( $extra_class = '' ) {
 	}
 
 	$class = trim( 'np-toc ' . $extra_class );
-	/* 0.7.2 站长要求：details/summary 提供「收起/拉出」（原生开合零 JS、
-	   键盘可达、读屏自动播报展开态）；两态文案都在 DOM 里由 CSS 切换显示。
-	   1.0.0 站长验收反馈：默认收起（拉出才展开）。 */
-	$html  = '<nav class="' . esc_attr( $class ) . '" aria-label="' . esc_attr__( '文章目录', 'paddysun-newsprint' ) . '">'
+	/*
+	0.7.2 站长要求：details/summary 提供「收起/拉出」（原生开合零 JS、
+		键盘可达、读屏自动播报展开态）；两态文案都在 DOM 里由 CSS 切换显示。
+		1.0.0 站长验收反馈：默认收起（拉出才展开）。 */
+	$html = '<nav class="' . esc_attr( $class ) . '" aria-label="' . esc_attr__( '文章目录', 'paddysun-newsprint' ) . '">'
 		. '<details class="np-toc__box">'
 		. '<summary class="np-toc__title"><span class="np-toc__title-text">' . esc_html__( '目 录', 'paddysun-newsprint' ) . '</span>'
 		. '<span class="np-toc__toggle" aria-hidden="true"><span class="np-toc__toggle-in">' . esc_html__( '收起', 'paddysun-newsprint' ) . '</span><span class="np-toc__toggle-out">' . esc_html__( '拉出', 'paddysun-newsprint' ) . '</span></span></summary>'
 		. '<ol>';
 	foreach ( $paddysun_ns_toc as $item ) {
-		$cls  = 3 === $item['level'] ? ' class="np-toc__sub"' : '';
+		$cls   = 3 === $item['level'] ? ' class="np-toc__sub"' : '';
 		$html .= '<li' . $cls . '><a href="#' . esc_attr( $item['id'] ) . '">' . esc_html( $item['text'] ) . '</a></li>';
 	}
 	$html .= '</ol></details></nav>';

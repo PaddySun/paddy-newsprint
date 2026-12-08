@@ -21,10 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const PADDYSUN_NS_LLMS_OPTION          = 'paddysun_ns_llms';
-const PADDYSUN_NS_LLMS_GROUP           = 'paddysun_ns_llms_group';
-const PADDYSUN_NS_LLMS_SLUG            = 'paddysun-llms';
-const PADDYSUN_NS_LLMS_TEXT_MAX_BYTES  = 1048576; // 手动文本上限 1 MiB，防失控
+const PADDYSUN_NS_LLMS_OPTION         = 'paddysun_ns_llms';
+const PADDYSUN_NS_LLMS_GROUP          = 'paddysun_ns_llms_group';
+const PADDYSUN_NS_LLMS_SLUG           = 'paddysun-llms';
+const PADDYSUN_NS_LLMS_TEXT_MAX_BYTES = 1048576; // 手动文本上限 1 MiB，防失控
 
 /*
  * 输入框里的规范格式提示（中英双语，按 llms.txt v2 的结构）。
@@ -84,9 +84,9 @@ function paddysun_ns_llms_normalize( $raw, $checkbox_absent_is_off = false ) {
 		}
 	}
 
-	$modes   = array( 'auto', 'partial', 'manual' );
-	$bodies  = array( 'full', 'excerpt' );
-	$count   = isset( $raw['full_count'] ) ? (int) $raw['full_count'] : $defaults['full_count'];
+	$modes    = array( 'auto', 'partial', 'manual' );
+	$bodies   = array( 'full', 'excerpt' );
+	$count    = isset( $raw['full_count'] ) ? (int) $raw['full_count'] : $defaults['full_count'];
 	$settings = array(
 		'index_enabled' => $flags['index_enabled'],
 		'full_enabled'  => $flags['full_enabled'],
@@ -149,7 +149,8 @@ function paddysun_ns_llms_sanitize( $input ) {
 	$input  = is_array( $input ) ? $input : array();
 	$stored = paddysun_ns_llms_settings();
 	foreach ( array( 'index_intro', 'index_manual' ) as $key ) {
-		/* 输入框只在对应模式下渲染：键缺失 = 本次没有渲染 = 保留原值，
+		/*
+		输入框只在对应模式下渲染：键缺失 = 本次没有渲染 = 保留原值，
 		 * 不能当成「清空」，否则切换模式会静默丢掉已存内容。 */
 		$input[ $key ] = array_key_exists( $key, $input )
 			? paddysun_ns_llms_clean_text( $input[ $key ] )
@@ -211,7 +212,8 @@ function paddysun_ns_llms_manual_missing_h1( $text ) {
 	return '' !== $line && 0 !== strpos( $line, '# ' );
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 设置页：外观 → llms.txt 设置
  * ---------------------------------------------------------- */
 
@@ -233,7 +235,7 @@ function paddysun_ns_llms_render_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$settings = paddysun_ns_llms_settings();
+	$settings  = paddysun_ns_llms_settings();
 	$index_url = home_url( '/llms.txt' );
 	$full_url  = home_url( '/llms-full.txt' );
 	?>
@@ -290,7 +292,7 @@ function paddysun_ns_llms_render_page() {
 						?>
 					</td>
 				</tr>
-				<?php if ( 'partial' === $settings['index_mode'] ) : ?>
+					<?php if ( 'partial' === $settings['index_mode'] ) : ?>
 					<tr>
 						<th scope="row"><label for="paddysun-llms-intro"><?php esc_html_e( '站点介绍文字', 'paddysun-newsprint' ); ?></label></th>
 						<td>

@@ -38,14 +38,14 @@ function paddysun_ns_json_ld() {
 	}
 
 	$data = array(
-		'@context'      => 'https://schema.org',
-		'@type'         => 'BlogPosting',
-		'headline'      => wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES ),
-		'url'           => get_permalink( $post ),
-		'datePublished' => get_the_date( 'c', $post ),
-		'dateModified'  => get_the_modified_date( 'c', $post ),
-		'inLanguage'    => 'zh-CN',
-		'author'        => array(
+		'@context'         => 'https://schema.org',
+		'@type'            => 'BlogPosting',
+		'headline'         => wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES ),
+		'url'              => get_permalink( $post ),
+		'datePublished'    => get_the_date( 'c', $post ),
+		'dateModified'     => get_the_modified_date( 'c', $post ),
+		'inLanguage'       => 'zh-CN',
+		'author'           => array(
 			'@type' => 'Person',
 			'name'  => wp_specialchars_decode( get_the_author_meta( 'display_name', $post->post_author ), ENT_QUOTES ),
 		),
@@ -57,9 +57,10 @@ function paddysun_ns_json_ld() {
 		$data['description'] = $excerpt;
 	}
 	if ( has_post_thumbnail( $post ) ) {
-		/* get_the_post_thumbnail_url() 返回 false|string：缩略图附件元数据残缺
-		   （如附件已删/size meta 缺失）时返回 false，直接赋值会输出非法的
-		   "image": false（P3-1）——仅在取得合法 URL 时设置 image 键 */
+		/*
+		get_the_post_thumbnail_url() 返回 false|string：缩略图附件元数据残缺
+			（如附件已删/size meta 缺失）时返回 false，直接赋值会输出非法的
+			"image": false（P3-1）——仅在取得合法 URL 时设置 image 键 */
 		$image = get_the_post_thumbnail_url( $post, 'large' );
 		if ( is_string( $image ) && '' !== $image ) {
 			$data['image'] = $image;
@@ -96,6 +97,7 @@ function paddysun_ns_json_ld() {
 		JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
 	);
 	if ( is_string( $json ) && '' !== $json ) {
+		/* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode uses JSON_HEX_* for script safety. */
 		echo '<script type="application/ld+json">' . $json . '</script>' . "\n";
 	}
 }

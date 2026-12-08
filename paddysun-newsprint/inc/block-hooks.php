@@ -63,7 +63,8 @@ function paddysun_ns_replace_inner_text( $content, $text ) {
 	return is_string( $replaced ) ? $replaced : $content;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 1. 动态令牌段落（报头卷期 / 日期 / 页脚年份）
  * ---------------------------------------------------------- */
 
@@ -93,8 +94,8 @@ function paddysun_ns_dynamic_tokens() {
 			'suppress_filters' => false,
 		)
 	);
-	$year = (int) date_i18n( 'Y' );
-	$est  = $oldest ? (int) get_the_date( 'Y', $oldest[0] ) : $year;
+	$year   = (int) date_i18n( 'Y' );
+	$est    = $oldest ? (int) get_the_date( 'Y', $oldest[0] ) : $year;
 
 	$tokens = array(
 		'{issue}'   => esc_html( number_format_i18n( $issue ) ),
@@ -113,9 +114,10 @@ function paddysun_ns_render_dynamic_paragraph( $content, $block ) {
 	if ( false === strpos( $content, '{' ) ) {
 		return $content;
 	}
-	/* 任意段落都做令牌替换（不要求 np-dynamic 类，站长在编辑器里随手
-	   写 {year} 即可生效）；只替换完全匹配的 7 个字面量，JSON 示例等
-	   花括号文本不受影响。 */
+	/*
+	任意段落都做令牌替换（不要求 np-dynamic 类，站长在编辑器里随手
+		写 {year} 即可生效）；只替换完全匹配的 7 个字面量，JSON 示例等
+		花括号文本不受影响。 */
 	return strtr( $content, paddysun_ns_dynamic_tokens() );
 }
 add_filter( 'render_block_core/paragraph', 'paddysun_ns_render_dynamic_paragraph', 10, 2 );
@@ -137,7 +139,8 @@ function paddysun_ns_rewrite_search_action( $content ) {
 }
 add_filter( 'render_block_core/html', 'paddysun_ns_rewrite_search_action', 10, 1 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 2. 首页主稿正文：纯文字段落 10 段 / 2200 字先到为准，首字下沉双栏
  * ---------------------------------------------------------- */
 
@@ -183,7 +186,7 @@ function paddysun_ns_lead_body( $post_id ) {
 		}
 		$cls  = 0 === $count ? ' class="np-dropcap"' : '';
 		$out .= '<p' . $cls . '>' . wp_kses_post( $p ) . '</p>';
-		$count++;
+		++$count;
 		$chars += mb_strlen( wp_strip_all_tags( $p ) );
 	}
 	return $out;
@@ -218,7 +221,8 @@ function paddysun_ns_pre_render_lead_body( $pre_render, $parsed_block, $parent_b
 }
 add_filter( 'pre_render_block', 'paddysun_ns_pre_render_lead_body', 10, 3 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 2b. 首页侧栏（固定第 6 篇）：全量正文（段落/引用/列表），剔除表格/代码/
  *     图片/公式/Mermaid——侧栏窄幅放不下这些重元素（E-07）。
  *     复用 np-lead-body 的取段思路，预算为 8 段或 1400 字先到为准
@@ -232,8 +236,9 @@ function paddysun_ns_aside_body( $post_id ) {
 	if ( '' !== $post->post_password ) {
 		return ''; // 密码文章不进首页侧栏摘要
 	}
-	/* 长度上限（站长批注：与左中栏高度协调）：8 段或 1400 字先到为准；
-	   截断发生在段落边界，末尾「读这篇文章 →」承接。 */
+	/*
+	长度上限（站长批注：与左中栏高度协调）：8 段或 1400 字先到为准；
+		截断发生在段落边界，末尾「读这篇文章 →」承接。 */
 	$out   = '';
 	$paras = 0;
 	$chars = 0;
@@ -252,8 +257,8 @@ function paddysun_ns_aside_body( $post_id ) {
 			if ( $paras >= 8 || $chars >= 1400 ) {
 				break;
 			}
-			$out   .= do_blocks( $html );
-			$paras++;
+			$out .= do_blocks( $html );
+			++$paras;
 			$chars += mb_strlen( $plain );
 		} elseif ( ( 'core/quote' === $name || 'core/list' === $name ) && $paras < 8 && $chars < 1400 ) {
 			$out   .= do_blocks( serialize_block( $b ) );
@@ -261,10 +266,11 @@ function paddysun_ns_aside_body( $post_id ) {
 		}
 	}
 
-	/* 单个 core/html 块（手工 HTML 粘贴）或经典内容：区块循环识别不到任何
-	   区块，此前原样返回空串，首页侧栏卡整段丢正文（P1，站长确认修法）。
-	   回退与 np-lead-body 同款的经典 <p> 提取，仍受侧栏预算与剔除规则约束；
-	   区块路径已有产出（含全被剔除的段落场景）时不触发，行为不变。 */
+	/*
+	单个 core/html 块（手工 HTML 粘贴）或经典内容：区块循环识别不到任何
+		区块，此前原样返回空串，首页侧栏卡整段丢正文（P1，站长确认修法）。
+		回退与 np-lead-body 同款的经典 <p> 提取，仍受侧栏预算与剔除规则约束；
+		区块路径已有产出（含全被剔除的段落场景）时不触发，行为不变。 */
 	if ( '' === $out && preg_match_all( '#<p[^>]*>(.*?)</p>#s', $post->post_content, $m ) ) {
 		foreach ( $m[1] as $p ) {
 			if ( $paras >= 8 || $chars >= 1400 ) {
@@ -277,8 +283,8 @@ function paddysun_ns_aside_body( $post_id ) {
 			if ( '' === $plain ) {
 				continue;
 			}
-			$out   .= '<p>' . wp_kses_post( $p ) . '</p>';
-			$paras++;
+			$out .= '<p>' . wp_kses_post( $p ) . '</p>';
+			++$paras;
 			$chars += mb_strlen( $plain );
 		}
 	}
@@ -311,7 +317,8 @@ function paddysun_ns_pre_render_aside_body( $pre_render, $parsed_block, $parent_
 }
 add_filter( 'pre_render_block', 'paddysun_ns_pre_render_aside_body', 10, 3 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 3. 文章页目录：注入到「文章内容」容器开头。
  *    形态由区块变体/附加类决定（V-07）：np-toc-off 关闭；
  *    np-toc-float 悬浮（≥1240px 固定右侧 + 滚动跟随）；其余
@@ -321,8 +328,9 @@ function paddysun_ns_inject_toc( $content, $parsed_block, $block = null ) {
 	if ( ! is_singular( 'post' ) ) {
 		return $content;
 	}
-	/* 形态优先级：文章级设置（目录形态框）> 模板类（np-toc-float/np-toc-off/
-	   np-content=头部）。文章级未设置时按模板走（single.html 默认悬浮）。 */
+	/*
+	形态优先级：文章级设置（目录形态框）> 模板类（np-toc-float/np-toc-off/
+		np-content=头部）。文章级未设置时按模板走（single.html 默认悬浮）。 */
 	$meta_form = function_exists( 'paddysun_ns_get_toc_form' ) ? paddysun_ns_get_toc_form() : '';
 	if ( 'off' === $meta_form ) {
 		return $content;
@@ -337,7 +345,7 @@ function paddysun_ns_inject_toc( $content, $parsed_block, $block = null ) {
 		}
 	}
 	$context_post_id = ( $block instanceof WP_Block ) ? (int) ( $block->context['postId'] ?? 0 ) : 0;
-	if ( $context_post_id && $context_post_id !== get_queried_object_id() ) {
+	if ( $context_post_id && get_queried_object_id() !== $context_post_id ) {
 		return $content;
 	}
 	if ( ! function_exists( 'paddysun_ns_get_toc' ) ) {
@@ -365,7 +373,8 @@ function paddysun_ns_inject_toc( $content, $parsed_block, $block = null ) {
 }
 add_filter( 'render_block_core/post-content', 'paddysun_ns_inject_toc', 10, 3 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 4. 查询循环：分类模板内自动绑定当前分类；侧栏偏移越界兜底
  * ---------------------------------------------------------- */
 function paddysun_ns_query_loop_vars( $query, $block, $page ) {
@@ -390,7 +399,7 @@ function paddysun_ns_query_loop_vars( $query, $block, $page ) {
 	// 「标记移到 post-template 即可真正绑定」的存档保留，不改行为。
 	if ( paddysun_ns_block_has_class( $block, 'np-aside' ) && empty( $query['tax_query'] ) ) {
 		$essay = get_term_by( 'slug', 'essay', 'category' );
-		if ( $essay && ! is_wp_error( $essay ) ) {
+		if ( $essay ) {
 			$query['tax_query'] = array(
 				array(
 					'taxonomy' => 'category',
@@ -402,7 +411,7 @@ function paddysun_ns_query_loop_vars( $query, $block, $page ) {
 			$query['offset'] = 0;
 		} else {
 			$uncat = get_term_by( 'slug', 'uncategorized', 'category' );
-			if ( $uncat && ! is_wp_error( $uncat ) ) {
+			if ( $uncat ) {
 				$query['category__not_in'] = array( (int) $uncat->term_id );
 			}
 		}
@@ -421,11 +430,12 @@ function paddysun_ns_query_loop_vars( $query, $block, $page ) {
 }
 add_filter( 'query_loop_block_query_vars', 'paddysun_ns_query_loop_vars', 10, 3 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 5. 本期要目：分类按「最近更新」排序、排除未分类（站长手选分类时不干预）
  * ---------------------------------------------------------- */
 function paddysun_ns_section_category_ids( $limit ) {
-	$cats = get_categories(
+	$cats   = get_categories(
 		array(
 			'orderby'    => 'count',
 			'order'      => 'DESC',
@@ -434,7 +444,7 @@ function paddysun_ns_section_category_ids( $limit ) {
 			'hide_empty' => true,
 		)
 	);
-	$cats = array_filter(
+	$cats   = array_filter(
 		$cats,
 		static function ( $c ) {
 			return 'uncategorized' !== $c->slug;
@@ -478,7 +488,8 @@ function paddysun_ns_sections_terms_query( $parsed_block ) {
 }
 add_filter( 'render_block_data', 'paddysun_ns_sections_terms_query' );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 6. 阅读时间：中文按 400 字/分钟、拉丁按 200 词/分钟（核心区块按字符计，中英混排偏差大）
  * ---------------------------------------------------------- */
 function paddysun_ns_render_time_to_read( $content, $parsed_block, $block = null ) {
@@ -492,7 +503,8 @@ function paddysun_ns_render_time_to_read( $content, $parsed_block, $block = null
 }
 add_filter( 'render_block_core/post-time-to-read', 'paddysun_ns_render_time_to_read', 10, 2 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 7. 眉题只保留第一个词条
  * ---------------------------------------------------------- */
 function paddysun_ns_render_first_term( $content, $block ) {
@@ -506,7 +518,8 @@ function paddysun_ns_render_first_term( $content, $block ) {
 }
 add_filter( 'render_block_core/post-terms', 'paddysun_ns_render_first_term', 10, 2 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 8. 评论标题「读者来信（N）」
  * ---------------------------------------------------------- */
 function paddysun_ns_render_comments_title( $content, $parsed_block, $block = null ) {
@@ -520,7 +533,8 @@ function paddysun_ns_render_comments_title( $content, $parsed_block, $block = nu
 }
 add_filter( 'render_block_core/comments-title', 'paddysun_ns_render_comments_title', 10, 2 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 8b. 作者徽章（阶段三评论优化）：评论者与文章作者同人时，
  *     署名后缀描边小徽「作者」。上下文从第三参 WP_Block 读取
  *     （commentId 由评论模板提供）；编辑器画布不受 render 过滤影响。
@@ -546,7 +560,8 @@ function paddysun_ns_comment_author_badge( $content, $parsed_block, $block = nul
 }
 add_filter( 'render_block_core/comment-author-name', 'paddysun_ns_comment_author_badge', 10, 3 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 9. 检索页标题「检索「关键词」」
  * ---------------------------------------------------------- */
 function paddysun_ns_render_search_title( $content, $parsed_block, $block = null ) {
@@ -562,7 +577,8 @@ function paddysun_ns_render_search_title( $content, $parsed_block, $block = null
 }
 add_filter( 'render_block_core/query-title', 'paddysun_ns_render_search_title', 10, 2 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 11. 代码块一键复制（V-10）：前台文章页为代码块右上角注入「复制」按钮。
  *     走 render_block 过滤（非 the_content），REST / 复制 MD / llms-full
  *     的内容管线不受影响；mermaid 代码块（图表容器）不注入。
@@ -584,7 +600,8 @@ function paddysun_ns_code_copy_button( $content, $block ) {
 }
 add_filter( 'render_block_core/code', 'paddysun_ns_code_copy_button', 20, 2 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 10. 摘要跳过公式段（V-02）：摘要若含未渲染的 $...$ LaTeX 原文，
  *     改取正文首个「纯文字段落」（无公式/代码/图/引用/表格）。
  *     仅动渲染层：入库摘要、RSS、REST 均不受影响。
@@ -640,13 +657,13 @@ add_filter( 'render_block_core/post-excerpt', 'paddysun_ns_render_excerpt_skip_m
  * 只截断区块渲染后的纯文本，不改变已保存摘要、正文或全局词数规则。
  */
 function paddysun_ns_render_brief_excerpt( $content, $parsed_block ) {
-	$attrs = $parsed_block['attrs'] ?? array();
+	$attrs   = $parsed_block['attrs'] ?? array();
 	$classes = preg_split( '/\s+/', trim( $attrs['className'] ?? '' ) );
 	if ( ! in_array( 'np-brief__sum', $classes, true ) || is_admin() || is_feed()
 		|| ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 		return $content;
 	}
-	$limit = max( 1, min( 64, (int) ( $attrs['excerptLength'] ?? 64 ) ) );
+	$limit  = max( 1, min( 64, (int) ( $attrs['excerptLength'] ?? 64 ) ) );
 	$result = preg_replace_callback(
 		'~(<p\b[^>]*\bclass=["\'][^"\']*\bwp-block-post-excerpt__excerpt\b[^"\']*["\'][^>]*>)(.*?)(</p>)~is',
 		static function ( $match ) use ( $limit ) {
@@ -657,14 +674,14 @@ function paddysun_ns_render_brief_excerpt( $content, $parsed_block ) {
 			if ( false === $count ) {
 				return $match[0];
 			}
-			$kept = array();
+			$kept       = array();
 			$characters = 0;
 			foreach ( $units[0] as $unit ) {
 				$length = preg_match_all( '/./us', $unit );
 				if ( count( $kept ) >= $limit || $characters + $length > 192 ) {
 					break;
 				}
-				$kept[] = $unit;
+				$kept[]      = $unit;
 				$characters += $length;
 			}
 			if ( count( $kept ) < $count ) {
@@ -721,7 +738,7 @@ function paddysun_ns_render_notice( $content, $parsed_block ) {
 		return $content;
 	}
 
-	$html = new WP_HTML_Tag_Processor( $content );
+	$html   = new WP_HTML_Tag_Processor( $content );
 	$legacy = false;
 	while ( $html->next_tag( 'DIALOG' ) ) {
 		if ( $html->has_class( 'np-notice' ) ) {
@@ -736,7 +753,7 @@ function paddysun_ns_render_notice( $content, $parsed_block ) {
 		}
 		$content = '<dialog class="np-notice">' . $content . '</dialog>';
 	}
-	$html = new WP_HTML_Tag_Processor( $content );
+	$html     = new WP_HTML_Tag_Processor( $content );
 	$title_id = wp_unique_id( 'paddysun-notice-title-' );
 	$labelled = false;
 	while ( $html->next_tag() ) {
@@ -765,7 +782,8 @@ function paddysun_ns_render_notice( $content, $parsed_block ) {
 }
 add_filter( 'render_block_core/template-part', 'paddysun_ns_render_notice', 10, 2 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 7. 标题输出转义（0.9.1 审查整改；第三轮重做）：
  *    核心 post-title / 相邻文章导航把 get_the_title() 原样插入
  *    HTML（保存期 kses 只约束低权用户）。首版在渲染后正则转义
@@ -781,11 +799,13 @@ function paddysun_ns_the_title_escape( $title ) {
 	}
 	return esc_html( wp_specialchars_decode( $title, ENT_QUOTES ) );
 }
-/* PHP_INT_MAX 属刻意：escape 必须排在所有改写 the_title 的过滤器之后（最后一道防线）；
-   需要移除时用同优先级 remove_filter 即可。 */
+/*
+PHP_INT_MAX 属刻意：escape 必须排在所有改写 the_title 的过滤器之后（最后一道防线）；
+	需要移除时用同优先级 remove_filter 即可。 */
 add_filter( 'the_title', 'paddysun_ns_the_title_escape', PHP_INT_MAX );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 12. 评论字段常驻标签（0.10.0 U4）：
  *     显示名称 / 邮箱 / 网站；必填标记「*」随核心 require_name_email
  *     实际设置增减（核心已含 for/id 配对与 required 属性，此处只改
@@ -822,7 +842,8 @@ function paddysun_ns_comment_field_labels( $fields ) {
 }
 add_filter( 'comment_form_default_fields', 'paddysun_ns_comment_field_labels' );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 12b. 投递凭单（1.2.0）：票头 / 正文占位 / 提交钮文案 / 寄件人小标 /
  *      「记住」重排为按钮式（样式见 style.css §9；「回执」选项在
  *      inc/comment-notify.php 经同一过滤器新增自定义键）。
@@ -845,10 +866,11 @@ function paddysun_ns_comment_slip_head() {
 		/* translators: %s: 本文已批准的评论数。 */
 		$no = esc_html( sprintf( __( '已刊 %s 封', 'paddysun-newsprint' ), number_format_i18n( (int) get_comments_number( $post_id ) ) ) );
 	}
-	printf(
+	/* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both values are escaped before interpolation. */
+	printf( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both interpolated values are escaped.
 		'<div class="np-slip__head"><span class="np-slip__eyebrow">%1$s</span><span class="np-slip__no">%2$s</span></div>',
 		esc_html__( '读者来信 · 投递凭单', 'paddysun-newsprint' ),
-		$no
+		$no // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- value is escaped before interpolation.
 	);
 }
 add_action( 'comment_form_top', 'paddysun_ns_comment_slip_head' );
@@ -912,7 +934,8 @@ function paddysun_ns_comment_cookie_face( $fields ) {
 	if ( ! preg_match( '#<input\b[^>]*>#', $fields['cookies'], $m_input ) ) {
 		return $fields; /* 核心标记变了：整段退回原串，宁可缺样式也不改语义。 */
 	}
-	/* 标签句取核心 <label> 的原文复用。核心渲染串里的文字是未转义原文，
+	/*
+	标签句取核心 <label> 的原文复用。核心渲染串里的文字是未转义原文，
 	 * 整段复用最稳——不再过 esc_html，免得把译文里已有的实体二次转义；
 	 * <label> 开标签（含 for 属性）也一并复用。 */
 	$label_open = '<label for="wp-comment-cookies-consent">';
@@ -925,13 +948,14 @@ function paddysun_ns_comment_cookie_face( $fields ) {
 		/* 兜底：核心 <label> 没取到（核心标记变了）才退回主题文本域的原句。 */
 		$label_text = esc_html__( '在此浏览器中保存我的显示名称、邮箱地址和网站地址，以便下次评论时使用。', 'paddysun-newsprint' );
 	}
-	$label = $label_open . '<span class="np-opt__face" aria-hidden="true">' . esc_html__( '记住', 'paddysun-newsprint' ) . '</span><span class="np-opt__text">' . $label_text . '</span></label>';
+	$label             = $label_open . '<span class="np-opt__face" aria-hidden="true">' . esc_html__( '记住', 'paddysun-newsprint' ) . '</span><span class="np-opt__text">' . $label_text . '</span></label>';
 	$fields['cookies'] = '<p class="comment-form-cookies-consent">' . $m_input[0] . ' ' . $label . '</p>';
 	return $fields;
 }
 add_filter( 'comment_form_default_fields', 'paddysun_ns_comment_cookie_face', 20 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 13.（0.10.5 移除）首页卡片 follow 去重：近期文章板块已按站长裁决
  *     整体删除，np-displayed 收集 / np-cards-follow 消费随之退役；
  *     paddysun_ns_front_render_scope() 保留供 13b 使用。
@@ -954,7 +978,8 @@ function paddysun_ns_front_render_scope() {
 	return is_front_page();
 }
 
-/* 13b. 置顶与头条子查询（站长反馈 0.10.4）：置顶文经 WP 预置顶会同时
+/*
+13b. 置顶与头条子查询（站长反馈 0.10.4）：置顶文经 WP 预置顶会同时
  * 占住主稿位与简报/侧栏的偏移位——主稿按设计吃置顶（阶段六验证），
  * 简报与侧栏改为忽略置顶并把偏移量减去置顶数：置顶时简报从日期第 1
  * 篇起（不再跳过被置顶顶掉的新文）、侧栏顺延，主稿不重复出现。 */
@@ -971,7 +996,8 @@ function paddysun_ns_lead_follow_vars( $query, $block, $page ) {
 		return $query;
 	}
 	$query['ignore_sticky_posts'] = 1;
-	/* 主稿（perPage=1）：WP 置顶预置顶会让单篇查询返回「置顶+日期第 1 篇」
+	/*
+	主稿（perPage=1）：WP 置顶预置顶会让单篇查询返回「置顶+日期第 1 篇」
 	 * 两篇（站长实测 0.10.4）——改为显式只取置顶。 */
 	if ( $is_main ) {
 		$query['post__in'] = $stickies;
@@ -980,13 +1006,14 @@ function paddysun_ns_lead_follow_vars( $query, $block, $page ) {
 		return $query;
 	}
 	/* 简报/侧栏：偏移量减去主稿吃掉的置顶数，内容顺延不重不漏。 */
-	$offset = isset( $query['offset'] ) ? (int) $query['offset'] : 0;
+	$offset          = isset( $query['offset'] ) ? (int) $query['offset'] : 0;
 	$query['offset'] = max( 0, $offset - 1 );
 	return $query;
 }
 add_filter( 'query_loop_block_query_vars', 'paddysun_ns_lead_follow_vars', 30, 3 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 14.（0.10.4 移除）无题图卡片占位题花：站长反馈空色块观感差，
  *     不再注入；无题图卡片只排文字，行高由网格拉伸对齐。
  * ------------------------------------------------------------ */

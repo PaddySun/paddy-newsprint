@@ -66,21 +66,23 @@ function paddysun_ns_smtp_maybe_enable() {
 /**
  * phpmailer_init：切 SMTP 并按设置赋值。
  *
- * @param PHPMailer $phpmailer PHPMailer 实例（引用）。
+ * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer PHPMailer 实例（引用）。
  * @return void
  */
 function paddysun_ns_smtp_apply( $phpmailer ) {
 	$s = paddysun_ns_mail_settings();
 
 	$phpmailer->isSMTP();
-	/* 主机兜底：设置页已拒绝保存「启用 + 空主机」的组合（清洗回调强制关闭并提示），
+	/*
+	主机兜底：设置页已拒绝保存「启用 + 空主机」的组合（清洗回调强制关闭并提示），
 	 * 这里只会命中命令行 / 代码直写选项留下的非常规状态。 */
-	$phpmailer->Host     = '' !== $s['smtp_host'] ? $s['smtp_host'] : 'localhost';
-	$phpmailer->Port     = (int) $s['smtp_port'];
+	$phpmailer->Host       = '' !== $s['smtp_host'] ? $s['smtp_host'] : 'localhost';
+	$phpmailer->Port       = (int) $s['smtp_port'];
 	$phpmailer->SMTPSecure = (string) $s['smtp_enc']; // '' / 'tls' / 'ssl'（核心常量语义）。
-	$phpmailer->Timeout  = 10;
+	$phpmailer->Timeout    = 10;
 
-	/* 把 SMTP 实例换成带观察的子类：connect() 一旦被调用（真的发起 SMTP 连接）
+	/*
+	把 SMTP 实例换成带观察的子类：connect() 一旦被调用（真的发起 SMTP 连接）
 	 * 就点亮 inflight 标记，on_failure 只在标记在时点亮熔断。这样熔断只对
 	 * SMTP 类失败生效——收件人为空（PHPMailer 在 preSend 里抛错，connect 尚未
 	 * 调用）、发件人非法（核心更早拒绝）都点不亮，见 on_failure 的说明。 */
@@ -92,10 +94,10 @@ function paddysun_ns_smtp_apply( $phpmailer ) {
 			/**
 			 * 发起连接前点亮 inflight 标记，再走核心连接逻辑。
 			 *
-			 * @param string     $host    主机。
-			 * @param null|int   $port    端口。
-			 * @param null|int   $timeout 超时秒数。
-			 * @param array      $options 流选项。
+			 * @param string   $host    主机。
+			 * @param null|int $port    端口。
+			 * @param null|int $timeout 超时秒数。
+			 * @param array    $options 流选项。
 			 * @return bool
 			 */
 			public function connect( $host, $port = null, $timeout = null, $options = array() ) {
@@ -105,11 +107,12 @@ function paddysun_ns_smtp_apply( $phpmailer ) {
 		}
 	}
 
-	/* PHPMailer 7.1 的 SMTP::setTimeout() 只作用于 TCP 连接；服务器应答的读超时
+	/*
+	PHPMailer 7.1 的 SMTP::setTimeout() 只作用于 TCP 连接；服务器应答的读超时
 	 * 走 SMTP 子类自己的 Timelimit（默认 300 秒）。回环实测：不设它，配错的
 	 * SMTP 会把评论提交拖住 300 秒。两处都要钉到 10 秒。 */
 	$smtp = $phpmailer->getSMTPInstance();
-	if ( ! $smtp instanceof Paddysun_NS_SMTP_Watcher && class_exists( 'Paddysun_NS_SMTP_Watcher' ) ) {
+	if ( ! ( $smtp instanceof \Paddysun_NS_SMTP_Watcher ) && class_exists( 'Paddysun_NS_SMTP_Watcher' ) ) {
 		$smtp = $phpmailer->setSMTPInstance( new Paddysun_NS_SMTP_Watcher() );
 	}
 	$smtp->Timeout   = 10;
@@ -231,13 +234,13 @@ function paddysun_ns_smtp_on_failure( $error ) {
 		$GLOBALS['paddysun_ns_smtp_dead'] = true;
 	}
 	$GLOBALS['paddysun_ns_smtp_inflight'] = false;
-	$data  = is_wp_error( $error ) ? $error->get_error_data() : array();
-	$atts  = is_array( $data ) ? $data : array();
+	$data                                 = $error->get_error_data();
+	$atts                                 = is_array( $data ) ? $data : array();
 	paddysun_ns_mail_log_add(
 		paddysun_ns_smtp_to_string( $atts ),
 		(string) ( $atts['subject'] ?? '' ),
 		false,
-		is_wp_error( $error ) ? $error->get_error_message() : ''
+		$error->get_error_message()
 	);
 }
 
