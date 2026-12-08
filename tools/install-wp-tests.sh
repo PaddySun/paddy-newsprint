@@ -29,6 +29,7 @@ fi
 
 cat > "$WP_TESTS_DIR/wp-tests-config.php" <<EOF
 <?php
+define( 'ABSPATH', '${WP_CORE_DIR}/' );
 define( 'DB_NAME', '${WP_TESTS_DB_NAME:-wordpress_test}' );
 define( 'DB_USER', '${WP_TESTS_DB_USER:-wordpress}' );
 define( 'DB_PASSWORD', '${WP_TESTS_DB_PASS:-wordpress}' );
