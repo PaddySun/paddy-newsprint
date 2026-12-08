@@ -1,0 +1,16 @@
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 3
+    paths:
+        - paddysun-newsprint
+    bootstrapFiles:
+        - tests/bootstrap.php
+        - tests/phpstan-bootstrap.php
+        - vendor/szepeviktor/phpstan-wordpress/bootstrap.php
+    scanDirectories:
+        - paddysun-newsprint
+    excludePaths:
+        - paddysun-newsprint/assets/vendor
+
