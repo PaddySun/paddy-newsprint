@@ -15,12 +15,14 @@ if [ ! -f "$WP_TESTS_DIR/includes/bootstrap.php" ]; then
   rm -rf "$WP_TESTS_DIR"
   mkdir -p "$WP_TESTS_DIR"
   if command -v svn >/dev/null 2>&1; then
-    svn export --quiet "https://develop.svn.wordpress.org/trunk/tests/phpunit/includes/" "$WP_TESTS_DIR/includes"
-    svn export --quiet "https://develop.svn.wordpress.org/trunk/tests/phpunit/data/" "$WP_TESTS_DIR/data"
+    # 测试库必须与 WP_VERSION 配对：trunk 的测试件依赖较新核心文件，
+    # 版本错配在运行期 Fatal（如 trunk mock-mailer 依赖 6.8+ 才有的 class-wp-phpmailer.php）。
+    svn export --quiet "https://develop.svn.wordpress.org/tags/${WP_VERSION}/tests/phpunit/includes/" "$WP_TESTS_DIR/includes"
+    svn export --quiet "https://develop.svn.wordpress.org/tags/${WP_VERSION}/tests/phpunit/data/" "$WP_TESTS_DIR/data"
   else
     tmp_dir="$(mktemp -d)"
     trap 'rm -rf "$tmp_dir"' EXIT
-    curl -fsSL --retry 3 "https://github.com/WordPress/wordpress-develop/archive/refs/heads/trunk.tar.gz" \
+    curl -fsSL --retry 3 "https://github.com/WordPress/wordpress-develop/archive/refs/heads/${WP_VERSION}.tar.gz" \
       | tar -xz --strip-components=1 -C "$tmp_dir"
     cp -R "$tmp_dir/tests/phpunit/includes" "$WP_TESTS_DIR/includes"
     cp -R "$tmp_dir/tests/phpunit/data" "$WP_TESTS_DIR/data"
