@@ -20,10 +20,11 @@ tests_add_filter(
 	'muplugins_loaded',
 	static function (): void {
 		$theme_dir = dirname( __DIR__ ) . '/paddysun-newsprint';
-		/* CI 的 WP 安装（/tmp/wordpress）不含本主题：把仓库根注册为附加主题目录，
-		 * 否则 switch_theme 后 WP_Theme 找不到目录——get_template() 回落样式表名
-		 * 致首断言假绿，而 functions.php 从未加载、钩子全部未注册。 */
-		register_theme_directory( dirname( $theme_dir ) );
+		/* CI 的 WP 安装（/tmp/wordpress）不含本主题：把仓库根注册为附加主题目录
+		 * （本文件在 tests/integration/ 下，仓库根=dirname(__DIR__, 2)），否则
+		 * switch_theme 后主题目录不存在——get_template() 虽回落样式表名（首断言
+		 * 假绿），functions.php 却从未加载、钩子全部未注册。 */
+		register_theme_directory( dirname( __DIR__, 2 ) );
 		switch_theme( basename( $theme_dir ) );
 	}
 );
