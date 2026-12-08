@@ -31,11 +31,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const PADDYSUN_NS_MAIL_OPTION       = 'paddysun_ns_mail';
-const PADDYSUN_NS_MAIL_GROUP        = 'paddysun_ns_mail_group';
-const PADDYSUN_NS_MAIL_SLUG         = 'paddysun-ns-mail';
-const PADDYSUN_NS_MAIL_LOG_OPTION   = 'paddysun_ns_mail_log';
-const PADDYSUN_NS_MAIL_LOG_MAX      = 20;
+const PADDYSUN_NS_MAIL_OPTION     = 'paddysun_ns_mail';
+const PADDYSUN_NS_MAIL_GROUP      = 'paddysun_ns_mail_group';
+const PADDYSUN_NS_MAIL_SLUG       = 'paddysun-ns-mail';
+const PADDYSUN_NS_MAIL_LOG_OPTION = 'paddysun_ns_mail_log';
+const PADDYSUN_NS_MAIL_LOG_MAX    = 20;
 
 /**
  * 默认设置。SMTP 默认关闭（方案 5.2：开启影响整站出站邮件，须显式启用）。
@@ -44,18 +44,18 @@ const PADDYSUN_NS_MAIL_LOG_MAX      = 20;
  */
 function paddysun_ns_mail_defaults() {
 	return array(
-		'logo_id'        => 0,
-		'webmaster_email'=> '',
-		'from_name'      => '',
-		'from_email'     => '',
-		'notify_enabled' => true,
-		'smtp_enabled'   => false,
-		'smtp_host'      => '',
-		'smtp_port'      => 465,
-		'smtp_enc'       => 'ssl',
-		'smtp_auth'      => true,
-		'smtp_user'      => '',
-		'smtp_pass'      => '', // hex( nonce + 密文 )；常量接管时保持空。
+		'logo_id'         => 0,
+		'webmaster_email' => '',
+		'from_name'       => '',
+		'from_email'      => '',
+		'notify_enabled'  => true,
+		'smtp_enabled'    => false,
+		'smtp_host'       => '',
+		'smtp_port'       => 465,
+		'smtp_enc'        => 'ssl',
+		'smtp_auth'       => true,
+		'smtp_user'       => '',
+		'smtp_pass'       => '', // hex( nonce + 密文 )；常量接管时保持空。
 	);
 }
 
@@ -104,7 +104,8 @@ function paddysun_ns_mail_settings( $key = '' ) {
 	return isset( $settings[ $key ] ) ? $settings[ $key ] : '';
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * SMTP 密码：wp-config 常量优先，否则 sodium 加密入库
  * ---------------------------------------------------------- */
 
@@ -187,7 +188,8 @@ function paddysun_ns_mail_smtp_password() {
 	return paddysun_ns_mail_smtp_decrypt( paddysun_ns_mail_settings( 'smtp_pass' ) );
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 发送记录（最近 20 条）
  * ---------------------------------------------------------- */
 
@@ -224,7 +226,8 @@ function paddysun_ns_mail_log_add( $to, $subject, $ok, $error = '' ) {
 		$log = array_slice( $log, 0, PADDYSUN_NS_MAIL_LOG_MAX );
 	}
 	if ( false !== get_option( PADDYSUN_NS_MAIL_LOG_OPTION ) ) {
-		/* 以「选项存在与否」而非真值判断：选项存在但值为空数组（如被
+		/*
+		以「选项存在与否」而非真值判断：选项存在但值为空数组（如被
 		 * 运维直接写库清空）时走 add_option 会失败，该条日志被静默丢弃。 */
 		update_option( PADDYSUN_NS_MAIL_LOG_OPTION, $log, false );
 	} else {
@@ -241,7 +244,8 @@ function paddysun_ns_mail_log_clear() {
 	delete_option( PADDYSUN_NS_MAIL_LOG_OPTION );
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 让位状态：SMTP 层是否把 phpmailer_init 让给了其他组件
  * ---------------------------------------------------------- */
 
@@ -262,7 +266,8 @@ function paddysun_ns_mail_smtp_let_go() {
 	);
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * Settings API
  * ---------------------------------------------------------- */
 
@@ -282,7 +287,7 @@ function paddysun_ns_mail_smtp_let_go() {
  */
 function paddysun_ns_mail_sanitize( $input ) {
 	static $last_result = null;
-	$stored = paddysun_ns_mail_settings();
+	$stored             = paddysun_ns_mail_settings();
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return $stored; // 菜单声明的能力只影响菜单显示，这里再判一次。
 	}
@@ -337,7 +342,7 @@ function paddysun_ns_mail_sanitize( $input ) {
 		$out['smtp_port'] = min( 65535, max( 1, absint( $input['smtp_port'] ) ) );
 	}
 	if ( array_key_exists( 'smtp_enc', $input ) ) {
-		$enc = (string) $input['smtp_enc'];
+		$enc             = (string) $input['smtp_enc'];
 		$out['smtp_enc'] = in_array( $enc, array( '', 'tls', 'ssl' ), true ) ? $enc : $stored['smtp_enc'];
 	}
 	if ( array_key_exists( 'smtp_auth', $input ) ) {
@@ -359,7 +364,8 @@ function paddysun_ns_mail_sanitize( $input ) {
 			add_settings_error( PADDYSUN_NS_MAIL_OPTION, 'paddysun_ns_mail_pass_no_sodium', __( '服务器缺少 sodium 扩展，无法加密保存密码；请在 wp-config.php 定义 PADDYSUN_NS_SMTP_PASSWORD 常量。', 'paddysun-newsprint' ), 'error' );
 		} elseif ( $input['smtp_pass'] === $stored['smtp_pass']
 			|| ( is_array( $last_result ) && $input['smtp_pass'] === (string) $last_result['smtp_pass'] ) ) {
-			/* 与库内现值相同：不是新密码，原样保留。「读出整组、改一键、写回」的路径
+			/*
+			与库内现值相同：不是新密码，原样保留。「读出整组、改一键、写回」的路径
 			 * 若不判同，update_option 重跑回调会把密文再加密一层，之后无法认证。
 			 * 清洗过滤器挂 init 后，命令行运维（wp eval 里 wp_set_current_user(1)
 			 * 后的 wp option update / update_option 整组写回）也真正走到这里：
@@ -381,7 +387,8 @@ function paddysun_ns_mail_sanitize( $input ) {
 				$out['smtp_pass'] = $boxed;
 				add_settings_error( PADDYSUN_NS_MAIL_OPTION, 'paddysun_ns_mail_pass_saved', __( 'SMTP 密码已加密保存（页面不回显；留空即保持不变）。', 'paddysun-newsprint' ), 'updated' );
 			}
-			/* 原串即刻冲掉，不进任何日志。sodium_memzero 只有真扩展才有实现
+			/*
+			原串即刻冲掉，不进任何日志。sodium_memzero 只有真扩展才有实现
 			 * （sodium_compat 里它会直接抛异常），仅在扩展存在时调用。 */
 			if ( extension_loaded( 'sodium' ) ) {
 				sodium_memzero( $plain );
@@ -389,7 +396,8 @@ function paddysun_ns_mail_sanitize( $input ) {
 		}
 	}
 
-	/* 一致性：端口必须 1–65535（normalize 已夹取）；开启 SMTP 必须有主机——
+	/*
+	一致性：端口必须 1–65535（normalize 已夹取）；开启 SMTP 必须有主机——
 	 * 主机为空时拒绝保存「启用」（PHPMailer 会退回 localhost，连接必然失败
 	 * 并点亮熔断），其余字段照常保存。 */
 	if ( $out['smtp_enabled'] && '' === trim( $out['smtp_host'] ) ) {
@@ -400,7 +408,7 @@ function paddysun_ns_mail_sanitize( $input ) {
 	if ( $out['smtp_enabled'] && $out['smtp_auth'] && ! paddysun_ns_mail_smtp_password_constant() && '' === paddysun_ns_mail_smtp_decrypt( $out['smtp_pass'] ) ) {
 		add_settings_error( PADDYSUN_NS_MAIL_OPTION, 'paddysun_ns_mail_pass_missing', __( 'SMTP 已开启且要求认证，但密码不可得（未保存或解密失败）：出站邮件实际仍走 PHP mail()，密码保存成功后才会真正改走 SMTP。', 'paddysun-newsprint' ), 'warning' );
 	}
-	$out = paddysun_ns_mail_normalize( $out );
+	$out         = paddysun_ns_mail_normalize( $out );
 	$last_result = $out;
 	return $out;
 }
@@ -429,7 +437,8 @@ function paddysun_ns_mail_register_setting() {
 }
 add_action( 'init', 'paddysun_ns_mail_register_setting' );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 设置页：外观 → 邮件
  * ---------------------------------------------------------- */
 
@@ -462,7 +471,8 @@ function paddysun_ns_mail_render_page() {
 	$let_go   = paddysun_ns_mail_smtp_let_go();
 	$has_pass = $constant || ( '' !== $s['smtp_pass'] );
 
-	/* 模板层让位提示：渲染时实时探测三个邮件扩展点（与 email-style.php 的
+	/*
+	模板层让位提示：渲染时实时探测三个邮件扩展点（与 email-style.php 的
 	 * paddysun_ns_email_maybe_style() 同一判定、同一排除清单），第三方在
 	 * wp_loaded 之后才挂的过滤器也能在这里被发现。 */
 	$template_taken = false;
@@ -472,8 +482,9 @@ function paddysun_ns_mail_render_page() {
 			'paddysun_ns_email_content_type',
 			'paddysun_ns_email_alt_body',
 			'paddysun_ns_smtp_breaker',
-			/* 核心默认挂在 wp_mail 上（functions.php 载入时 remove）；哪天这行被
-			   「清理」或有插件把它加回来，也不算第三方，设置页不误报让位。 */
+			/*
+			核心默认挂在 wp_mail 上（functions.php 载入时 remove）；哪天这行被
+				「清理」或有插件把它加回来，也不算第三方，设置页不误报让位。 */
 			'wp_staticize_emoji_for_email',
 		);
 		$template_taken = paddysun_ns_email_hook_taken( 'pre_wp_mail', $own_mail_hooks )
@@ -531,8 +542,13 @@ function paddysun_ns_mail_render_page() {
 					<th scope="row"><label for="paddysun-ns-mail-logo"><?php esc_html_e( '报头 LOGO 方图', 'paddysun-newsprint' ); ?></label></th>
 					<td>
 						<input type="hidden" name="<?php echo esc_attr( PADDYSUN_NS_MAIL_OPTION ); ?>[logo_id]" id="paddysun-ns-mail-logo" value="<?php echo esc_attr( (string) $s['logo_id'] ); ?>" data-np-mail-logo-input="1" />
-						<span data-np-mail-logo-preview="1"><?php if ( $logo_url ) : ?><img src="<?php echo esc_url( $logo_url ); ?>" alt="" style="max-width:96px;max-height:96px;display:block;margin-bottom:6px;" /><?php endif; ?></span>
-						<?php if ( function_exists( 'paddysun_ns_mail_logo_issue' ) && '' !== ( $logo_issue = paddysun_ns_mail_logo_issue() ) ) : ?>
+						<span data-np-mail-logo-preview="1">
+						<?php
+						if ( $logo_url ) :
+							?>
+							<img src="<?php echo esc_url( $logo_url ); ?>" alt="" style="max-width:96px;max-height:96px;display:block;margin-bottom:6px;" /><?php endif; ?></span>
+						<?php $logo_issue = function_exists( 'paddysun_ns_mail_logo_issue' ) ? paddysun_ns_mail_logo_issue() : ''; ?>
+			<?php if ( '' !== $logo_issue ) : ?>
 							<p class="description" style="color:#b32d2e"><?php echo esc_html( $logo_issue ); ?></p>
 						<?php endif; ?>
 						<button type="button" class="button" data-np-mail-logo-pick="1"><?php esc_html_e( '从媒体库选择', 'paddysun-newsprint' ); ?></button>
@@ -717,7 +733,8 @@ function paddysun_ns_mail_render_page() {
 	<?php
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 设置页专属脚本：媒体库选 LOGO（沿用广告位页的做法）
  * ---------------------------------------------------------- */
 
@@ -728,7 +745,9 @@ function paddysun_ns_mail_admin_assets( $hook ) {
 	wp_enqueue_media();
 	wp_enqueue_script( 'jquery' );
 	$media_title_js = esc_js( __( '选择报头 LOGO', 'paddysun-newsprint' ) );
-	wp_add_inline_script( 'jquery', <<<JS
+	wp_add_inline_script(
+		'jquery',
+		<<<JS
 jQuery(function ($) {
 	var frame;
 	$(document).on('click', '[data-np-mail-logo-pick]', function (e) {
@@ -750,11 +769,13 @@ jQuery(function ($) {
 		$('[data-np-mail-logo-preview]').empty();
 	});
 });
-JS );
+JS
+	);
 }
 add_action( 'admin_enqueue_scripts', 'paddysun_ns_mail_admin_assets' );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 测试邮件（页内显式触发，不随保存自动发送；独立 nonce + 能力再判）
  * ---------------------------------------------------------- */
 
@@ -781,7 +802,8 @@ function paddysun_ns_mail_send_test() {
 			),
 			'error'
 		);
-		/* settings_errors 是瞬态化的：手动保存一条，并带上 settings-updated
+		/*
+		settings_errors 是瞬态化的：手动保存一条，并带上 settings-updated
 		 * 参数（核心只在有它时才把瞬态导入显示、随后删除）。 */
 		set_transient( 'settings_errors', get_settings_errors(), 30 );
 		wp_safe_redirect(
@@ -796,20 +818,20 @@ function paddysun_ns_mail_send_test() {
 		exit;
 	}
 
-	$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-	$look = paddysun_ns_mail_look();
-	$p    = paddysun_ns_mail_palette();
+	$site      = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	$look      = paddysun_ns_mail_look();
+	$p         = paddysun_ns_mail_palette();
 	$webmaster = paddysun_ns_mail_settings( 'webmaster_email' );
 
 	/* 色样：一行小方块。色名沿用 theme.json 的「Color name」上下文，与设置页色样同一批译文。 */
-	$swatches = array(
-		_x( '纸面', 'Color name', 'paddysun-newsprint' ) => $p['paper'],
-		_x( '纸影', 'Color name', 'paddysun-newsprint' ) => $p['paper_shade'],
-		_x( '纸晕', 'Color name', 'paddysun-newsprint' ) => $p['paper_tint'],
+	$swatches    = array(
+		_x( '纸面', 'Color name', 'paddysun-newsprint' )  => $p['paper'],
+		_x( '纸影', 'Color name', 'paddysun-newsprint' )  => $p['paper_shade'],
+		_x( '纸晕', 'Color name', 'paddysun-newsprint' )  => $p['paper_tint'],
 		_x( '墨', 'Color name', 'paddysun-newsprint' )   => $p['ink'],
 		_x( '墨·淡', 'Color name', 'paddysun-newsprint' ) => $p['ink_ghost'],
-		_x( '深红', 'Color name', 'paddysun-newsprint' ) => $p['accent'],
-		_x( '规线', 'Color name', 'paddysun-newsprint' ) => $p['rule'],
+		_x( '深红', 'Color name', 'paddysun-newsprint' )  => $p['accent'],
+		_x( '规线', 'Color name', 'paddysun-newsprint' )  => $p['rule'],
 	);
 	$swatch_html = '';
 	foreach ( $swatches as $label => $hex ) {
@@ -822,7 +844,7 @@ function paddysun_ns_mail_send_test() {
 
 	/* 报头图片分支：LOGO 现值预览。 */
 	$logo_state = paddysun_ns_mail_logo_url();
-	$logo_line = '' !== $logo_state
+	$logo_line  = '' !== $logo_state
 		? sprintf( /* translators: %s: 图片地址。 */ __( '当前报头 LOGO：%s', 'paddysun-newsprint' ), esc_html( $logo_state ) )
 		: __( '当前无 LOGO 方图（未选自定义图且未设站点图标）：报头退回纯文字站名。', 'paddysun-newsprint' );
 
@@ -850,7 +872,7 @@ function paddysun_ns_mail_send_test() {
 	$body .= paddysun_ns_mail_para( esc_html__( '链接样式与页脚一致：', 'paddysun-newsprint' ) . paddysun_ns_mail_link( home_url( '/' ), esc_html__( '回到站点', 'paddysun-newsprint' ), '15px' ) . '。', 'ink', 'margin:20px 0 18px' );
 	$body .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr><td style="padding-top:20px">' . $swatches_table . '</td></tr></table>';
 
-	$html = paddysun_ns_mail_letter(
+	$html  = paddysun_ns_mail_letter(
 		array(
 			/* translators: %s: 站点名。 */
 			'preview' => sprintf( __( '「%s」的一封测试邮件：模板全部构件与当前色样。', 'paddysun-newsprint' ), $site ),
@@ -864,7 +886,7 @@ function paddysun_ns_mail_send_test() {
 	) . "\n" . $logo_state . "\n";
 
 	$subject = sprintf( /* translators: %s: 站点名。 */ __( '[%s] 测试邮件', 'paddysun-newsprint' ), $site );
-	$sent = paddysun_ns_mail_deliver( $to, $subject, $html, paddysun_ns_mail_plain( $plain ) );
+	$sent    = paddysun_ns_mail_deliver( $to, $subject, $html, paddysun_ns_mail_plain( $plain ) );
 	if ( $sent ) {
 		add_settings_error( PADDYSUN_NS_MAIL_OPTION, 'paddysun_ns_mail_test_ok', sprintf( /* translators: %s: 收件地址。 */ __( '测试邮件已发往 %s。', 'paddysun-newsprint' ), esc_html( $to ) ), 'updated' );
 	} else {

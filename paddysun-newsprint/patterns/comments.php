@@ -43,7 +43,7 @@
 	<!-- /wp:comment-template -->
 
 	<!-- wp:html -->
-	<?php echo paddysun_ns_comments_pager(); ?>
+	<?php /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme-generated HTML. */ echo paddysun_ns_comments_pager(); ?>
 	<!-- /wp:html -->
 
 	<!-- wp:post-comments-form /-->

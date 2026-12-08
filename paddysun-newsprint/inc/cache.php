@@ -26,7 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 1. CDN 边缘缓存头
  * ---------------------------------------------------------- */
 
@@ -98,7 +99,7 @@ function paddysun_ns_comment_post_redirect( $location, $comment ) {
 		parse_str( $parts['query'], $query );
 	}
 	$query['np_comment'] = '1';
-	$rebuilt = '';
+	$rebuilt             = '';
 	if ( ! empty( $parts['scheme'] ) ) {
 		$rebuilt .= $parts['scheme'] . '://';
 	}
@@ -135,19 +136,19 @@ function paddysun_ns_edge_last_modified() {
 		return $last_modified;
 	}
 
-	$post_max    = $wpdb->get_var(
+	$post_max      = $wpdb->get_var(
 		"SELECT MAX(post_modified_gmt) FROM {$wpdb->posts}
 		 WHERE post_status = 'publish' AND post_type IN ('post', 'page')"
 	);
-	$comment_max = $wpdb->get_var(
+	$comment_max   = $wpdb->get_var(
 		"SELECT MAX(comment_date_gmt) FROM {$wpdb->comments}
 		 WHERE comment_approved = '1'"
 	);
-	$stamp       = get_option( 'paddysun_ns_stamp' );
-	$css_mtime   = @filemtime( PADDYSUN_NS_DIR . '/style.css' );
-	$theme_time  = $css_mtime ? gmdate( 'Y-m-d H:i:s', (int) $css_mtime ) : null;
-	$candidates  = array_filter( array( $post_max, $comment_max, $stamp, $theme_time ) );
-	$raw         = $candidates ? max( $candidates ) : gmdate( 'Y-m-d H:i:s' );
+	$stamp         = get_option( 'paddysun_ns_stamp' );
+	$css_mtime     = @filemtime( PADDYSUN_NS_DIR . '/style.css' );
+	$theme_time    = $css_mtime ? gmdate( 'Y-m-d H:i:s', (int) $css_mtime ) : null;
+	$candidates    = array_filter( array( $post_max, $comment_max, $stamp, $theme_time ) );
+	$raw           = $candidates ? max( $candidates ) : gmdate( 'Y-m-d H:i:s' );
 	$last_modified = mysql2date( 'D, d M Y H:i:s', $raw, false ) . ' GMT';
 	return $last_modified;
 }
@@ -205,14 +206,15 @@ function paddysun_ns_edge_cache_control() {
 		"SELECT MAX(post_date_gmt) FROM {$wpdb->posts}
 		 WHERE post_type = 'post' AND post_status = 'publish'"
 	);
-	$short = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
-	$long  = 'public, max-age=0, s-maxage=600, stale-while-revalidate=3600';
-	$control = ( $newest && ( time() - strtotime( $newest ) ) < $fresh_window ) ? $short : $long;
+	$short        = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
+	$long         = 'public, max-age=0, s-maxage=600, stale-while-revalidate=3600';
+	$control      = ( $newest && ( time() - strtotime( $newest ) ) < $fresh_window ) ? $short : $long;
 	return $control;
 }
 add_action( 'template_redirect', 'paddysun_ns_edge_cache_headers', 99 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 2. 档案馆 / 版签总目 索引缓存（transient，固定键 + 值内版本）
  * ---------------------------------------------------------- */
 
@@ -253,7 +255,8 @@ function paddysun_ns_index_rebuild_lock( $key ) {
 	/* add_option 在选项已存在但值为假值时也可能创建失败，一律取现值判断。 */
 	$existing = get_option( $lock_key, 0 );
 	if ( (int) $existing < $now ) {
-		/* 过期锁抢占：极小概率两请求同时抢占（非原子），最坏结果是
+		/*
+		过期锁抢占：极小概率两请求同时抢占（非原子），最坏结果是
 		 * 两个请求同时重建并各写一份 transient，无害。 */
 		update_option( $lock_key, $now + 30, false );
 		return true;
@@ -306,7 +309,8 @@ function paddysun_ns_flush_index_cache_on_save( $post_id, $post = null ) {
 	if ( $post && isset( $post->post_type ) && ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
 		return;
 	}
-	/* 各状态一律推进（含草稿）：发布后转回草稿等「降级」不触发任何其他
+	/*
+	各状态一律推进（含草稿）：发布后转回草稿等「降级」不触发任何其他
 	 * 推进事件，按状态过滤会让前台残留已下线内容且条件请求永久 304。
 	 * 写作期频繁保存的重建成本由重建互斥锁与 10 分钟 TTL 兜底。 */
 	paddysun_ns_bump_index_version();
@@ -339,10 +343,10 @@ add_action( 'delete_post', 'paddysun_ns_flush_index_cache_on_delete', 10, 1 );
  *
  * created_term / edited_term 第 3 参、deleted_term 第 4 参为 taxonomy。
  *
- * @param int                      $term_id 词 ID。
- * @param int                      $tt_id   term_taxonomy ID。
+ * @param int                     $term_id 词 ID。
+ * @param int                     $tt_id   term_taxonomy ID。
  * @param WP_Term|string|int|null $arg3    词对象或 taxonomy 名。
- * @param string|null              $arg4    taxonomy 名（deleted_term）。
+ * @param string|null             $arg4    taxonomy 名（deleted_term）。
  */
 function paddysun_ns_flush_index_cache_on_term( $term_id, $tt_id = 0, $arg3 = null, $arg4 = null ) {
 	$taxonomy = null;
@@ -364,16 +368,16 @@ foreach ( array( 'created_term', 'edited_term', 'deleted_term' ) as $term_action
 
 add_action( 'comment_post', 'paddysun_ns_touch_content_stamp', 10 );
 add_action( 'edit_comment', 'paddysun_ns_touch_content_stamp', 10 );
-add_action( 'wp_set_comment_status', 'paddysun_ns_touch_content_stamp', 10, 2 );
+add_action( 'wp_set_comment_status', 'paddysun_ns_touch_content_stamp', 10, 1 );
 
 // 导航菜单渲染进页面（nav-menus 区块），但 post_max 只认 post/page、save_post
 // 钩子也滤掉 nav_menu_item → 菜单保存不推进任何验证器原料，条件请求仍可 304
 // （S1b P3-2 半闭合，站长定案⑥）。挂核心 nav-menu 的尾部动作推进戳记：
-//  - wp_update_nav_menu：wp_update_nav_menu_object() 更新分支尾部触发（后台
-//    「保存菜单」整份保存走此路径）；
-//  - wp_create_nav_menu：同函数新建分支尾部触发（后台新建菜单 / wp_create_nav_menu）；
-//  - wp_update_nav_menu_item：wp_update_nav_menu_item() 尾部触发（后台逐项新增/
-//    修改时随整存一并触发；wp-cli wp menu item add-* 只走这一支）。
+// - wp_update_nav_menu：wp_update_nav_menu_object() 更新分支尾部触发（后台
+// 「保存菜单」整份保存走此路径）；
+// - wp_create_nav_menu：同函数新建分支尾部触发（后台新建菜单 / wp_create_nav_menu）；
+// - wp_update_nav_menu_item：wp_update_nav_menu_item() 尾部触发（后台逐项新增/
+// 修改时随整存一并触发；wp-cli wp menu item add-* 只走这一支）。
 // 例外：wp-cli 的 `wp menu create` 用 wp_insert_term 直建词，不经核心 nav-menu API
 // （无对应动作可挂）；空菜单本就不渲染，首个菜单项保存时已覆盖。
 // 戳记只增不减，同一次请求内重复触发无害。
@@ -381,7 +385,8 @@ add_action( 'wp_update_nav_menu', 'paddysun_ns_touch_content_stamp', 10 );
 add_action( 'wp_create_nav_menu', 'paddysun_ns_touch_content_stamp', 10 );
 add_action( 'wp_update_nav_menu_item', 'paddysun_ns_touch_content_stamp', 10 );
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 3. 多语言环境探测
  * ---------------------------------------------------------- */
 

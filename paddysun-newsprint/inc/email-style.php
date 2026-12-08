@@ -35,9 +35,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/* AltBody 索引：md5(HTML 正文) => 纯文本。wp_mail 过滤器阶段写入，
-   phpmailer_init 阶段取出（取出后保留：同一请求内再发同一份 HTML 仍能取到
-   纯文本；登记按 md5 键覆盖，不会随请求无限累积）。 */
+/*
+AltBody 索引：md5(HTML 正文) => 纯文本。wp_mail 过滤器阶段写入，
+	phpmailer_init 阶段取出（取出后保留：同一请求内再发同一份 HTML 仍能取到
+	纯文本；登记按 md5 键覆盖，不会随请求无限累积）。 */
 $GLOBALS['paddysun_ns_mail_plain'] = array();
 
 add_action( 'wp_loaded', 'paddysun_ns_email_maybe_style' );
@@ -70,7 +71,8 @@ function paddysun_ns_mail_deliver( $to, $subject, $html, $plain, $headers = '' )
 	return wp_mail( $to, $subject, $plain, $headers );
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 让位判定：只看非主题的回调（按函数名排除主题自身）
  * ---------------------------------------------------------- */
 
@@ -112,8 +114,9 @@ function paddysun_ns_email_maybe_style() {
 		'paddysun_ns_email_content_type',
 		'paddysun_ns_email_alt_body',
 		'paddysun_ns_smtp_breaker',
-		/* 核心默认挂在 wp_mail 上（functions.php 载入时 remove）；哪天这行被
-		   「清理」或有插件把它加回来，也不算第三方，模板层不让位。 */
+		/*
+		核心默认挂在 wp_mail 上（functions.php 载入时 remove）；哪天这行被
+			「清理」或有插件把它加回来，也不算第三方，模板层不让位。 */
 		'wp_staticize_emoji_for_email',
 	);
 	if ( paddysun_ns_email_hook_taken( 'pre_wp_mail', $own )
@@ -149,7 +152,8 @@ function paddysun_ns_email_content_type() {
 	return 'text/html';
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 调色板：按 origin 分桶展平 + 半透明规线混成不透明（调研 A6）
  * ---------------------------------------------------------- */
 
@@ -164,7 +168,7 @@ function paddysun_ns_email_palette_flat() {
 	if ( null !== $flat ) {
 		return $flat;
 	}
-	$flat = array();
+	$flat     = array();
 	$settings = wp_get_global_settings( array( 'color', 'palette' ) );
 	if ( ! is_array( $settings ) ) {
 		return $flat;
@@ -209,15 +213,15 @@ function paddysun_ns_email_blend( $color, $base ) {
 		}
 		return null;
 	};
-	$fg   = $parse( $color );
-	$base = $parse( $base );
+	$fg    = $parse( $color );
+	$base  = $parse( $base );
 	if ( null === $fg || null === $base ) {
 		return (string) $color;
 	}
-	$a    = (float) $fg[3];
-	$out  = '#';
+	$a   = (float) $fg[3];
+	$out = '#';
 	foreach ( array( 0, 1, 2 ) as $i ) {
-		$c   = (int) round( $base[ $i ] * ( 1 - $a ) + $fg[ $i ] * $a );
+		$c    = (int) round( $base[ $i ] * ( 1 - $a ) + $fg[ $i ] * $a );
 		$out .= str_pad( dechex( max( 0, min( 255, $c ) ) ), 2, '0', STR_PAD_LEFT );
 	}
 	return $out;
@@ -235,13 +239,14 @@ function paddysun_ns_mail_palette() {
 	if ( null !== $palette ) {
 		return $palette;
 	}
-	$flat     = paddysun_ns_email_palette_flat();
-	$pick     = static function ( $slug, $fallback ) use ( $flat ) {
+	$flat  = paddysun_ns_email_palette_flat();
+	$pick  = static function ( $slug, $fallback ) use ( $flat ) {
 		return isset( $flat[ $slug ] ) && '' !== $flat[ $slug ] ? $flat[ $slug ] : $fallback;
 	};
-	$paper    = $pick( 'paper', '#f4efe4' );
-	/* 页面底中性浅灰；摘录/行动区浅底取 #e7dfce（站长 11-29 二轮：浅灰改回暖纸影色）。
-	   与主题调色板脱钩，仅信纸/文字/深红继续跟调色板。 */
+	$paper = $pick( 'paper', '#f4efe4' );
+	/*
+	页面底中性浅灰；摘录/行动区浅底取 #e7dfce（站长 11-29 二轮：浅灰改回暖纸影色）。
+		与主题调色板脱钩，仅信纸/文字/深红继续跟调色板。 */
 	$defaults = array(
 		'paper'       => '#f4efe4',
 		'paper_shade' => '#eaeae9',
@@ -264,12 +269,13 @@ function paddysun_ns_mail_palette() {
 		'rule'        => paddysun_ns_email_blend( $pick( 'rule', $defaults['rule'] ), $paper ),
 		'rule_faint'  => paddysun_ns_email_blend( $pick( 'rule-faint', $defaults['rule_faint'] ), $paper ),
 	);
-	$values = apply_filters( 'paddysun_ns_mail_palette', $values );
+	$values   = apply_filters( 'paddysun_ns_mail_palette', $values );
 
-	/* 出口归一：全部落成 #rrggbb（老客户端与客户端净化器只认六位十六进制）。
-	   rgba 先按现有混色规则对（过滤后的）纸面落成不透明；解析失败的键回退
-	   theme.json 默认值再归一。 */
-	$hex = static function ( $value ) use ( $values, $defaults ) {
+	/*
+	出口归一：全部落成 #rrggbb（老客户端与客户端净化器只认六位十六进制）。
+		rgba 先按现有混色规则对（过滤后的）纸面落成不透明；解析失败的键回退
+		theme.json 默认值再归一。 */
+	$hex     = static function ( $value ) use ( $values, $defaults ) {
 		$base = isset( $values['paper'] ) && is_string( $values['paper'] ) && '' !== $values['paper'] ? $values['paper'] : $defaults['paper'];
 		$out  = paddysun_ns_email_blend( (string) $value, $base );
 		return ( is_string( $out ) && 1 === preg_match( '/^#[0-9a-f]{6}$/', $out ) ) ? $out : '';
@@ -291,7 +297,8 @@ function paddysun_ns_mail_palette() {
 	return $palette;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 报头素材：LOGO 方图（自定义 → 站点图标 → 无）与卷期令牌
  * ---------------------------------------------------------- */
 
@@ -304,7 +311,7 @@ function paddysun_ns_mail_palette() {
  * @return string 图片地址，可为空串。
  */
 function paddysun_ns_mail_logo_url() {
-	$url = '';
+	$url     = '';
 	$logo_id = (int) paddysun_ns_mail_settings( 'logo_id' );
 	if ( $logo_id ) {
 		$url = (string) wp_get_attachment_image_url( $logo_id, 'thumbnail' );
@@ -332,7 +339,7 @@ function paddysun_ns_mail_logo_url() {
  * @param string $url 可选。要检查的图片地址；空串按当前解析流程。
  * @return string '' = 合格（或未选 LOGO，走纯文字报头）；否则为可翻译原因串。
  */
-function paddysun_ns_mail_logo_issue( string $url = '' ) : string {
+function paddysun_ns_mail_logo_issue( string $url = '' ): string {
 	$url = trim( (string) $url );
 	if ( '' === $url ) {
 		$logo_id = (int) paddysun_ns_mail_settings( 'logo_id' );
@@ -403,20 +410,21 @@ function paddysun_ns_mail_tokens() {
 		);
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 版面构件：行内样式的表格拼装（与 mail-samples/ 逐字节同构）
  * ---------------------------------------------------------- */
 
 /**
  * 信纸版面公用的字体栈与色值。
  *
- * @return array<string,string>
+ * @return array{p:array<string,string>,display:string,body:string,kai:string}
  */
 function paddysun_ns_mail_look() {
-	$p         = paddysun_ns_mail_palette();
-	$display   = "Georgia,'Times New Roman','Noto Serif SC','Songti SC',SimSun,serif";
-	$body      = "'Times New Roman',Georgia,'Noto Serif SC','Songti SC',SimSun,serif";
-	$kai       = "'Kaiti SC','STKaiti',KaiTi,'KaiTi_GB2312','Songti SC',SimSun,serif";
+	$p       = paddysun_ns_mail_palette();
+	$display = "Georgia,'Times New Roman','Noto Serif SC','Songti SC',SimSun,serif";
+	$body    = "'Times New Roman',Georgia,'Noto Serif SC','Songti SC',SimSun,serif";
+	$kai     = "'Kaiti SC','STKaiti',KaiTi,'KaiTi_GB2312','Songti SC',SimSun,serif";
 	return compact( 'p', 'display', 'body', 'kai' );
 }
 
@@ -429,15 +437,29 @@ function paddysun_ns_mail_look() {
  * @return string
  */
 function paddysun_ns_mail_para( $html, $which = 'ink', $extra = '' ) {
-	$look = paddysun_ns_mail_look();
-	$p    = $look['p'];
-	$base = array(
-		'ink'   => array( 'margin' => '0 0 16px', 'color' => $p['ink'] ),
-		'soft'  => array( 'margin' => '20px 0 18px', 'color' => $p['ink_muted'] ),
-		'ghost' => array( 'margin' => '14px 0 0', 'color' => $p['ink_ghost'], 'size' => '12px', 'lh' => '1.6' ),
-		'lead'  => array( 'margin' => '0 0 22px', 'color' => $p['ink'] ),
+	$look  = paddysun_ns_mail_look();
+	$p     = $look['p'];
+	$base  = array(
+		'ink'   => array(
+			'margin' => '0 0 16px',
+			'color'  => $p['ink'],
+		),
+		'soft'  => array(
+			'margin' => '20px 0 18px',
+			'color'  => $p['ink_muted'],
+		),
+		'ghost' => array(
+			'margin' => '14px 0 0',
+			'color'  => $p['ink_ghost'],
+			'size'   => '12px',
+			'lh'     => '1.6',
+		),
+		'lead'  => array(
+			'margin' => '0 0 22px',
+			'color'  => $p['ink'],
+		),
 	);
-	$s = isset( $base[ $which ] ) ? $base[ $which ] : $base['ink'];
+	$s     = isset( $base[ $which ] ) ? $base[ $which ] : $base['ink'];
 	$style = 'margin:' . $s['margin'] . ';font-family:' . $look['body'] . ';font-size:' . ( isset( $s['size'] ) ? $s['size'] : '15px' )
 		. ';line-height:' . ( isset( $s['lh'] ) ? $s['lh'] : '1.75' ) . ';color:' . $s['color'] . ';word-wrap:break-word';
 	if ( '' !== $extra ) {
@@ -456,7 +478,8 @@ function paddysun_ns_mail_para( $html, $which = 'ink', $extra = '' ) {
  */
 function paddysun_ns_mail_link_style( $size = '15px', $break_all = false ) {
 	$look = paddysun_ns_mail_look();
-	/* 样式**不过 esc_attr**（引号保持原样）：QQ 邮箱网页版的净化器会丢弃含
+	/*
+	样式**不过 esc_attr**（引号保持原样）：QQ 邮箱网页版的净化器会丢弃含
 	 * &#039; 实体的锚点样式（页脚原生引号的锚点则保留红色，三轮实测一致）；
 	 * 样式里全是主题内部常量，无用户输入。链接地址与文字由调用方转义。 */
 	return 'color:' . $look['p']['accent'] . ';text-decoration:underline;font-family:' . $look['body']
@@ -486,9 +509,9 @@ function paddysun_ns_mail_link( $url, $text, $size = '15px', $break_all = false 
  * @return string
  */
 function paddysun_ns_mail_info_rows( $rows, $boxed = false ) {
-	$look = paddysun_ns_mail_look();
-	$p    = $look['p'];
-	$last = count( $rows ) - 1;
+	$look  = paddysun_ns_mail_look();
+	$p     = $look['p'];
+	$last  = count( $rows ) - 1;
 	$cells = '';
 	foreach ( array_values( $rows ) as $i => $row ) {
 		$border = $i < $last ? 'border-bottom:1px solid ' . $p['rule_faint'] . ';' : '';
@@ -515,17 +538,18 @@ function paddysun_ns_mail_info_rows( $rows, $boxed = false ) {
  * @return string
  */
 function paddysun_ns_mail_quote( $html, $variant = 'published', $gap_top = true ) {
-	$look  = paddysun_ns_mail_look();
-	$p     = $look['p'];
-	/* 线型二选一：border-left 缩写只能有一个 line-style，「3px dashed solid」整条
+	$look = paddysun_ns_mail_look();
+	$p    = $look['p'];
+	/*
+	线型二选一：border-left 缩写只能有一个 line-style，「3px dashed solid」整条
 	 * 声明会被客户端丢弃（Mailpit 回路实测发现），样张口径是「3px dashed #…」。 */
 	$style_word = 'pending' === $variant ? 'dashed' : 'solid';
-	$cell  = 'padding:14px 18px 14px 16px;border-left:3px ' . $style_word . ' ' . $p['ink']
+	$cell       = 'padding:14px 18px 14px 16px;border-left:3px ' . $style_word . ' ' . $p['ink']
 		. ';font-family:' . $look['body'] . ';font-size:15px;line-height:1.75;color:' . $p['ink']
 		. ';word-wrap:break-word';
 	/* 换行服务端转 <br>（Foxmail 等客户端不认 white-space:pre-wrap）。 */
-	$body  = nl2br( $html );
-	$box   = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' . $p['paper_tint'] . '" style="width:100%;background:' . $p['paper_tint'] . '"><tr><td style="' . esc_attr( $cell ) . '">' . $body . '</td></tr></table>';
+	$body = nl2br( $html );
+	$box  = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' . $p['paper_tint'] . '" style="width:100%;background:' . $p['paper_tint'] . '"><tr><td style="' . esc_attr( $cell ) . '">' . $body . '</td></tr></table>';
 	if ( ! $gap_top ) {
 		return $box;
 	}
@@ -570,7 +594,8 @@ function paddysun_ns_mail_sep() {
 	return '<span style="color:' . $look['p']['ink_ghost'] . '"> · </span>';
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 信件组装：报头 + 版心 + 页脚（600px 混合宽度）
  * ---------------------------------------------------------- */
 
@@ -580,26 +605,27 @@ function paddysun_ns_mail_sep() {
  * @return string
  */
 function paddysun_ns_mail_masthead() {
-	$look  = paddysun_ns_mail_look();
-	$p     = $look['p'];
-	$t     = paddysun_ns_mail_tokens();
-	$site  = get_bloginfo( 'name' );
-	$name  = esc_html( wp_specialchars_decode( $site, ENT_QUOTES ) );
-	$logo  = paddysun_ns_mail_logo_url();
+	$look = paddysun_ns_mail_look();
+	$p    = $look['p'];
+	$t    = paddysun_ns_mail_tokens();
+	$site = get_bloginfo( 'name' );
+	$name = esc_html( wp_specialchars_decode( $site, ENT_QUOTES ) );
+	$logo = paddysun_ns_mail_logo_url();
 
 	if ( '' !== $logo ) {
-		$brand = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr>'
+		$brand     = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr>'
 			. '<td valign="bottom" width="48" style="width:48px;padding:0 14px 4px 0"><img src="' . esc_url( $logo ) . '" alt="" width="48" height="48" style="display:block;width:48px;height:48px;border:0;-ms-interpolate-mode:bicubic" /></td>'
 			. '<td valign="bottom" style="padding:0;font-family:' . $look['display'] . ';font-size:34px;line-height:1.15;letter-spacing:.12em;color:' . $p['ink'] . '">' . $name . '</td>'
 			. '</tr></table>';
 		$head_cell = 'padding:30px 24px 12px';
 	} else {
-		$brand   = $name;
+		$brand     = $name;
 		$head_cell = 'padding:34px 24px 12px';
 	}
 
 	$rule_style = 'font-family:' . $look['body'] . ';font-size:11px;line-height:1.4;letter-spacing:.08em;color:' . $p['ink_muted'];
-	/* 报头处的令牌值已 esc_html，拼接时不要再转义。 */
+	/*
+	报头处的令牌值已 esc_html，拼接时不要再转义。 */
 	/* translators: 1: 卷号，2: 期号。 */
 	$issue_line = sprintf( __( '第 %1$s 卷 · 第 %2$s 期', 'paddysun-newsprint' ), $t['{volume}'], $t['{issue}'] );
 	$date_line  = $t['{date}'] . ' ' . $t['{weekday}'];
@@ -623,23 +649,26 @@ function paddysun_ns_mail_masthead() {
  * @return string
  */
 function paddysun_ns_mail_footer( $reason = '', $extra_lines = '' ) {
-	$look = paddysun_ns_mail_look();
-	$p    = $look['p'];
-	$name = esc_html( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
-	$home = home_url( '/' );
+	$look      = paddysun_ns_mail_look();
+	$p         = $look['p'];
+	$name      = esc_html( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
+	$home      = home_url( '/' );
 	$webmaster = paddysun_ns_mail_settings( 'webmaster_email' );
-	$small = 'font-family:' . $look['body'] . ';font-size:12px;line-height:1.6;color:' . $p['ink_ghost'] . ';word-wrap:break-word';
-	/* 页脚站名链接与正文行内链接同一构造（深红 underline，样式不过 esc_attr；
-	   早先的 border-bottom 写法已随「地址即链接」定案废弃，站长 11-29）。 */
-	$left  = paddysun_ns_mail_link( $home, $name, '12px' );
+	$small     = 'font-family:' . $look['body'] . ';font-size:12px;line-height:1.6;color:' . $p['ink_ghost'] . ';word-wrap:break-word';
+	/*
+	页脚站名链接与正文行内链接同一构造（深红 underline，样式不过 esc_attr；
+		早先的 border-bottom 写法已随「地址即链接」定案废弃，站长 11-29）。 */
+	$left = paddysun_ns_mail_link( $home, $name, '12px' );
 	if ( '' !== $webmaster && is_email( $webmaster ) ) {
-		/* 两段拼接（F-P3-1）：先 esc_html 前缀格式串再 sprintf 链接，不再依赖
+		/*
+		两段拼接（F-P3-1）：先 esc_html 前缀格式串再 sprintf 链接，不再依赖
 		 * str_replace 原串匹配——邮箱含 `&`、`'` 等可实体化字符时旧写法在
 		 * esc_html 后找不到原串，链接会静默消失。链接文字由 paddysun_ns_mail_link
 		 * 内部按要求转义（$text 传入已 esc_html 的地址）；地址部分经 esc_url。
 		 * esc_html 不改写 %s，译文格式串保持原 msgid。 */
 		/* translators: %s: 站长邮箱地址。 */
 		$right = sprintf(
+			/* translators: %s: 站长邮箱地址。 */
 			esc_html( __( '站长邮箱：%s', 'paddysun-newsprint' ) ),
 			paddysun_ns_mail_link( 'mailto:' . $webmaster, esc_html( $webmaster ), '12px' )
 		);
@@ -676,13 +705,13 @@ function paddysun_ns_mail_footer( $reason = '', $extra_lines = '' ) {
  * @return string 完整 HTML 信件。
  */
 function paddysun_ns_mail_letter( $spec ) {
-	$look = paddysun_ns_mail_look();
-	$p    = $look['p'];
-	$spec = is_array( $spec ) ? $spec : array();
+	$look    = paddysun_ns_mail_look();
+	$p       = $look['p'];
+	$spec    = is_array( $spec ) ? $spec : array();
 	$preview = isset( $spec['preview'] ) ? (string) $spec['preview'] : '';
 	$pad     = isset( $spec['body_pad'] ) ? $spec['body_pad'] : '30px 24px 34px';
 
-	$html  = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">' . "\n"
+	$html = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">' . "\n"
 		. '<html xmlns="http://www.w3.org/1999/xhtml" lang="' . esc_attr( get_bloginfo( 'language' ) ) . '">' . "\n"
 		. '<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />' . "\n"
 		. '<meta name="viewport" content="width=device-width, initial-scale=1" /></head>' . "\n"
@@ -722,7 +751,8 @@ function paddysun_ns_mail_headline( $eyebrow, $title ) {
 		. '<h1 style="margin:0 0 18px;font-family:' . $look['display'] . ';font-size:25px;font-weight:700;line-height:1.3;color:' . $p['ink'] . '">' . esc_html( $title ) . '</h1>';
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 纯文本：卷期行 + 原文 + 页脚（样张 *.txt 口径）
  * ---------------------------------------------------------- */
 
@@ -739,9 +769,9 @@ function paddysun_ns_mail_plain_frame() {
 	$header = $name . ' · ' . $issue . ' · '
 		. wp_specialchars_decode( $t['{date}'], ENT_QUOTES ) . ' ' . wp_specialchars_decode( $t['{weekday}'], ENT_QUOTES );
 	return array(
-		'header'     => $header,
-		'rule'       => str_repeat( '=', 56 ),
-		'footer_rule'=> str_repeat( '-', 56 ),
+		'header'      => $header,
+		'rule'        => str_repeat( '=', 56 ),
+		'footer_rule' => str_repeat( '-', 56 ),
 	);
 }
 
@@ -752,8 +782,8 @@ function paddysun_ns_mail_plain_frame() {
  */
 function paddysun_ns_mail_plain_footer_lines() {
 	$webmaster = paddysun_ns_mail_settings( 'webmaster_email' );
-	$name = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-	$lines = array( $name . '：' . home_url( '/' ) );
+	$name      = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	$lines     = array( $name . '：' . home_url( '/' ) );
 	if ( '' !== $webmaster && is_email( $webmaster ) ) {
 		/* translators: %s: 站长邮箱地址。 */
 		$lines[] = wp_specialchars_decode( sprintf( __( '站长邮箱：%s', 'paddysun-newsprint' ), $webmaster ), ENT_QUOTES );
@@ -806,7 +836,8 @@ function paddysun_ns_mail_plain( $content, $extra_footer = array() ) {
 	return $out;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 通用壳：wp_mail 过滤器（纯文本成段 / 片段套壳 / 整信放行）
  * ---------------------------------------------------------- */
 
@@ -866,14 +897,16 @@ function paddysun_ns_email_wrap( $atts ) {
 	}
 	$message = $atts['message'];
 
-	/* 方案 3.7：信件未带 Reply-To 时补站长邮箱（对全部出站邮件生效；
-	   作者通知与回复通知的 Reply-To 已在各自过滤器里安排，此处自动让位）。 */
+	/*
+	方案 3.7：信件未带 Reply-To 时补站长邮箱（对全部出站邮件生效；
+		作者通知与回复通知的 Reply-To 已在各自过滤器里安排，此处自动让位）。 */
 	$webmaster = paddysun_ns_mail_settings( 'webmaster_email' );
 	if ( '' !== $webmaster && is_email( $webmaster ) && ! paddysun_ns_mail_has_reply_to( isset( $atts['headers'] ) ? $atts['headers'] : '' ) ) {
 		$atts['headers'] = paddysun_ns_mail_append_header( isset( $atts['headers'] ) ? $atts['headers'] : '', 'Reply-To: ' . $webmaster );
 	}
 
-	/* 完整 HTML（含本主题适配器生成的整信与第三方插件自带的信）→ 原样放行
+	/*
+	完整 HTML（含本主题适配器生成的整信与第三方插件自带的信）→ 原样放行
 	 * （纯文本降级由适配器自行登记）。 */
 	$is_full_letter = false !== stripos( $message, '<html' ) || false !== stripos( $message, '<!doctype' ) || false !== stripos( $message, '<body' );
 	if ( $is_full_letter ) {
@@ -890,7 +923,8 @@ function paddysun_ns_email_wrap( $atts ) {
 		return $atts;
 	}
 
-	/* 纯文本（含声明了 text/plain 的信）：保留换行成段，链接可点；
+	/*
+	纯文本（含声明了 text/plain 的信）：保留换行成段，链接可点；
 	 * make_clickable 产生的锚点补上统一样式（否则客户端按默认蓝渲染）。 */
 	$body_html = nl2br( paddysun_ns_mail_style_autolinks( make_clickable( esc_html( $message ) ) ) );
 	$html      = paddysun_ns_mail_letter( array( 'body' => $body_html ) );
@@ -933,7 +967,7 @@ function paddysun_ns_mail_append_header( $headers, $line ) {
 /**
  * AltBody：按 md5(Body) 取登记的纯文本（从核心原文 / 适配器生成）。
  *
- * @param PHPMailer $phpmailer PHPMailer 实例。
+ * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer PHPMailer 实例。
  * @return void
  */
 function paddysun_ns_email_alt_body( $phpmailer ) {
@@ -946,7 +980,8 @@ function paddysun_ns_email_alt_body( $phpmailer ) {
 	}
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 适配器 1/6：密码重设（retrieve_password_notification_email）
  * ---------------------------------------------------------- */
 
@@ -955,22 +990,26 @@ function paddysun_ns_email_alt_body( $phpmailer ) {
  * 「非本人操作请忽略」；重设地址即链接（无按钮构件，站长定案）；未登录
  * 请求附 IP 备注。
  *
- * @param array  $email      {to,subject,message,headers}。
- * @param string $key        重设密钥。
- * @param string $user_login 登录名。
+ * @param array   $email      {to,subject,message,headers}。
+ * @param string  $key        重设密钥。
+ * @param string  $user_login 登录名。
  * @param WP_User $user_data 用户对象。
  * @return array
  */
 function paddysun_ns_mail_password_reset( $email, $key, $user_login, $user_data ) {
-	$site  = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-	$login = (string) $user_login;
+	$site   = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	$login  = (string) $user_login;
 	$locale = '';
 	if ( $user_data instanceof WP_User ) {
 		$locale = get_user_locale( $user_data );
 	}
 	/* 走 wp_login_url()：尊重 login_url 过滤器（自定义登录地址插件兼容）。 */
 	$link = add_query_arg(
-		array( 'login' => rawurlencode( $login ), 'key' => $key, 'action' => 'rp' ),
+		array(
+			'login'  => rawurlencode( $login ),
+			'key'    => $key,
+			'action' => 'rp',
+		),
 		wp_login_url()
 	);
 	if ( '' !== $locale ) {
@@ -1008,13 +1047,13 @@ function paddysun_ns_mail_password_reset( $email, $key, $user_login, $user_data 
 	$html = paddysun_ns_mail_letter(
 		array(
 			/* translators: %s: 站点名。 */
-			'preview' => sprintf( __( '有人请求重设您在「%s」的密码。若这不是您本人的操作，忽略此邮件即可。', 'paddysun-newsprint' ), $site ),
-			'body'    => $body,
-			'body_pad'=> '30px 24px 34px',
+			'preview'  => sprintf( __( '有人请求重设您在「%s」的密码。若这不是您本人的操作，忽略此邮件即可。', 'paddysun-newsprint' ), $site ),
+			'body'     => $body,
+			'body_pad' => '30px 24px 34px',
 		)
 	);
 
-	$plain = '';
+	$plain  = '';
 	$plain .= esc_html__( '有人请求重设以下账号的密码：', 'paddysun-newsprint' ) . "\n\n"
 		. __( '站点名', 'paddysun-newsprint' ) . '：' . $site . "\n\n"
 		. __( '用户名', 'paddysun-newsprint' ) . '：' . $login . "\n\n"
@@ -1031,7 +1070,8 @@ function paddysun_ns_mail_password_reset( $email, $key, $user_login, $user_data 
 	return $email;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 适配器 2/6：新用户注册 → 用户本人（wp_new_user_notification_email）
  * ---------------------------------------------------------- */
 
@@ -1087,24 +1127,24 @@ function paddysun_ns_mail_new_user( $email, $user, $blogname ) {
 	}
 	$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 
-	$body  = paddysun_ns_mail_headline(
+	$body     = paddysun_ns_mail_headline(
 		esc_html__( '账号 · 新读者注册', 'paddysun-newsprint' ),
 		__( '请设置您的登录密码', 'paddysun-newsprint' )
 	);
-	$body .= paddysun_ns_mail_para( esc_html__( '若要设置密码，请访问以下地址：', 'paddysun-newsprint' ), 'lead' );
-	$body .= paddysun_ns_mail_para( paddysun_ns_mail_link( $link, esc_html( $link ), '14px', true ), 'ink', 'margin:0 0 16px;word-break:break-all' );
+	$body    .= paddysun_ns_mail_para( esc_html__( '若要设置密码，请访问以下地址：', 'paddysun-newsprint' ), 'lead' );
+	$body    .= paddysun_ns_mail_para( paddysun_ns_mail_link( $link, esc_html( $link ), '14px', true ), 'ink', 'margin:0 0 16px;word-break:break-all' );
 	$lifetime = paddysun_ns_mail_reset_lifetime_text();
 	if ( '' !== $lifetime ) {
 		/* translators: %s: 有效时长。 */
 		$body .= paddysun_ns_mail_para( esc_html( sprintf( __( '此链接 %s内有效。', 'paddysun-newsprint' ), $lifetime ) ), 'ghost', 'margin:14px 0 0' );
 	}
 
-	$html = paddysun_ns_mail_letter(
+	$html  = paddysun_ns_mail_letter(
 		array(
 			/* translators: %s: 站点名。 */
-			'preview' => sprintf( __( '您的「%s」账号已建好，首次登录前请先设置密码。打开邮件里的地址即可完成。', 'paddysun-newsprint' ), $site ),
-			'body'    => $body,
-			'body_pad'=> '38px 24px 36px',
+			'preview'  => sprintf( __( '您的「%s」账号已建好，首次登录前请先设置密码。打开邮件里的地址即可完成。', 'paddysun-newsprint' ), $site ),
+			'body'     => $body,
+			'body_pad' => '38px 24px 36px',
 		)
 	);
 	$plain = esc_html__( '若要设置密码，请访问以下地址：', 'paddysun-newsprint' ) . "\n\n" . $link . "\n";
@@ -1115,8 +1155,10 @@ function paddysun_ns_mail_new_user( $email, $user, $blogname ) {
 	paddysun_ns_mail_register_plain( $html, paddysun_ns_mail_plain( $plain ) );
 
 	$email['message'] = $html;
-	/* translators: %s: 站点名，由核心灌入。主题行保留占位符（核心在过滤器后
-	   还会 sprintf 一次站名；自行 sprintf 的话，站名含 % 会触发 ValueError）。 */
+	/*
+	translators: %s: 站点名，由核心灌入。主题行保留占位符（核心在过滤器后
+		还会 sprintf 一次站名；自行 sprintf 的话，站名含 % 会触发 ValueError）。 */
+	/* translators: %s: 站点名，由 WordPress 核心注入。 */
 	$email['subject'] = __( '[%s] 登录信息', 'paddysun-newsprint' );
 	return $email;
 }
@@ -1134,7 +1176,8 @@ function paddysun_ns_mail_extract_reset_link( $message ) {
 	return $m[0];
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 适配器 3/6：新用户注册 → 管理员（wp_new_user_notification_email_admin）
  * ---------------------------------------------------------- */
 
@@ -1163,7 +1206,7 @@ function paddysun_ns_mail_new_user_admin( $email, $user, $blogname ) {
 		. $rows
 		. '</td></tr></table>';
 
-	$body  = paddysun_ns_mail_headline(
+	$body = paddysun_ns_mail_headline(
 		esc_html__( '编辑部 · 新用户注册', 'paddysun-newsprint' ),
 		__( '站点有新用户注册', 'paddysun-newsprint' )
 	);
@@ -1171,7 +1214,7 @@ function paddysun_ns_mail_new_user_admin( $email, $user, $blogname ) {
 	$body .= paddysun_ns_mail_para( esc_html( sprintf( __( '新用户注册于您的站点「%s」：', 'paddysun-newsprint' ), $site ) ) );
 	$body .= $card;
 
-	$html = paddysun_ns_mail_letter(
+	$html  = paddysun_ns_mail_letter(
 		array(
 			/* translators: 1: 用户名，2: 站点名，3: 邮箱。 */
 			'preview' => sprintf( __( '新用户 %1$s 注册了您的站点「%2$s」，邮箱 %3$s。若这不是您创建的账号，请到用户列表核实。', 'paddysun-newsprint' ), $user->user_login, $site, $user->user_email ),
@@ -1192,7 +1235,8 @@ function paddysun_ns_mail_new_user_admin( $email, $user, $blogname ) {
 	return $email;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 适配器 4/6：密码已修改 → 用户本人（password_change_email）
  * ---------------------------------------------------------- */
 
@@ -1219,7 +1263,7 @@ function paddysun_ns_mail_password_changed( $email, $user, $userdata ) {
 		$contact = get_option( 'admin_email' );
 	}
 
-	$body  = paddysun_ns_mail_headline(
+	$body = paddysun_ns_mail_headline(
 		esc_html__( '密码已修改', 'paddysun-newsprint' ),
 		__( '您的账号密码已修改', 'paddysun-newsprint' )
 	);
@@ -1238,7 +1282,7 @@ function paddysun_ns_mail_password_changed( $email, $user, $userdata ) {
 		'soft'
 	);
 
-	$html = paddysun_ns_mail_letter(
+	$html  = paddysun_ns_mail_letter(
 		array(
 			/* translators: 1: 用户名，2: 站点名。 */
 			'preview' => sprintf( __( '%1$s 的密码在「%2$s」上被修改。若这不是您本人的操作，请立即联系站长。', 'paddysun-newsprint' ), $login, $site ),
@@ -1260,7 +1304,8 @@ function paddysun_ns_mail_password_changed( $email, $user, $userdata ) {
 	return $email;
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 适配器 5/6：评论待审 → 审核者（comment_moderation_text / _subject）
  * ---------------------------------------------------------- */
 
@@ -1285,10 +1330,10 @@ function paddysun_ns_mail_moderation_text( $text, $comment_id ) {
 	if ( ! $post ) {
 		return $text;
 	}
-	$site  = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-	$title = wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES );
-	$permalink = get_permalink( $post );
-	$content = wp_specialchars_decode( $comment->comment_content, ENT_QUOTES );
+	$site        = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	$title       = wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES );
+	$permalink   = get_permalink( $post );
+	$content     = wp_specialchars_decode( $comment->comment_content, ENT_QUOTES );
 	$content_esc = esc_html( $content );
 
 	/* 来历（与核心同口径：IP 附在来信人之后；域名反查仅核心有，且 email 版面不展示域名） */
@@ -1308,9 +1353,10 @@ function paddysun_ns_mail_moderation_text( $text, $comment_id ) {
 		$rows[] = array( esc_html__( '网址', 'paddysun-newsprint' ), '<span style="word-break:break-all">' . esc_html( $comment->comment_author_url ) . '</span>' );
 	}
 	if ( $comment->comment_parent ) {
-		$parent = get_comment( $comment->comment_parent );
+		$parent      = get_comment( $comment->comment_parent );
 		$edit_parent = admin_url( "comment.php?action=editcomment&c={$comment->comment_parent}#wpbody-content" );
-		/* 父评论存在但作者名为空（如仅留邮箱的匿名评论）时回退 #父ID，不渲染残句
+		/*
+		父评论存在但作者名为空（如仅留邮箱的匿名评论）时回退 #父ID，不渲染残句
 		 * 「 的来信」（F-P3-2）。 */
 		$parent_label = sprintf(
 			/* translators: %s: 来信人（父评论作者名或 #父评论ID）。 */
@@ -1328,20 +1374,20 @@ function paddysun_ns_mail_moderation_text( $text, $comment_id ) {
 		. '</td></tr></table>';
 
 	/* 行动区：链接按核心算法重建；EMPTY_TRASH_DAYS 为 0 时「移入回收站」换成「永久删除」。 */
-	$id = (int) $comment_id;
-	$approve = admin_url( "comment.php?action=approve&c={$id}#wpbody-content" );
+	$id          = (int) $comment_id;
+	$approve     = admin_url( "comment.php?action=approve&c={$id}#wpbody-content" );
 	$trash_label = EMPTY_TRASH_DAYS ? __( '移入回收站', 'paddysun-newsprint' ) : __( '永久删除', 'paddysun-newsprint' );
-	$trash = admin_url( 'comment.php?action=' . ( EMPTY_TRASH_DAYS ? 'trash' : 'delete' ) . "&c={$id}#wpbody-content" );
-	$spam  = admin_url( "comment.php?action=spam&c={$id}#wpbody-content" );
-	$panel = admin_url( 'edit-comments.php?comment_status=moderated#wpbody-content' );
+	$trash       = admin_url( 'comment.php?action=' . ( EMPTY_TRASH_DAYS ? 'trash' : 'delete' ) . "&c={$id}#wpbody-content" );
+	$spam        = admin_url( "comment.php?action=spam&c={$id}#wpbody-content" );
+	$panel       = admin_url( 'edit-comments.php?comment_status=moderated#wpbody-content' );
 
 	$size14 = '14px';
-	$links = paddysun_ns_mail_link( $trash, esc_html( $trash_label ), $size14 )
+	$links  = paddysun_ns_mail_link( $trash, esc_html( $trash_label ), $size14 )
 		. paddysun_ns_mail_sep()
 		. paddysun_ns_mail_link( $spam, esc_html__( '标为垃圾', 'paddysun-newsprint' ), $size14 );
 
 	global $wpdb;
-	$waiting = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->comments} WHERE comment_approved = '0'" );
+	$waiting   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->comments} WHERE comment_approved = '0'" );
 	$note_text = sprintf(
 		/* translators: 1: 待审条数，2: 审核面板链接。 */
 		__( '目前有 %1$s 条评论待审，请前往%2$s。', 'paddysun-newsprint' ),
@@ -1356,7 +1402,7 @@ function paddysun_ns_mail_moderation_text( $text, $comment_id ) {
 		$note_text
 	);
 
-	$body  = paddysun_ns_mail_headline(
+	$body = paddysun_ns_mail_headline(
 		esc_html__( '读者来信 · 待审', 'paddysun-newsprint' ),
 		__( '一条新评论等待审核', 'paddysun-newsprint' )
 	);
@@ -1385,7 +1431,7 @@ function paddysun_ns_mail_moderation_text( $text, $comment_id ) {
 	);
 
 	/* 纯文本（样张口径） */
-	$plain  = sprintf(
+	$plain = sprintf(
 		/* translators: %s: 文章标题。 */
 		__( '文章「%s」有一条新评论正在等待审核。', 'paddysun-newsprint' ),
 		$title
@@ -1443,7 +1489,8 @@ function paddysun_ns_mail_moderation_subject( $subject, $comment_id ) {
 	return sprintf( __( '[%1$s] 请审核：《%2$s》', 'paddysun-newsprint' ), $site, $title );
 }
 
-/* ------------------------------------------------------------
+/*
+------------------------------------------------------------
  * 适配器 6/6：新评论已批准 → 文章作者（comment_notification_*）
  * ---------------------------------------------------------- */
 
@@ -1463,7 +1510,7 @@ function paddysun_ns_mail_moderation_subject( $subject, $comment_id ) {
  */
 function paddysun_ns_mail_author_recipients( $emails, $comment_id ) {
 	$GLOBALS['paddysun_ns_author_recipients'] = array_values( array_filter( array_map( 'strval', (array) $emails ) ) );
-	$GLOBALS['paddysun_ns_author_ptr'] = 0;
+	$GLOBALS['paddysun_ns_author_ptr']        = 0;
 	return $emails;
 }
 
@@ -1580,20 +1627,22 @@ function paddysun_ns_mail_author_text( $text, $comment_id ) {
 		return $text;
 	}
 
-	/* 逐收件人推进指针（text 过滤器在收件人循环内、每收件人恰好一次）；
-	   指针只用于识别「这一封发给谁」（「您的来信」措辞、设置链接可见性）。 */
-	$recipients = isset( $GLOBALS['paddysun_ns_author_recipients'] ) ? $GLOBALS['paddysun_ns_author_recipients'] : array();
-	$ptr        = isset( $GLOBALS['paddysun_ns_author_ptr'] ) ? (int) $GLOBALS['paddysun_ns_author_ptr'] : 0;
-	$recipient  = isset( $recipients[ $ptr ] ) ? $recipients[ $ptr ] : '';
+	/*
+	逐收件人推进指针（text 过滤器在收件人循环内、每收件人恰好一次）；
+		指针只用于识别「这一封发给谁」（「您的来信」措辞、设置链接可见性）。 */
+	$recipients                        = isset( $GLOBALS['paddysun_ns_author_recipients'] ) ? $GLOBALS['paddysun_ns_author_recipients'] : array();
+	$ptr                               = isset( $GLOBALS['paddysun_ns_author_ptr'] ) ? (int) $GLOBALS['paddysun_ns_author_ptr'] : 0;
+	$recipient                         = isset( $recipients[ $ptr ] ) ? $recipients[ $ptr ] : '';
 	$GLOBALS['paddysun_ns_author_ptr'] = $ptr + 1;
-	/* 邮箱行：全部登记收件人都有审核权限才显示；任一无权限或查无账号即
-	   隐藏——指针与实际收件人错位时也不会向无权限者泄露（修复周期口径）。 */
+	/*
+	邮箱行：全部登记收件人都有审核权限才显示；任一无权限或查无账号即
+		隐藏——指针与实际收件人错位时也不会向无权限者泄露（修复周期口径）。 */
 	$show_email = paddysun_ns_mail_all_recipients_can_moderate();
 
-	$site  = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-	$title = wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES );
-	$permalink = get_permalink( $post );
-	$content = wp_specialchars_decode( $comment->comment_content, ENT_QUOTES );
+	$site        = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	$title       = wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES );
+	$permalink   = get_permalink( $post );
+	$content     = wp_specialchars_decode( $comment->comment_content, ENT_QUOTES );
 	$author_name = '' !== $comment->comment_author ? $comment->comment_author : $comment->comment_author_IP;
 
 	$rows = array(
@@ -1607,8 +1656,8 @@ function paddysun_ns_mail_author_text( $text, $comment_id ) {
 	}
 	$parent_link_txt = '';
 	if ( $comment->comment_parent && user_can( $post->post_author, 'edit_comment', $comment->comment_parent ) ) {
-		$parent = get_comment( $comment->comment_parent );
-		$edit_parent = admin_url( "comment.php?action=editcomment&c={$comment->comment_parent}#wpbody-content" );
+		$parent          = get_comment( $comment->comment_parent );
+		$edit_parent     = admin_url( "comment.php?action=editcomment&c={$comment->comment_parent}#wpbody-content" );
 		$parent_link_txt = $edit_parent;
 		/* 样张口径：收件人就是被回复者时写「您的来信」，否则写「某某 的来信」。 */
 		if ( $parent && '' !== $recipient && strcasecmp( (string) $recipient, (string) $parent->comment_author_email ) === 0 ) {
@@ -1616,6 +1665,7 @@ function paddysun_ns_mail_author_text( $text, $comment_id ) {
 		} else {
 			/* 父评论存在但作者名为空时回退 #父ID，不渲染残句「 的来信」（F-P3-2）。 */
 			$parent_label = sprintf(
+				/* translators: %s: 父评论作者或评论 ID。 */
 				__( '%s 的来信', 'paddysun-newsprint' ),
 				$parent && '' !== $parent->comment_author ? $parent->comment_author : ( $parent ? '#' . $parent->comment_ID : '#' . $comment->comment_parent )
 			);
@@ -1630,16 +1680,16 @@ function paddysun_ns_mail_author_text( $text, $comment_id ) {
 	$body_main = $info_html . $quote;
 
 	/* 行动区：行内链接直达评论（无按钮构件，站长定案）；其余链接按文章作者的能力取舍（与核心算法一致）。 */
-	$view = get_comment_link( $comment );
-	$all  = $permalink . '#comments';
-	$links = paddysun_ns_mail_link( $all, esc_html__( '查看本文全部评论', 'paddysun-newsprint' ), '14px' );
+	$view              = get_comment_link( $comment );
+	$all               = $permalink . '#comments';
+	$links             = paddysun_ns_mail_link( $all, esc_html__( '查看本文全部评论', 'paddysun-newsprint' ), '14px' );
 	$plain_extra_links = '';
 	if ( user_can( $post->post_author, 'edit_comment', $comment->comment_ID ) ) {
-		$id = (int) $comment->comment_ID;
-		$trash_label = EMPTY_TRASH_DAYS ? __( '移入回收站', 'paddysun-newsprint' ) : __( '永久删除', 'paddysun-newsprint' );
-		$trash = admin_url( 'comment.php?action=' . ( EMPTY_TRASH_DAYS ? 'trash' : 'delete' ) . "&c={$id}#wpbody-content" );
-		$spam  = admin_url( "comment.php?action=spam&c={$id}#wpbody-content" );
-		$links .= paddysun_ns_mail_sep() . paddysun_ns_mail_link( $trash, esc_html( $trash_label ), '14px' )
+		$id                = (int) $comment->comment_ID;
+		$trash_label       = EMPTY_TRASH_DAYS ? __( '移入回收站', 'paddysun-newsprint' ) : __( '永久删除', 'paddysun-newsprint' );
+		$trash             = admin_url( 'comment.php?action=' . ( EMPTY_TRASH_DAYS ? 'trash' : 'delete' ) . "&c={$id}#wpbody-content" );
+		$spam              = admin_url( "comment.php?action=spam&c={$id}#wpbody-content" );
+		$links            .= paddysun_ns_mail_sep() . paddysun_ns_mail_link( $trash, esc_html( $trash_label ), '14px' )
 			. paddysun_ns_mail_sep() . paddysun_ns_mail_link( $spam, esc_html__( '标为垃圾', 'paddysun-newsprint' ), '14px' );
 		$plain_extra_links = $trash_label . '：' . $trash . "\n" . __( '标为垃圾', 'paddysun-newsprint' ) . '：' . $spam . "\n";
 	}
@@ -1649,7 +1699,7 @@ function paddysun_ns_mail_author_text( $text, $comment_id ) {
 			. paddysun_ns_mail_sep() . $links
 	);
 
-	$body  = paddysun_ns_mail_headline(
+	$body = paddysun_ns_mail_headline(
 		esc_html__( '读者来信 · 新评论', 'paddysun-newsprint' ),
 		__( '您的文章有新来信', 'paddysun-newsprint' )
 	);
@@ -1695,7 +1745,7 @@ function paddysun_ns_mail_author_text( $text, $comment_id ) {
 	);
 
 	/* 纯文本（样张口径） */
-	$plain  = sprintf(
+	$plain = sprintf(
 		/* translators: %s: 文章标题。 */
 		__( '文章「%s」有新评论。', 'paddysun-newsprint' ),
 		$title
