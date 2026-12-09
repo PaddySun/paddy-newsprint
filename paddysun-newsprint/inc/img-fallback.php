@@ -134,7 +134,7 @@ function paddysun_ns_maybe_enqueue_img_fallback() {
 		'paddysun-img-fallback',
 		PADDYSUN_NS_URI . '/assets/js/img-fallback.js',
 		array(),
-		PADDYSUN_NS_VERSION,
+		paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/img-fallback.js' ),
 		true
 	);
 	wp_localize_script(

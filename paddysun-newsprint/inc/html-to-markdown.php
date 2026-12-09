@@ -200,7 +200,24 @@ function paddysun_ns_md_block_element( DOMElement $el, $depth = 0 ) {
 			}
 			$img = $el->getElementsByTagName( 'img' );
 			if ( $img->length > 0 ) {
-				return paddysun_ns_md_inline_node( $img->item( 0 ) ) . "\n\n";
+				$img_el = $img->item( 0 );
+				$img_md = paddysun_ns_md_inline_node( $img_el );
+				/*
+				 * 图片链接导出保真（线上缺陷修复，2026-12-09）：图片区块
+				 * 「链接到」自定义 URL 时 img 外层是 <a href>——此前直接取
+				 * img 导出丢链接。父级为带合法 href 的 <a>（经出站白名单）
+				 * 则包成 [![alt](img)](href)；img 部分为空（src 不在白名单）
+				 * 时无从包链，维持原样。 */
+				if ( '' !== $img_md ) {
+					$parent = $img_el->parentNode;
+					if ( $parent instanceof DOMElement && 'a' === strtolower( $parent->tagName ) ) {
+						$safe_href = paddysun_ns_md_safe_url( $parent->getAttribute( 'href' ) );
+						if ( '' !== $safe_href ) {
+							return '[' . $img_md . '](' . $safe_href . ')' . "\n\n";
+						}
+					}
+				}
+				return $img_md . "\n\n";
 			}
 			return paddysun_ns_md_blocks( $el, $depth + 1 );
 
@@ -484,15 +501,34 @@ function paddysun_ns_md_inline_node( DOMElement $el, $depth = 0 ) {
 			if ( '' === $text ) {
 				return '';
 			}
+			/*
+			 * 纯图片链接（子节点仅 img 与空白，B2 行内组合路径）：文本即
+			 * 图片 markdown（alt/src 已在 img 分支各自消毒），直接作链接
+			 * 文本、不再整体 escape_text——整体转义会把 ![..](..) 结构破坏
+			 * 成字面文本；无法成链（协议不在白名单）时同样留图弃链。
+			 * 混合图文仍整体转义，保链接结构不逃逸（既有口径）。 */
+			$pure_img = false !== strpos( $text, '![' );
+			if ( $pure_img ) {
+				foreach ( $el->childNodes as $child ) {
+					if ( $child instanceof DOMText && '' === trim( $child->wholeText ) ) {
+						continue;
+					}
+					if ( $child instanceof DOMElement && 'img' === strtolower( $child->tagName ) ) {
+						continue;
+					}
+					$pure_img = false;
+					break;
+				}
+			}
 			// 空链接与纯锚点链接同口径：留文弃链（审查 D-F5：原第二子条件恒被下一分支覆盖）
 			if ( '' === $href || 0 === strpos( $href, '#' ) ) {
 				return $text;
 			}
 			$safe = paddysun_ns_md_safe_url( $href );
 			if ( '' === $safe ) {
-				return paddysun_ns_md_escape_text( $text ); // 协议不在白名单：留文弃链
+				return $pure_img ? $text : paddysun_ns_md_escape_text( $text ); // 协议不在白名单：留文弃链
 			}
-			return '[' . paddysun_ns_md_escape_text( $text ) . '](' . $safe . ')';
+			return '[' . ( $pure_img ? $text : paddysun_ns_md_escape_text( $text ) ) . '](' . $safe . ')';
 		case 'img':
 			$src  = $el->getAttribute( 'src' );
 			$alt  = $el->getAttribute( 'alt' );

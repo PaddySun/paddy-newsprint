@@ -535,7 +535,7 @@ function paddysun_ns_ads_maybe_enqueue() {
 		'paddysun-ad-slots',
 		PADDYSUN_NS_URI . '/assets/js/ad-slots.js',
 		array(),
-		PADDYSUN_NS_VERSION,
+		paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/ad-slots.js' ),
 		true
 	);
 	wp_localize_script(

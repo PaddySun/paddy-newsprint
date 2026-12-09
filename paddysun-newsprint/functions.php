@@ -32,6 +32,7 @@ require_once PADDYSUN_NS_DIR . '/inc/mail-settings.php';
 require_once PADDYSUN_NS_DIR . '/inc/mail-smtp.php';
 require_once PADDYSUN_NS_DIR . '/inc/comment-notify.php';
 require_once PADDYSUN_NS_DIR . '/inc/engagement.php';
+require_once PADDYSUN_NS_DIR . '/inc/appearance-settings.php';
 require_once PADDYSUN_NS_DIR . '/inc/login-style.php';
 require_once PADDYSUN_NS_DIR . '/inc/cache.php';
 
@@ -71,9 +72,9 @@ add_action( 'after_setup_theme', 'paddysun_ns_setup' );
 
 /*
 ------------------------------------------------------------
- * 资源加载：单 CSS；按需 JS；版本号双轨——主 CSS/login.css/vendor 库用
- * filemtime（文件变动自动换 URL），主题自有 JS 用 PADDYSUN_NS_VERSION 常量
- * （cache-buster：改 JS 必须升版本，0.9.2 教训）（审查 C-F21 表述精确化）
+ * 资源加载：单 CSS；按需 JS；版本号单轨——全部主题资产（CSS/JS/vendor）
+ * 一律用 filemtime（文件变动自动换 URL，issue #7；1.3.0 起主题自有 JS
+ * 弃「改 JS 必须升版本」双轨制——0.9.2 教训由 filemtime 自动化兜住）
  * ---------------------------------------------------------- */
 // filemtime 带可读守卫：vendor 资产按需裁剪分发时文件可能缺失，退回版本常量。
 function paddysun_ns_file_ver( $path ) {
@@ -99,7 +100,7 @@ function paddysun_ns_assets() {
 					'paddysun-table-collapse',
 					PADDYSUN_NS_URI . '/assets/js/table-collapse.js',
 					array(),
-					PADDYSUN_NS_VERSION,
+					paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/table-collapse.js' ),
 					true
 				);
 				wp_localize_script(
@@ -118,7 +119,7 @@ function paddysun_ns_assets() {
 					'paddysun-copymd',
 					PADDYSUN_NS_URI . '/assets/js/copy-md.js',
 					array(),
-					PADDYSUN_NS_VERSION,
+					paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/copy-md.js' ),
 					true
 				);
 				wp_localize_script(
@@ -141,7 +142,7 @@ function paddysun_ns_assets() {
 					'paddysun-comments-fold',
 					PADDYSUN_NS_URI . '/assets/js/comments-fold.js',
 					array(),
-					PADDYSUN_NS_VERSION,
+					paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/comments-fold.js' ),
 					true
 				);
 				wp_localize_script(
@@ -160,7 +161,7 @@ function paddysun_ns_assets() {
 					'paddysun-comments-form',
 					PADDYSUN_NS_URI . '/assets/js/comments-form.js',
 					array(),
-					PADDYSUN_NS_VERSION,
+					paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/comments-form.js' ),
 					true
 				);
 				wp_localize_script(
@@ -181,8 +182,35 @@ function paddysun_ns_assets() {
 					'paddysun-comments-page',
 					PADDYSUN_NS_URI . '/assets/js/comments-page.js',
 					array( 'paddysun-comments-fold', 'paddysun-comments-form' ),
-					PADDYSUN_NS_VERSION,
+					paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/comments-page.js' ),
 					true
+				);
+			}
+
+			// 图片放大镜（1.3.0）：公开单篇正文含 <img> 时加载（条件形态照
+			// img-fallback：显式排除首页守住 0 JS 基线）；开关在「外观 →
+			// 互动与展示」，关闭时脚本不加载。
+			if (
+				! is_front_page()
+				&& '' === $paddysun_post->post_password
+				&& paddysun_ns_interact_settings()['img_zoom']
+				&& false !== stripos( (string) $paddysun_post->post_content, '<img' )
+			) {
+				wp_enqueue_script(
+					'paddysun-img-zoom',
+					PADDYSUN_NS_URI . '/assets/js/img-zoom.js',
+					array(),
+					paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/img-zoom.js' ),
+					true
+				);
+				wp_localize_script(
+					'paddysun-img-zoom',
+					'PADDYSUN_ZOOM',
+					array(
+						'zoom'       => __( '放大查看图片', 'paddysun-newsprint' ),
+						'close'      => __( '关闭', 'paddysun-newsprint' ),
+						'dialogAria' => __( '图片查看', 'paddysun-newsprint' ),
+					)
 				);
 			}
 
@@ -190,11 +218,25 @@ function paddysun_ns_assets() {
 			// 仅公开文章页加载；密码文章不加载（按钮服务端也不输出）。
 			// aria-label 前缀随服务端渲染；JS 动态改的文案在这里注入。
 			if ( 'post' === $paddysun_post->post_type && '' === $paddysun_post->post_password ) {
+				/*
+				 * 随机换一篇：WP 7.2+ 且核心随机重定向开启时走核心 /?random
+				 * 查询形态（Random base 可在固定链接设置改名，不用路径形态），
+				 * 语义由 paddysun_ns_random_semantics() 移植；否则空串 → JS
+				 * 走主题 REST 兜底（7.1，或站长经 wp_enable_random_content_redirect
+				 * 过滤器关闭核心随动）。 */
+				$paddysun_random_url = '';
+				if (
+					function_exists( 'wp_is_random_content_query' )
+					&& function_exists( 'wp_is_random_content_redirect_enabled' )
+					&& wp_is_random_content_redirect_enabled()
+				) {
+					$paddysun_random_url = esc_url_raw( home_url( '/?random' ) );
+				}
 				wp_enqueue_script(
 					'paddysun-engagement',
 					PADDYSUN_NS_URI . '/assets/js/engagement.js',
 					array(),
-					PADDYSUN_NS_VERSION,
+					paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/engagement.js' ),
 					true
 				);
 				wp_localize_script(
@@ -203,6 +245,7 @@ function paddysun_ns_assets() {
 					array(
 						'restLike'    => esc_url_raw( rest_url( 'paddysun/v1/like' ) ),
 						'restRandom'  => esc_url_raw( rest_url( 'paddysun/v1/random-post' ) ),
+						'randomUrl'   => $paddysun_random_url,
 						'postId'      => (int) $paddysun_post->ID,
 						'permalink'   => esc_url_raw( get_permalink( $paddysun_post ) ),
 						'title'       => wp_strip_all_tags( get_the_title( $paddysun_post ) ),
@@ -222,6 +265,40 @@ function paddysun_ns_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'paddysun_ns_assets' );
 
+/*
+------------------------------------------------------------
+ * 外链跳转确认（1.3.0）：前台全域点击委托（含列表页），整站开关在
+ * 「外观 → 互动与展示」。关闭时不加载脚本——href 从不重写，无 JS
+ * 与搜索引擎所见完全一致（渐进增强，不拦爬虫）。
+ * ---------------------------------------------------------- */
+function paddysun_ns_maybe_enqueue_link_confirm() {
+	$settings = paddysun_ns_interact_settings();
+	if ( empty( $settings['link_confirm'] ) ) {
+		return;
+	}
+	wp_enqueue_script(
+		'paddysun-link-confirm',
+		PADDYSUN_NS_URI . '/assets/js/link-confirm.js',
+		array(),
+		paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/link-confirm.js' ),
+		true
+	);
+	wp_localize_script(
+		'paddysun-link-confirm',
+		'PADDYSUN_LINKS',
+		array(
+			'linkConfirm'  => true,
+			'trustedHosts' => $settings['trusted_hosts'],
+			'title'        => __( '即将离开本站', 'paddysun-newsprint' ),
+			'desc'         => __( '你即将访问不属于本站的第三方网站，请注意保护个人信息。', 'paddysun-newsprint' ),
+			'go'           => __( '继续访问', 'paddysun-newsprint' ),
+			'cancel'       => __( '取消', 'paddysun-newsprint' ),
+			'close'        => __( '关闭', 'paddysun-newsprint' ),
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'paddysun_ns_maybe_enqueue_link_confirm', 20 );
+
 /**
  * 检测正文是否包含公式 / Mermaid / 代码块，按需加载对应渲染器。
  * 检测基于原始内容（KaTeX 在服务端尚未渲染，$...$ 原文仍在 HTML 中）。
@@ -240,7 +317,7 @@ function paddysun_ns_maybe_enqueue_rich_renderers( $content ) {
 			'paddysun-content-fold',
 			PADDYSUN_NS_URI . '/assets/js/content-fold.js',
 			array(),
-			PADDYSUN_NS_VERSION,
+			paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/content-fold.js' ),
 			true
 		);
 		wp_localize_script(
@@ -258,13 +335,13 @@ function paddysun_ns_maybe_enqueue_rich_renderers( $content ) {
 		wp_enqueue_style( 'paddysun-katex', PADDYSUN_NS_URI . '/assets/vendor/katex/katex.min.css', array(), $v );
 		wp_enqueue_script( 'paddysun-katex', PADDYSUN_NS_URI . '/assets/vendor/katex/katex.min.js', array(), $v, true );
 		wp_enqueue_script( 'paddysun-katex-auto', PADDYSUN_NS_URI . '/assets/vendor/katex/contrib/auto-render.min.js', array( 'paddysun-katex' ), $v, true );
-		wp_enqueue_script( 'paddysun-katex-init', PADDYSUN_NS_URI . '/assets/js/katex-init.js', array( 'paddysun-katex-auto' ), PADDYSUN_NS_VERSION, true );
+		wp_enqueue_script( 'paddysun-katex-init', PADDYSUN_NS_URI . '/assets/js/katex-init.js', array( 'paddysun-katex-auto' ), paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/katex-init.js' ), true );
 	}
 
 	if ( $has_mermaid ) {
 		$v = paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/vendor/mermaid/mermaid.min.js' );
 		wp_enqueue_script( 'paddysun-mermaid', PADDYSUN_NS_URI . '/assets/vendor/mermaid/mermaid.min.js', array(), $v, true );
-		wp_enqueue_script( 'paddysun-mermaid-init', PADDYSUN_NS_URI . '/assets/js/mermaid-init.js', array( 'paddysun-mermaid' ), PADDYSUN_NS_VERSION, true );
+		wp_enqueue_script( 'paddysun-mermaid-init', PADDYSUN_NS_URI . '/assets/js/mermaid-init.js', array( 'paddysun-mermaid' ), paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/mermaid-init.js' ), true );
 	}
 
 	// 代码高亮 + 一键复制：只要存在「非 mermaid」的 pre>code 就加载
@@ -274,13 +351,13 @@ function paddysun_ns_maybe_enqueue_rich_renderers( $content ) {
 	if ( $has_plain_code ) {
 		$v = paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/vendor/highlight/highlight.min.js' );
 		wp_enqueue_script( 'paddysun-highlight', PADDYSUN_NS_URI . '/assets/vendor/highlight/highlight.min.js', array(), $v, true );
-		wp_enqueue_script( 'paddysun-highlight-init', PADDYSUN_NS_URI . '/assets/js/highlight-init.js', array( 'paddysun-highlight' ), PADDYSUN_NS_VERSION, true );
+		wp_enqueue_script( 'paddysun-highlight-init', PADDYSUN_NS_URI . '/assets/js/highlight-init.js', array( 'paddysun-highlight' ), paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/highlight-init.js' ), true );
 		wp_enqueue_style( 'paddysun-highlight-css', PADDYSUN_NS_URI . '/assets/vendor/highlight/ascetic.min.css', array(), $v );
 		wp_enqueue_script(
 			'paddysun-code-copy',
 			PADDYSUN_NS_URI . '/assets/js/code-copy.js',
 			array(),
-			PADDYSUN_NS_VERSION,
+			paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/code-copy.js' ),
 			true
 		);
 		wp_localize_script(

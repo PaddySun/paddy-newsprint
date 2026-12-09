@@ -6,7 +6,7 @@ Author URI: https://www.paddysun.top/about-us
 Description: 报纸风格的极简中文博客块主题。首页全量移植 Broadside 报纸版面（报头三件套、三栏头条、本期要目），文章页保持 Typora Newsprint 阅读体验；英文内容采用 Broadside 字体方案（Source Serif 4 / Libre Caslon / Unifraktur）。全部模板区块化，色板/字体/间距由 theme.json 提供，站点编辑器所见即所得。内置 KaTeX、Mermaid、代码高亮按需加载与一键复制 Markdown。零外部请求。
 Version: 1.3.0
 Requires at least: 7.1
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -4301,4 +4301,192 @@ button.np-notice__close:focus-visible,
 .np-notice__close .wp-block-button__link:focus-visible {
     background: var(--np-accent);
     color: var(--np-paper);
+}
+
+/* ============================================================
+   图片放大镜（1.3.0）：块级图右下角放大镜按钮 + 原生 dialog 查看原图。
+   按钮由脚本注入——无 JS 零残留；桌面 hover 宿主现身（focus-within 同），
+   触屏常显；触控区 ≥44px；与折叠按钮（底部居中）分居两角。打印隐藏。
+   ============================================================ */
+.np-zoom-host {
+    position: relative;
+}
+.np-zoom-host--wrap {
+    display: inline-block;
+}
+.np-zoom-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--np-rule-faint);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--np-paper) 72%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: var(--np-ink-muted);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--np-motion-dur) var(--np-motion-ease), color var(--np-motion-dur) var(--np-motion-ease), border-color var(--np-motion-dur) var(--np-motion-ease);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .np-zoom-btn {
+        background: var(--np-paper);
+    }
+}
+.np-zoom-btn svg {
+    width: 20px;
+    height: 20px;
+}
+.np-fold-host:hover .np-zoom-btn,
+.np-fold-host:focus-within .np-zoom-btn,
+figure.np-zoom-host:hover .np-zoom-btn,
+figure.np-zoom-host:focus-within .np-zoom-btn,
+.np-zoom-host--wrap:hover .np-zoom-btn,
+.np-zoom-host--wrap:focus-within .np-zoom-btn {
+    opacity: 1;
+    pointer-events: auto;
+}
+@media (hover: none) {
+    .np-zoom-btn {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+dialog.np-zoom {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(92vw, 1200px);
+    height: min(90vh, 900px);
+    max-width: none;
+    max-height: none;
+    padding: 16px;
+    border: 1px solid var(--np-rule);
+    background: var(--np-paper);
+    color: var(--np-ink);
+}
+dialog.np-zoom::backdrop {
+    background: rgba(28, 26, 23, 0.55);
+}
+.np-zoom__frame {
+    flex: 1;
+    overflow: auto;
+    border: 1px solid var(--np-rule-faint);
+}
+.np-zoom__img {
+    display: block;
+    max-width: none; /* 原图尺寸，超出容器溢出滚动 */
+}
+.np-zoom__caption {
+    margin: 0;
+    font-family: var(--np-body);
+    font-size: var(--np-fs-caption);
+    color: var(--np-ink-muted);
+}
+.np-zoom__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--np-rule-faint);
+    border-radius: 3px;
+    background: var(--np-paper);
+    color: var(--np-ink-muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color var(--np-motion-dur) var(--np-motion-ease), border-color var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-zoom__close:hover,
+.np-zoom__close:focus-visible {
+    border-color: var(--np-accent);
+    color: var(--np-accent);
+}
+@media print {
+    .np-zoom-btn,
+    dialog.np-zoom {
+        display: none !important;
+    }
+}
+
+/* ============================================================
+   外链跳转确认（1.3.0）：站外链接点击弹页内确认（原生 dialog）。
+   不重写 href——无 JS 与爬虫直通；对话框由脚本注入，未交互零 DOM。
+   ============================================================ */
+dialog.np-link-confirm {
+    width: min(92vw, 480px);
+    padding: 24px;
+    border: 1px solid var(--np-rule);
+    background: var(--np-paper);
+    color: var(--np-ink);
+}
+dialog.np-link-confirm::backdrop {
+    background: rgba(28, 26, 23, 0.55);
+}
+.np-link-confirm__title {
+    margin: 0 0 8px;
+    font-family: var(--np-body);
+    font-size: var(--np-fs-prose);
+    letter-spacing: 0.06em;
+}
+.np-link-confirm__desc {
+    margin: 0 0 12px;
+    font-size: var(--np-fs-caption);
+    color: var(--np-ink-muted);
+}
+.np-link-confirm__url {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--np-rule-faint);
+    background: color-mix(in srgb, var(--np-paper-shade) 55%, transparent);
+    font-family: Consolas, monospace;
+    font-size: var(--np-fs-small);
+    overflow-wrap: anywhere;
+    color: var(--np-ink-soft);
+}
+.np-link-confirm__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.np-link-confirm__cancel,
+.np-link-confirm__go {
+    min-height: 44px;
+    padding: 7px 22px;
+    border: 1px solid var(--np-accent);
+    background: transparent;
+    color: var(--np-accent);
+    font-family: var(--np-body);
+    font-size: var(--np-fs-meta);
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--np-motion-dur) var(--np-motion-ease), color var(--np-motion-dur) var(--np-motion-ease);
+}
+.np-link-confirm__go {
+    background: var(--np-accent);
+    color: var(--np-paper);
+}
+.np-link-confirm__cancel:hover,
+.np-link-confirm__cancel:focus-visible {
+    background: var(--np-accent);
+    color: var(--np-paper);
+}
+.np-link-confirm__go:hover,
+.np-link-confirm__go:focus-visible {
+    filter: brightness(0.92);
+}
+@media print {
+    dialog.np-link-confirm {
+        display: none !important;
+    }
 }

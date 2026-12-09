@@ -194,6 +194,41 @@ function paddysun_ns_comments_pager() {
 
 /*
 ------------------------------------------------------------
+ * 3a. WP 7.2 核心 /random/ 随机端点语义移植（站长裁决 2026-12-09：
+ *     对接核心端点并移植主题语义；主题 REST 端点保留作 7.1 与站长
+ *     关闭核心随动时的兜底）。核心随机选择有几处未文档化行为（密码 /
+ *     置顶 / CPT / 排除），由本回调经官方扩展点显式钉住。注册处用
+ *     function_exists 守卫：7.1 无 wp_is_random_content_query() 自然
+ *     短路，无 WP 桩的单测/静态分析环境同样短路。
+ * ---------------------------------------------------------- */
+
+/**
+ * WP 7.2 核心 /random/ 随机选择语义移植：仅文章、跳过密码文、忽略置顶、
+ * 支持 ?np_exclude=<id> 排除当前篇（与主题 REST 端点同口径）。
+ *
+ * @param WP_Query $query 当前查询。
+ */
+function paddysun_ns_random_semantics( WP_Query $query ) {
+	if ( ! wp_is_random_content_query( $query ) ) {
+		return; // 首行守卫：该函数内部已限定主查询 + GET/HEAD，此处防误伤次级查询
+	}
+	if ( ! apply_filters( 'paddysun_ns_random_semantics', true ) ) {
+		return; // 站长可整体退回核心默认口径
+	}
+	$query->set( 'post_type', array( 'post' ) );
+	$query->set( 'has_password', false );
+	$query->set( 'ignore_sticky_posts', true );
+	$exclude = isset( $_GET['np_exclude'] ) ? sanitize_text_field( wp_unslash( $_GET['np_exclude'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 只读排除参数（公开退订链接同口径）：合法值消毒后使用，非法值直接忽略、核心随机口径照常。
+	if ( paddysun_ns_is_positive_decimal_id( $exclude ) ) {
+		$query->set( 'post__not_in', array( (int) $exclude ) );
+	}
+}
+if ( function_exists( 'wp_is_random_content_query' ) ) {
+	add_action( 'pre_get_posts', 'paddysun_ns_random_semantics' );
+}
+
+/*
+------------------------------------------------------------
  * 4. REST 端点
  * ---------------------------------------------------------- */
 
@@ -296,32 +331,80 @@ function paddysun_ns_rest_like( WP_REST_Request $request ) {
 /**
  * 随机已发布文章（排除当前篇）。每次请求结果不同，no-store；
  * 全站无可选文章时 404（客户端保持原状即可）。
+ *
+ * 两段式 offset 采样（issue #5 部分吸收）：弃 orderby=rand（全表扫描 +
+ * filesort，与核心 /random/ 同一审计结论），第一段取 found_posts 计数、
+ * 第二段按 wp_rand 偏移取一篇。全走 WP_Query（Polylang / WPML 等语言
+ * 过滤与 pre_get_posts 语义不破），不写裸 SQL、不新增表。
  */
 function paddysun_ns_rest_random_post( WP_REST_Request $request ) {
 	$exclude = absint( $request->get_param( 'exclude' ) );
 
-	$pick = function ( $not_in ) {
-		$q = new WP_Query(
+	$base   = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'has_password'        => false,
+		'ignore_sticky_posts' => true,
+		'posts_per_page'      => 1,
+		'fields'              => 'ids',
+	);
+	$not_in = $exclude ? array( $exclude ) : array();
+
+	// 第一段：候选总数（no_found_rows=false 才有 found_posts）
+	$count_query = new WP_Query(
+		array_merge(
+			$base,
 			array(
-				'post_type'           => 'post',
-				'post_status'         => 'publish',
-				'has_password'        => false,
-				'ignore_sticky_posts' => true,
-				'orderby'             => 'rand',
-				'posts_per_page'      => 1,
-				'fields'              => 'ids',
-				'post__not_in'        => $not_in,
-				'no_found_rows'       => true,
+				'no_found_rows' => false,
+				'post__not_in'  => $not_in,
+			)
+		)
+	);
+	$total       = (int) $count_query->found_posts;
+
+	$target = 0;
+	if ( $total > 0 ) {
+		// 第二段：随机偏移取一篇
+		$offset    = wp_rand( 0, $total - 1 );
+		$pick_args = array_merge(
+			$base,
+			array(
+				'no_found_rows' => true,
+				'post__not_in'  => $not_in,
+				'offset'        => $offset,
 			)
 		);
-		return empty( $q->posts ) ? 0 : (int) $q->posts[0];
-	};
-
-	$target = $pick( $exclude ? array( $exclude ) : array() );
-	if ( ! $target && $exclude ) {
-		// 全站只剩当前一篇时不排除，回到它自身（跳转无环：同为当前页）
-		$target = $pick( array() );
+		$pick      = new WP_Query( $pick_args );
+		if ( empty( $pick->posts ) && $offset > 0 ) {
+			// 删除竞态：偏移落在已被删除的尾部区间 → 钳位重试一次
+			$pick_args['offset'] = $offset - 1;
+			$pick                = new WP_Query( $pick_args );
+		}
+		if ( ! empty( $pick->posts ) ) {
+			$target = (int) $pick->posts[0];
+		}
 	}
+
+	if ( ! $target ) {
+		/*
+		 * 兜底最新一篇（同条件、不排除、date 降序）：候选计数为空 = 空站
+		 * 或全站仅剩当前一篇被排除（此时兜底即当前篇自身，跳转无环）；
+		 * 偏移双重竞态仍空时亦归此路，优雅降级优于 404。 */
+		$fallback = new WP_Query(
+			array_merge(
+				$base,
+				array(
+					'no_found_rows' => true,
+					'orderby'       => 'date',
+					'order'         => 'DESC',
+				)
+			)
+		);
+		if ( ! empty( $fallback->posts ) ) {
+			$target = (int) $fallback->posts[0];
+		}
+	}
+
 	if ( ! $target ) {
 		return new WP_Error( 'paddysun_not_found', __( '没有可选文章', 'paddysun-newsprint' ), array( 'status' => 404 ) );
 	}
