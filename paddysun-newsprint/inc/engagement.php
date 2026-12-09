@@ -340,7 +340,7 @@ function paddysun_ns_rest_like( WP_REST_Request $request ) {
 function paddysun_ns_rest_random_post( WP_REST_Request $request ) {
 	$exclude = absint( $request->get_param( 'exclude' ) );
 
-	$base = array(
+	$base   = array(
 		'post_type'           => 'post',
 		'post_status'         => 'publish',
 		'has_password'        => false,

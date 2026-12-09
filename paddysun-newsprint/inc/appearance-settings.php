@@ -15,9 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const PADDYSUN_NS_INTERACT_OPTION = 'paddysun_ns_interact';
-const PADDYSUN_NS_INTERACT_GROUP  = 'paddysun_ns_interact_group';
-const PADDYSUN_NS_INTERACT_SLUG   = 'paddysun-ns-interact';
+const PADDYSUN_NS_INTERACT_OPTION    = 'paddysun_ns_interact';
+const PADDYSUN_NS_INTERACT_GROUP     = 'paddysun_ns_interact_group';
+const PADDYSUN_NS_INTERACT_SLUG      = 'paddysun-ns-interact';
 const PADDYSUN_NS_INTERACT_HOSTS_MAX = 50; // 信任域名行数上限，防失控
 
 /**
@@ -27,8 +27,8 @@ const PADDYSUN_NS_INTERACT_HOSTS_MAX = 50; // 信任域名行数上限，防失�
  */
 function paddysun_ns_interact_defaults() {
 	return array(
-		'img_zoom'     => true,
-		'link_confirm' => true,
+		'img_zoom'      => true,
+		'link_confirm'  => true,
 		'trusted_hosts' => array(),
 	);
 }
@@ -76,7 +76,7 @@ function paddysun_ns_interact_clean_hosts( $value ) {
 		}
 		$seen[ $host ] = true;
 		$out[]         = $host;
-		if ( count( $out ) >= PADDYSUN_NS_INTERACT_HOSTS_MAX ) {
+		if ( PADDYSUN_NS_INTERACT_HOSTS_MAX <= count( $out ) ) {
 			break; // 行数封顶
 		}
 	}
@@ -125,7 +125,7 @@ function paddysun_ns_interact_sanitize( $input ) {
 	}
 	$input    = is_array( $input ) ? $input : array();
 	$settings = paddysun_ns_interact_normalize( $input, true );
-	if ( $settings !== paddysun_ns_interact_settings() ) {
+	if ( paddysun_ns_interact_settings() !== $settings ) {
 		// 有实质变化才推进单调内容戳记（llms-settings 同款，Last-Modified
 		// 验证器组成部分）：前台页面的脚本随开关增减，推进后边缘缓存与
 		// 浏览器旧页即时失效。
