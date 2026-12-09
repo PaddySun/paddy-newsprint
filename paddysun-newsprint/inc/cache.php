@@ -372,7 +372,8 @@ foreach ( array( 'created_term', 'edited_term', 'deleted_term' ) as $term_action
 
 add_action( 'comment_post', 'paddysun_ns_touch_content_stamp', 10 );
 add_action( 'edit_comment', 'paddysun_ns_touch_content_stamp', 10 );
-add_action( 'wp_set_comment_status', 'paddysun_ns_touch_content_stamp', 10, 2 );
+/* 戳记不取参：wp_set_comment_status 传两参，显式 accepted_args=0 静态分析口径一致（运行时行为不变）。 */
+add_action( 'wp_set_comment_status', 'paddysun_ns_touch_content_stamp', 10, 0 );
 
 // 导航菜单渲染进页面（nav-menus 区块），但 post_max 只认 post/page、save_post
 // 钩子也滤掉 nav_menu_item → 菜单保存不推进任何验证器原料，条件请求仍可 304
