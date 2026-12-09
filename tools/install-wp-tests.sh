@@ -3,7 +3,10 @@ set -euo pipefail
 
 WP_CORE_DIR="${WP_CORE_DIR:-/tmp/wordpress}"
 WP_TESTS_DIR="${WP_TESTS_DIR:-/tmp/wordpress-tests-lib}"
-WP_VERSION="${WP_VERSION:-6.7}"
+# 默认随主题 Tested up to 走（1.3.0 起 7.2）。无 svn 兜底分支引用
+# refs/heads/${WP_VERSION} 经 GitHub API 实测存在（tags/7.1、tags/7.2 不存在，
+# wordpress-develop 按 WP 版本开分支而非打标签），保持不变。
+WP_VERSION="${WP_VERSION:-7.2}"
 
 if [ ! -f "$WP_CORE_DIR/wp-load.php" ]; then
   rm -rf "$WP_CORE_DIR"

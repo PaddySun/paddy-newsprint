@@ -2248,3 +2248,83 @@ msgstr "Next"
 msgctxt "Comments pagination nav"
 msgid "评论分页"
 msgstr "Comments pagination"
+
+#: inc/appearance-settings.php
+msgid "互动与展示"
+msgstr "Interactions & Display"
+
+#: inc/appearance-settings.php
+msgid "前台阅读交互的整站开关。关闭对应开关后相关脚本不加载、行为回到纯静态（无 JS 时的形态）。"
+msgstr "Site-wide toggles for front-end reading interactions. Turning a switch off stops loading the related script and returns to the static behaviour (the no-JavaScript form)."
+
+#: inc/appearance-settings.php
+msgid "图片放大查看"
+msgstr "Image zoom"
+
+#: inc/appearance-settings.php
+msgid "开启正文图片放大镜"
+msgstr "Enable the image magnifier for post images"
+
+#: inc/appearance-settings.php
+msgid "块级图片右下角显示放大镜按钮，点击弹出页内对话框查看原图。行内小图（徽章、按钮图等）不启用。"
+msgstr "Shows a magnifier button at the lower-right corner of block-level images; clicking opens an in-page dialog to view the full-size image. Inline small images (badges, buttons and the like) are not affected."
+
+#: inc/appearance-settings.php
+msgid "外链跳转确认"
+msgstr "External link confirmation"
+
+#: inc/appearance-settings.php
+msgid "点击站外链接先弹确认"
+msgstr "Ask before leaving the site for external links"
+
+#: inc/appearance-settings.php
+msgid "确认框展示完整目标地址，「继续访问」才会离站。主题不重写任何链接，搜索引擎所见不变；无 JS 时直通。"
+msgstr "The confirmation shows the full destination URL; navigation happens only after \"Continue\". The theme never rewrites links, so what search engines see stays unchanged; without JavaScript links pass through directly."
+
+#: inc/appearance-settings.php
+msgid "信任域名"
+msgstr "Trusted domains"
+
+#: inc/appearance-settings.php
+msgid "外链确认的白名单，每行一个域名（仅限字母、数字、点、连字符），最多 50 行。支持后缀匹配：填 paddysun.top 即覆盖其全部子域。保存时空行剔除、重复行去重、非法行剔除。"
+msgstr "Whitelist for the external link confirmation, one host per line (letters, digits, dots and hyphens only), up to 50 lines. Suffix matching is supported: adding paddysun.top covers all of its subdomains. On save, empty lines are removed, duplicates are merged and invalid lines are dropped."
+
+#: inc/appearance-settings.php
+msgid "保存互动与展示设置"
+msgstr "Save interactions & display settings"
+
+#: functions.php
+msgid "放大查看图片"
+msgstr "View image larger"
+
+#: functions.php
+msgid "关闭"
+msgstr "Close"
+
+#: functions.php
+msgid "图片查看"
+msgstr "Image viewer"
+
+#: functions.php
+msgid "即将离开本站"
+msgstr "You are about to leave this site"
+
+#: functions.php
+msgid "你即将访问不属于本站的第三方网站，请注意保护个人信息。"
+msgstr "You are about to visit a third-party website outside this site. Please be careful with your personal information."
+
+#: functions.php
+msgid "继续访问"
+msgstr "Continue"
+
+#: functions.php
+msgid "取消"
+msgstr "Cancel"
+
+#: inc/markdown-support.php
+msgid "原文：%s"
+msgstr "Source: %s"
+
+#: inc/markdown-support.php
+msgid "简介：%s"
+msgstr "Excerpt: %s"

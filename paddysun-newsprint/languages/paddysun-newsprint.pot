@@ -2252,3 +2252,83 @@ msgstr ""
 msgctxt "Style variation name"
 msgid "素白（高对比印张）"
 msgstr ""
+
+#: inc/appearance-settings.php
+msgid "互动与展示"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "前台阅读交互的整站开关。关闭对应开关后相关脚本不加载、行为回到纯静态（无 JS 时的形态）。"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "图片放大查看"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "开启正文图片放大镜"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "块级图片右下角显示放大镜按钮，点击弹出页内对话框查看原图。行内小图（徽章、按钮图等）不启用。"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "外链跳转确认"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "点击站外链接先弹确认"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "确认框展示完整目标地址，「继续访问」才会离站。主题不重写任何链接，搜索引擎所见不变；无 JS 时直通。"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "信任域名"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "外链确认的白名单，每行一个域名（仅限字母、数字、点、连字符），最多 50 行。支持后缀匹配：填 paddysun.top 即覆盖其全部子域。保存时空行剔除、重复行去重、非法行剔除。"
+msgstr ""
+
+#: inc/appearance-settings.php
+msgid "保存互动与展示设置"
+msgstr ""
+
+#: functions.php
+msgid "放大查看图片"
+msgstr ""
+
+#: functions.php
+msgid "关闭"
+msgstr ""
+
+#: functions.php
+msgid "图片查看"
+msgstr ""
+
+#: functions.php
+msgid "即将离开本站"
+msgstr ""
+
+#: functions.php
+msgid "你即将访问不属于本站的第三方网站，请注意保护个人信息。"
+msgstr ""
+
+#: functions.php
+msgid "继续访问"
+msgstr ""
+
+#: functions.php
+msgid "取消"
+msgstr ""
+
+#: inc/markdown-support.php
+msgid "原文：%s"
+msgstr ""
+
+#: inc/markdown-support.php
+msgid "简介：%s"
+msgstr ""
