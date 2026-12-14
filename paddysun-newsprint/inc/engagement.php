@@ -196,15 +196,18 @@ function paddysun_ns_comments_pager() {
 ------------------------------------------------------------
  * 3a. WP 7.2 核心 /random/ 随机端点语义移植（站长裁决 2026-12-09：
  *     对接核心端点并移植主题语义；主题 REST 端点保留作 7.1 与站长
- *     关闭核心随动时的兜底）。核心随机选择有几处未文档化行为（密码 /
- *     置顶 / CPT / 排除），由本回调经官方扩展点显式钉住。注册处用
+ *     关闭核心随动时的兜底）。核心默认口径已是「仅无密码已发布文、忽略
+ *     置顶」（wp_random_content_pre_get_posts()），本回调只补 ?np_exclude
+ *     排除当前篇；不改写 post_type，以免连带改写核心 /random/{文章类型}/
+ *     归档随机端点。注册处用
  *     function_exists 守卫：7.1 无 wp_is_random_content_query() 自然
  *     短路，无 WP 桩的单测/静态分析环境同样短路。
  * ---------------------------------------------------------- */
 
 /**
- * WP 7.2 核心 /random/ 随机选择语义移植：仅文章、跳过密码文、忽略置顶、
- * 支持 ?np_exclude=<id> 排除当前篇（与主题 REST 端点同口径）。
+ * WP 7.2 核心 /random/ 随机选择语义移植：不改写文章类型（/?random 默认即
+ * 文章）、跳过密码文、忽略置顶、支持 ?np_exclude=<id> 排除当前篇（与主题
+ * REST 端点同口径）。
  *
  * @param WP_Query $query 当前查询。
  */
@@ -215,12 +218,18 @@ function paddysun_ns_random_semantics( WP_Query $query ) {
 	if ( ! apply_filters( 'paddysun_ns_random_semantics', true ) ) {
 		return; // 站长可整体退回核心默认口径
 	}
-	$query->set( 'post_type', array( 'post' ) );
 	$query->set( 'has_password', false );
 	$query->set( 'ignore_sticky_posts', true );
 	$exclude = isset( $_GET['np_exclude'] ) ? sanitize_text_field( wp_unslash( $_GET['np_exclude'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 只读排除参数（公开退订链接同口径）：合法值消毒后使用，非法值直接忽略、核心随机口径照常。
 	if ( paddysun_ns_is_positive_decimal_id( $exclude ) ) {
-		$query->set( 'post__not_in', array( (int) $exclude ) );
+		/*
+		 * 全站可选文章仅当前一篇时不排除：核心随机查询落空会 404，而主题 REST
+		 * 兜底对同一情形是回退自身（跳转无环）——两条路径保持同一契约。
+		 */
+		$counts = wp_count_posts( 'post' );
+		if ( ! $counts || (int) $counts->publish > 1 ) {
+			$query->set( 'post__not_in', array( (int) $exclude ) );
+		}
 	}
 }
 if ( function_exists( 'wp_is_random_content_query' ) ) {

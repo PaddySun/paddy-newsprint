@@ -114,14 +114,14 @@ np_assert_same( 'formula with lead text keeps shape', "先导语：\n\$\$\nx^2 +
 
 /* ---- 3. 导出 MD 头部（C3） ---- */
 
-// 3a 无摘要：取正文词组（stub 口径），换行压平
+// 3a 无摘要：不输出简介行（简介即摘要字段，站长口径 2026-12-10）
 $GLOBALS['np_stub_posts'][7] = array(
 	'post_excerpt' => '',
 	'post_content' => '<p>hello world line two</p>',
 );
 np_assert_same(
-	'header uses trimmed content when no excerpt',
-	"> 原文：https://example.org/archives/7\n> 简介：hello world line two\n\n",
+	'header omits intro line when no excerpt',
+	"> 原文：https://example.org/archives/7\n\n",
 	paddysun_ns_export_header_markdown( array( 'ID' => 7, 'post_content' => '<p>hello world line two</p>' ) )
 );
 
@@ -147,7 +147,18 @@ np_assert_same(
 	paddysun_ns_export_header_markdown( array( 'ID' => 9, 'post_excerpt' => "line one\nline two", 'post_content' => '<p>hello</p>' ) )
 );
 
-// 3d 非文章输入：空串
+// 3d 摘要仅空白：等同没有摘要，不输出简介行
+$GLOBALS['np_stub_posts'][10] = array(
+	'post_excerpt' => " \n\t",
+	'post_content' => '<p>hello</p>',
+);
+np_assert_same(
+	'header omits intro line when excerpt is whitespace only',
+	"> 原文：https://example.org/archives/10\n\n",
+	paddysun_ns_export_header_markdown( array( 'ID' => 10, 'post_excerpt' => " \n\t", 'post_content' => '<p>hello</p>' ) )
+);
+
+// 3e 非文章输入：空串
 np_assert_same( 'header returns empty for invalid input', '', paddysun_ns_export_header_markdown( 'not-a-post' ) );
 
 fwrite( STDOUT, "OK (html-to-markdown roundtrip & export header)\n" );

@@ -108,16 +108,27 @@ final class HtmlToMarkdownRoundtripTest extends TestCase {
 		);
 	}
 
-	public function test_export_header_falls_back_to_content_and_flattens_newlines(): void {
+	public function test_export_header_omits_intro_line_when_no_excerpt(): void {
 		$GLOBALS['np_stub_posts'][7] = array(
 			'post_excerpt' => '',
 			'post_content' => '<p>hello world line two</p>',
 		);
 		$this->assertSame(
-			"> 原文：https://example.org/archives/7\n> 简介：hello world line two\n\n",
+			"> 原文：https://example.org/archives/7\n\n",
 			paddysun_ns_export_header_markdown( array( 'ID' => 7, 'post_content' => '<p>hello world line two</p>' ) )
 		);
 
+		$GLOBALS['np_stub_posts'][10] = array(
+			'post_excerpt' => " \n\t",
+			'post_content' => '<p>hello</p>',
+		);
+		$this->assertSame(
+			"> 原文：https://example.org/archives/10\n\n",
+			paddysun_ns_export_header_markdown( array( 'ID' => 10, 'post_excerpt' => " \n\t", 'post_content' => '<p>hello</p>' ) )
+		);
+	}
+
+	public function test_export_header_flattens_newlines_in_excerpt(): void {
 		$GLOBALS['np_stub_posts'][9] = array(
 			'post_excerpt' => "line one\nline two",
 			'post_content' => '<p>hello</p>',

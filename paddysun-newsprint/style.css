@@ -1819,7 +1819,7 @@ a.np-icon-link {
    占位 ↔ 广告 ↔ 清理回占位三态零跳动；占位图 object-fit: cover——框内自动
    拉伸铺满，超出比例裁切（站长验收口径 2026-09-19）。
    「整块不输出」是站长显式选择的失效语义（允许收起）。
-   首页 0 JS 基线：占位态零脚本，仅在首页槽位填码后引入清理脚本（README 如实写）。 */
+   首页脚本基线：本模块占位态零脚本，仅在首页槽位填码后引入清理脚本（README 如实写）。 */
 .np-ad {
     box-sizing: border-box;
     aspect-ratio: var(--np-ad-ratio-m, 300 / 250);
@@ -4359,7 +4359,7 @@ figure.np-zoom-host:focus-within .np-zoom-btn,
         pointer-events: auto;
     }
 }
-dialog.np-zoom {
+dialog.np-zoom[open] {
     display: flex;
     flex-direction: column;
     gap: 10px;

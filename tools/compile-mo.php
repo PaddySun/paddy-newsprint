@@ -5,9 +5,12 @@
  * 用法：php tools/compile-mo.php <input.po> <output.mo>
  *
  * 支持：msgctxt / msgid / msgid_plural / msgstr / msgstr[N]、多行续行、
- * 标准转义（\n \t \r \" \\ \0）；注释行忽略。写盘后自校验：重新解析
- * 生成的 MO 与 PO 解析出的条目逐一比对（含 msgctxt 与复数形态），
- * 不一致 exit 1、一致输出 OK。
+ * 标准转义（\n \t \r \" \\ \0）；注释行忽略。条目边界按关键字判定：
+ * msgctxt 恒起始新条目，已有译文的条目再遇 msgid 也起始新条目——不依赖
+ * 空行分隔，与 gettext 自身解析器、WordPress POMO 读取器同一口径（上一条
+ * 缺空行时不会被并进同一条）。原始串表按键 strcmp 排序后写出。
+ * 写盘后自校验：重新解析生成的 MO，按键与 PO 条目逐一比对（含 msgctxt
+ * 与复数形态），并核对原始串表有序；不一致 exit 1、一致输出 OK。
  *
  * MO 布局（GNU gettext 小端格式，WordPress pomo 读取器兼容）：
  *   7×4B 头（magic 0x950412de、version、条数、S/T 表偏移、哈希表大小/偏移）
@@ -59,7 +62,6 @@ function np_po_unquote( $s ) {
 
 /** 解析 PO 文件为条目数组（含头部条目 msgid ""）。 */
 function np_po_parse( $path ) {
-	/* 空行是条目分隔符：不能 SKIP_EMPTY_LINES（否则全文件解析成一条） */
 	$lines   = file( $path, FILE_IGNORE_NEW_LINES );
 	$entries = array();
 	$cur     = null;
@@ -85,6 +87,14 @@ function np_po_parse( $path ) {
 		}
 		if ( preg_match( '/^(msgctxt|msgid_plural|msgid|msgstr(?:\[(\d+)\])?)\s+(.*)$/', $line, $m ) ) {
 			$str = np_po_unquote( $m[3] );
+			$kw  = $m[1];
+			/*
+			 * 新条目：msgctxt 恒起始；当前条目已有译文时再遇 msgid 同样起始
+			 * （规范 PO 会在条目间留空行，但边界不依赖它）。
+			 */
+			if ( null !== $cur && ( 'msgctxt' === $kw || ( 'msgid' === $kw && 0 === strpos( (string) $state, 'str' ) ) ) ) {
+				$push();
+			}
 			if ( null === $cur ) {
 				$cur = array(
 					'context'      => '',
@@ -93,7 +103,6 @@ function np_po_parse( $path ) {
 					'translations' => array(),
 				);
 			}
-			$kw = $m[1];
 			if ( 'msgctxt' === $kw ) {
 				$cur['context'] = $str;
 				$state          = 'ctx';
@@ -129,18 +138,28 @@ function np_po_parse( $path ) {
 	return $entries;
 }
 
-/** 编译条目数组为 MO 二进制（小端）。 */
+/** 条目在 MO 原始串表中的键：msgctxt\x04msgid[\0msgid_plural]（头条目为空串）。 */
+function np_mo_key( array $e ) {
+	$id = ( '' !== $e['context'] ? $e['context'] . "\x04" : '' ) . $e['id'];
+	if ( null !== $e['plural'] && '' !== $e['id'] ) {
+		$id .= "\0" . $e['plural'];
+	}
+	return $id;
+}
+
+/** 键的可读形态（报错用）。 */
+function np_mo_key_display( $key ) {
+	return str_replace( array( "\x04", "\0", "\n" ), array( '<EOT>', '<NUL>', '\n' ), $key );
+}
+
+/** 编译条目数组为 MO 二进制（小端）。条目顺序即原始串表顺序。 */
 function np_mo_compile( array $entries ) {
 	$count = count( $entries );
 	$ids   = array();
 	$strs  = array();
 	foreach ( $entries as $e ) {
-		$id = ( '' !== $e['context'] ? $e['context'] . "\x04" : '' ) . $e['id'];
-		if ( null !== $e['plural'] && '' !== $e['id'] ) {
-			$id .= "\0" . $e['plural'];
-		}
+		$ids[] = np_mo_key( $e );
 		ksort( $e['translations'] );
-		$ids[]  = $id;
 		$strs[] = implode( "\0", $e['translations'] );
 	}
 
@@ -209,29 +228,52 @@ if ( ! $po_entries ) {
 	exit( 1 );
 }
 
+/* 重复键拒绝：同一原文出现两次，运行时后者会覆盖前者。 */
+$keys = array_map( 'np_mo_key', $po_entries );
+$seen = array();
+foreach ( $keys as $i => $key ) {
+	if ( array_key_exists( $key, $seen ) ) {
+		fwrite( STDERR, 'FAIL: duplicate entry #' . $i . ': ' . np_mo_key_display( $key ) . "\n" );
+		exit( 1 );
+	}
+	$seen[ $key ] = true;
+}
+
+/* 原始串表按键排序（MO 规范要求有序；strcmp 字节序，与 msgfmt 一致）。 */
+array_multisort( $keys, SORT_STRING, $po_entries );
+
 $mo_bytes = np_mo_compile( $po_entries );
 if ( false === file_put_contents( $mo_path, $mo_bytes ) ) {
 	fwrite( STDERR, "FAIL: cannot write {$mo_path}\n" );
 	exit( 1 );
 }
 
-/* ---- 自校验：重解析 MO 与 PO 条目逐一比对 ---- */
+/* ---- 自校验：重解析 MO，按键与 PO 条目逐一比对，并核对原始串表有序 ---- */
 $roundtrip = np_mo_parse( file_get_contents( $mo_path ) );
 if ( null === $roundtrip || count( $roundtrip ) !== count( $po_entries ) ) {
 	fwrite( STDERR, "FAIL: MO roundtrip count mismatch\n" );
 	exit( 1 );
 }
-foreach ( $po_entries as $i => $e ) {
-	$m = $roundtrip[ $i ];
-	if ( $m['context'] !== $e['context'] || $m['id'] !== $e['id'] || $m['plural'] !== $e['plural'] ) {
+
+$expected = array();
+foreach ( $po_entries as $e ) {
+	ksort( $e['translations'] );
+	$expected[ np_mo_key( $e ) ] = array_values( $e['translations'] );
+}
+$prev = null;
+foreach ( $roundtrip as $i => $m ) {
+	$key = np_mo_key( $m );
+	if ( null !== $prev && strcmp( $prev, $key ) > 0 ) {
+		fwrite( STDERR, "FAIL: original table out of order at entry {$i}\n" );
+		exit( 1 );
+	}
+	$prev = $key;
+	if ( ! array_key_exists( $key, $expected ) ) {
 		fwrite( STDERR, "FAIL: entry {$i} key mismatch\n" );
 		exit( 1 );
 	}
-	$mt = $m['translations'];
-	ksort( $mt );
-	$et = $e['translations'];
-	ksort( $et );
-	if ( array_values( $mt ) !== array_values( $et ) ) {
+	ksort( $m['translations'] );
+	if ( array_values( $m['translations'] ) !== $expected[ $key ] ) {
 		fwrite( STDERR, "FAIL: entry {$i} translation mismatch\n" );
 		exit( 1 );
 	}

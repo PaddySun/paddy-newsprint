@@ -32,7 +32,7 @@
 			var t = TRUSTED[i];
 			if (host === t) return true;
 			// 后缀匹配：host 是信任域的子域（含信任域自身的 www 形态）
-			if (host.slice(0, t.length + 1) === t + '.') return true;
+			if (host.slice(-(t.length + 1)) === '.' + t) return true; // host 以 .信任域 结尾
 		}
 		return false;
 	}
@@ -43,8 +43,8 @@
 		if (!here) return true;
 		if (host === here) return true;
 		// 双向子域：host 是当前的子域，或当前是 host 的子域
-		if (host.slice(0, here.length + 1) === here + '.') return true;
-		if (here.slice(0, host.length + 1) === host + '.') return true;
+		if (host.slice(-(here.length + 1)) === '.' + here) return true; // host 是当前站的子域
+		if (here.slice(-(host.length + 1)) === '.' + host) return true; // 当前站是 host 的子域
 		return false;
 	}
 

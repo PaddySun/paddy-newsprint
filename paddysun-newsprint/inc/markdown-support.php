@@ -169,41 +169,40 @@ function paddysun_ns_rest_markdown( WP_REST_Request $request ) {
 }
 
 /**
- * 导出 Markdown 头部（引用块）：原文链接 + 简介。
+ * 导出 Markdown 头部（引用块）：原文链接 + 简介（仅摘要字段）。
  *
  * 仅 REST 导出组装处使用；/llms-full.txt 同链路的共享生产者
  * paddysun_ns_get_markdown() 不经过本函数，其输出字节不变。
- * 摘要口径：有摘要字段取核心摘要，否则沿本文件既有先例取正文前
- * 100 词/词组；摘要内换行压平为空格（引用块单行形态）。
+ * 摘要口径：简介即文章的摘要字段，未设摘要时不输出简介行；
+ * 摘要内换行压平为空格（引用块单行形态）。
  *
  * @param WP_Post|array $post 文章对象；数组形态（键同 WP_Post 字段）供测试桩。
- * @return string 形如 "> 原文：…\n> 简介：…\n\n" 的头部；无法取得文章时空串。
+ * @return string 有摘要时形如 "> 原文：…\n> 简介：…\n\n"，无摘要时形如
+ *               "> 原文：…\n\n"；无法取得文章时空串。
  */
 function paddysun_ns_export_header_markdown( $post ) {
-	$content = '';
 	if ( $post instanceof WP_Post ) {
 		$post_id = (int) $post->ID;
-		$content = (string) $post->post_content;
 	} elseif ( is_array( $post ) && isset( $post['ID'] ) ) {
 		$post_id = (int) $post['ID'];
-		$content = (string) ( $post['post_content'] ?? '' );
 	} else {
 		return '';
 	}
 
-	if ( has_excerpt( $post_id ) ) {
-		$excerpt = get_the_excerpt( $post_id );
-	} else {
-		$excerpt = wp_trim_words( wp_strip_all_tags( $content ), 100, '…' );
-	}
-	$excerpt = preg_replace( '/\s*\r?\n\s*/', ' ', (string) $excerpt );
-
 	/* translators: %s: 文章固定链接。导出 Markdown 头部的原文行。 */
 	$source_line = sprintf( __( '原文：%s', 'paddysun-newsprint' ), (string) get_permalink( $post_id ) );
-	/* translators: %s: 文章摘要。导出 Markdown 头部的简介行。 */
-	$excerpt_line = sprintf( __( '简介：%s', 'paddysun-newsprint' ), $excerpt );
+	$out         = '> ' . $source_line . "\n";
 
-	return '> ' . $source_line . "\n> " . $excerpt_line . "\n\n";
+	if ( has_excerpt( $post_id ) ) {
+		$excerpt = trim( (string) preg_replace( '/\s*\r?\n\s*/', ' ', (string) get_the_excerpt( $post_id ) ) );
+		if ( '' !== $excerpt ) {
+			/* translators: %s: 文章摘要。导出 Markdown 头部的简介行。 */
+			$excerpt_line = sprintf( __( '简介：%s', 'paddysun-newsprint' ), $excerpt );
+			$out         .= '> ' . $excerpt_line . "\n";
+		}
+	}
+
+	return $out . "\n";
 }
 
 /**

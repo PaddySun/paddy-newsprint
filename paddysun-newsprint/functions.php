@@ -188,7 +188,7 @@ function paddysun_ns_assets() {
 			}
 
 			// 图片放大镜（1.3.0）：公开单篇正文含 <img> 时加载（条件形态照
-			// img-fallback：显式排除首页守住 0 JS 基线）；开关在「外观 →
+			// img-fallback：显式排除首页，本模块不向首页加载脚本）；开关在「外观 →
 			// 互动与展示」，关闭时脚本不加载。
 			if (
 				! is_front_page()

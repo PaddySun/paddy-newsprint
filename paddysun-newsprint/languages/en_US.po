@@ -2160,6 +2160,7 @@ msgstr "Notice dialog"
 msgctxt "Style variation name"
 msgid "素白（高对比印张）"
 msgstr "Plain white (high-contrast print)"
+
 #: inc/engagement.php
 msgid "点赞本文"
 msgstr "Like this article"

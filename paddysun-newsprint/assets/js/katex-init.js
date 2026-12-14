@@ -77,7 +77,10 @@
 				} else if (BLOCK_TAGS[tag] || SKIP_TAGS[tag] || isSkipped(cur)) {
 					break; // 块级边界 / 不应进入的容器：止步
 				} else {
-					// 行内元素：取其内部文本与 br（合并期间不动它的结构）
+					// 行内元素：取其内部文本与 br（合并期间不动它的结构）；含媒体 / 控件则止步不合并
+					if ( cur.matches( 'img, picture, svg, video, audio, iframe, object, embed, canvas, button, input, select, textarea' ) || cur.querySelector( 'img, picture, svg, video, audio, iframe, object, embed, canvas, button, input, select, textarea' ) ) {
+						break;
+					}
 					text += cur.textContent;
 					last = cur;
 					if (text.indexOf(close) !== -1) {
@@ -115,8 +118,13 @@
 			if (start < 0) continue;
 			var range = consumeRange(textNode, found.close);
 			if (!range || !range.closed) continue; // 同段无闭合：原样保留
+			// 可选守卫：公式体（开定界符之后到闭合定界符之前）含中日韩文字或全角 ＄ 时，按字面美元符
+			// 处理、不合并（如「价格 $$5<br>折扣 $$6」）；闭合定界符之后的正文不参与判断。
+			var np_body = textNode.data.slice(start + found.opener.length)
+				+ range.text.slice(0, range.text.indexOf(found.close));
+			if (/[\u3400-\u9fff\uf900-\ufaff\uff04-\uffe6]/.test(np_body)) continue;
 			var merged = document.createTextNode(
-				textNode.data.slice(0, start + found.opener.length) + range.text
+				textNode.data + range.text // 修复：开定界符之后、首个 <br> 之前的公式文本并入合并结果（原实现丢了这一段）
 			);
 			textNode.parentNode.insertBefore(merged, textNode);
 			var kill = textNode;
