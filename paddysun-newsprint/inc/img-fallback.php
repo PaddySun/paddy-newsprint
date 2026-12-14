@@ -7,7 +7,7 @@
  *
  * 行为约定：
  *  - 每个失败媒体随机选取一项，页面内保持稳定；提示只显示作品名。
- *  - 仅覆盖文章／页面正文图片及带 src 的视频；首页保持 0 JS。Logo、功能图标、
+ *  - 仅覆盖文章／页面正文图片及带 src 的视频；首页不加载本脚本。Logo、功能图标、
  *    评论头像（data: URI）、88×31 按钮不在替换范围。
  *  - 正常图片与原链接不变；替换失败二次出错降级文字，不循环重试。
  *  - URL scheme 白名单：显式 http/https 或站点相对路径（协议相对 //host/…
@@ -113,7 +113,7 @@ function paddysun_ns_artwork_url_allowed( $url ) {
  *
  * 首页排除（R1-2）必须显式：is_front_page() 覆盖「文章列表」与
  * 「静态页」两种形态（show_on_front=page 时静态首页同样 is_singular()，
- * 且其正文可能含 <img>——不显式排除会破坏「首页 0 JS」基线）。
+ * 且其正文可能含 <img>——不显式排除会把本脚本带到首页）。
  */
 function paddysun_ns_maybe_enqueue_img_fallback() {
 	if ( ! is_singular() || is_feed() || is_front_page() ) {
@@ -134,7 +134,7 @@ function paddysun_ns_maybe_enqueue_img_fallback() {
 		'paddysun-img-fallback',
 		PADDYSUN_NS_URI . '/assets/js/img-fallback.js',
 		array(),
-		PADDYSUN_NS_VERSION,
+		paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/img-fallback.js' ),
 		true
 	);
 	wp_localize_script(

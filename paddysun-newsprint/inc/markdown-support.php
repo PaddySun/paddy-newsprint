@@ -145,6 +145,12 @@ function paddysun_ns_rest_markdown( WP_REST_Request $request ) {
 		$origin   = 'converted';
 	}
 
+	/*
+	导出头部（站长裁决 2026-12-09：引用块形态）只在此 REST 组装处前缀——
+	 * 共享生产者 paddysun_ns_get_markdown() 与 /llms-full.txt 输出字节
+	 * 保持不变。截断预算作用于最终字符串（含头部），行为自然。 */
+	$markdown = paddysun_ns_export_header_markdown( $post ) . $markdown;
+
 	$result = array(
 		'id'       => $post_id,
 		'title'    => get_the_title( $post ),
@@ -160,6 +166,43 @@ function paddysun_ns_rest_markdown( WP_REST_Request $request ) {
 	paddysun_ns_export_cache_header();
 
 	return $response;
+}
+
+/**
+ * 导出 Markdown 头部（引用块）：原文链接 + 简介（仅摘要字段）。
+ *
+ * 仅 REST 导出组装处使用；/llms-full.txt 同链路的共享生产者
+ * paddysun_ns_get_markdown() 不经过本函数，其输出字节不变。
+ * 摘要口径：简介即文章的摘要字段，未设摘要时不输出简介行；
+ * 摘要内换行压平为空格（引用块单行形态）。
+ *
+ * @param WP_Post|array $post 文章对象；数组形态（键同 WP_Post 字段）供测试桩。
+ * @return string 有摘要时形如 "> 原文：…\n> 简介：…\n\n"，无摘要时形如
+ *               "> 原文：…\n\n"；无法取得文章时空串。
+ */
+function paddysun_ns_export_header_markdown( $post ) {
+	if ( $post instanceof WP_Post ) {
+		$post_id = (int) $post->ID;
+	} elseif ( is_array( $post ) && isset( $post['ID'] ) ) {
+		$post_id = (int) $post['ID'];
+	} else {
+		return '';
+	}
+
+	/* translators: %s: 文章固定链接。导出 Markdown 头部的原文行。 */
+	$source_line = sprintf( __( '原文：%s', 'paddysun-newsprint' ), (string) get_permalink( $post_id ) );
+	$out         = '> ' . $source_line . "\n";
+
+	if ( has_excerpt( $post_id ) ) {
+		$excerpt = trim( (string) preg_replace( '/\s*\r?\n\s*/', ' ', (string) get_the_excerpt( $post_id ) ) );
+		if ( '' !== $excerpt ) {
+			/* translators: %s: 文章摘要。导出 Markdown 头部的简介行。 */
+			$excerpt_line = sprintf( __( '简介：%s', 'paddysun-newsprint' ), $excerpt );
+			$out         .= '> ' . $excerpt_line . "\n";
+		}
+	}
+
+	return $out . "\n";
 }
 
 /**

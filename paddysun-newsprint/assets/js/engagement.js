@@ -295,12 +295,20 @@
 		railUpdate();
 		positionRail();
 
-		// 随机换一篇：REST 取 permalink 整页跳转（无预取缓存，no-store 已在端点）
+		// 随机换一篇：7.2+ 且核心随机重定向开启时走核心 /?random 查询形态
+		// （Random base 可改名故不用路径形态；np_exclude 携带当前篇，语义由
+		// 服务端 paddysun_ns_random_semantics 移植）；randomUrl 为空（7.1 /
+		// 站长关闭核心随动）走主题 REST 取 permalink 整页跳转（无预取缓存，
+		// no-store 已在端点）。
 		var randomBtn = rail.querySelector('.np-rail__random');
 		if (randomBtn) {
 			randomBtn.addEventListener('click', function () {
 				if (randomBtn.classList.contains('is-busy')) return;
 				randomBtn.classList.add('is-busy');
+				if (CFG.randomUrl) {
+					window.location.assign(CFG.randomUrl + '&np_exclude=' + encodeURIComponent(CFG.postId || 0));
+					return;
+				}
 				var url = CFG.restRandom + (CFG.restRandom.indexOf('?') > -1 ? '&' : '?') + 'exclude=' + encodeURIComponent(CFG.postId || 0);
 				window.fetch(url, { credentials: 'same-origin' })
 					.then(function (res) {

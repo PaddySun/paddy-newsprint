@@ -1,5 +1,5 @@
 {
-	"$schema": "https://schemas.wp.org/wp/7.1/theme.json",
+	"$schema": "https://schemas.wp.org/wp/7.2/theme.json",
 	"version": 3,
 	"title": "素白（高对比印张）",
 	"settings": {

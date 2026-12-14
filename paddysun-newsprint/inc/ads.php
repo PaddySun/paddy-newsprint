@@ -26,7 +26,7 @@
  *  - 失效探测用广告联盟写入的状态属性（data-ad-status）与容器内脚本的
  *    error 事件判定，不读取、不硬编码任何联盟专有标识。
  *  - 不外溢：llms / REST Markdown / Feed / JSON-LD / <meta> 一律不读本 option。
- *  - 首页 0 JS 基线：出厂/占位态零脚本；仅当首页槽位填了代码才加载清理脚本。
+ *  - 首页脚本基线：本模块出厂/占位态不向首页加载脚本；仅当首页槽位填了代码才加载清理脚本。
  *
  * 设置页做法与 llms-settings.php 同一套路：add_theme_page + Settings API +
  * options.php 落库；「键缺失 = 本次没渲染 = 保留原值」（0.10.13 实测教训）。
@@ -513,7 +513,7 @@ function paddysun_ns_ad_slot( $key ) {
 
 /**
  * 失效清理/定位脚本：仅在需要的请求加载。
- * 首页只在首页槽位填码时引入（占位态保持 0 JS）；文章页在侧栏位启用或
+ * 首页只在首页槽位填码时引入（占位态本模块零脚本）；文章页在侧栏位启用或
  * 任一文章页槽位填码时引入（侧栏固定位需要定位脚本，文章页本就不在
  * 0 JS 承诺内）。
  */
@@ -535,7 +535,7 @@ function paddysun_ns_ads_maybe_enqueue() {
 		'paddysun-ad-slots',
 		PADDYSUN_NS_URI . '/assets/js/ad-slots.js',
 		array(),
-		PADDYSUN_NS_VERSION,
+		paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/ad-slots.js' ),
 		true
 	);
 	wp_localize_script(

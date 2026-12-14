@@ -361,7 +361,7 @@ function paddysun_ns_inject_toc( $content, $parsed_block, $block = null ) {
 			'paddysun-toc-float',
 			PADDYSUN_NS_URI . '/assets/js/toc-float.js',
 			array(),
-			PADDYSUN_NS_VERSION,
+			paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/toc-float.js' ),
 			true
 		);
 	}
@@ -777,7 +777,7 @@ function paddysun_ns_render_notice( $content, $parsed_block ) {
 		}
 		$content = $html->get_updated_html();
 	}
-	wp_enqueue_script( 'paddysun-notice', PADDYSUN_NS_URI . '/assets/js/notice.js', array(), PADDYSUN_NS_VERSION, true );
+	wp_enqueue_script( 'paddysun-notice', PADDYSUN_NS_URI . '/assets/js/notice.js', array(), paddysun_ns_file_ver( PADDYSUN_NS_DIR . '/assets/js/notice.js' ), true );
 	return $content;
 }
 add_filter( 'render_block_core/template-part', 'paddysun_ns_render_notice', 10, 2 );

@@ -26,9 +26,14 @@ jobs:
 
   wordpress-integration:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        wp: ['7.1', '7.2']
+        db: ['mysql:8.0', 'mariadb:10.11']
     services:
-      mysql:
-        image: mysql:8.0
+      db:
+        image: ${{ matrix.db }}
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: wordpress_test
@@ -37,7 +42,7 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-cmd="${{ matrix.db == 'mysql:8.0' && 'mysqladmin ping -h 127.0.0.1 -uroot -proot' || 'healthcheck.sh --connect --innodb_initialized' }}"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -52,6 +57,7 @@ jobs:
       - name: Install WordPress test suite
         run: bash tools/install-wp-tests.sh
         env:
+          WP_VERSION: ${{ matrix.wp }}
           WP_CORE_DIR: /tmp/wordpress
           WP_TESTS_DIR: /tmp/wordpress-tests-lib
       - name: Run integration tests

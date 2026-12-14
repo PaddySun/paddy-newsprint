@@ -2119,18 +2119,18 @@
     },
     {
       "path": "inc/block-hooks.php",
-      "bytes": 42954,
-      "sha256": "30c4ac0ffccd3591555af938df09863d3edae5d3ad8d629e2cb52d7ae5b1e206"
+      "bytes": 43047,
+      "sha256": "7722e2d08d86fdd9cc961048a4cb51844d201a154fc39f52098c2b1865f9e51f"
     },
     {
       "path": "inc/content-filters.php",
-      "bytes": 32007,
-      "sha256": "84fe41e5693dff6d8bc50078f1a44c7b92fb8c3a8f704870402dda8e039ff406"
+      "bytes": 35121,
+      "sha256": "396ef026d75e878fa8f9f76f8c23dcb3e5981e92a5236125c39cd4e75284c194"
     },
     {
       "path": "inc/engagement.php",
-      "bytes": 18236,
-      "sha256": "fd0a728f003331ef0b5b485d30b83e7db0dbdad9f1010aae0be8a141b3fa52e9"
+      "bytes": 21952,
+      "sha256": "b8664342aa073de68f99082df75a598527b0b13435539f0de09e4863cdf41145"
     },
     {
       "path": "parts/footer.html",
@@ -2149,8 +2149,8 @@
     },
     {
       "path": "readme.txt",
-      "bytes": 54817,
-      "sha256": "63a1c80854da27bed0cba0a64df362c02a4078531b1120931233b88e0afa1057"
+      "bytes": 60628,
+      "sha256": "7ebb6bef9623847826ac705de5b2d9e7f6c41f90c18d0f232691a56d0ead465f"
     },
     {
       "path": "screenshot.png",

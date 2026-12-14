@@ -432,7 +432,13 @@ function paddysun_ns_stash_footnote_def( array &$defs, $id, $text ) {
  * 定义标签不再被当作引用转成角标；早前版本误转产生的「块首角标 + 冒号」
  * 存量（定义文字游离、重复角标）在保存时还原为定义行后一并提取。
  *
- * @param string $content 斜杠转义的正文。
+ * 1.3.0 加固：存量修复与重编号的属性匹配不再依赖裸引号——保存管道（编辑器 /
+ * REST）交给本函数的是斜杠转义数据（属性引号写作反斜杠引号），导入与迁移脚本
+ * 给的是原始数据，两种都认；sup 的 class / data-fn、a 的 href / id 两种属性
+ * 顺序也都认。只还原被正文引用过的定义行：某 id 仅出现在定义行自身（未被
+ * 引用的书目条目）时保持原样，不被「提取后无引用即丢弃」。
+ *
+ * @param string $content 正文（保存管道的斜杠转义形态，或原始形态）。
  * @return string
  */
 function paddysun_ns_normalize_footnotes( $content ) {
@@ -441,11 +447,33 @@ function paddysun_ns_normalize_footnotes( $content ) {
 	/*
 	0) 存量修复：早前版本把定义行标签 [^id]: 误转成了角标，特征是
 		li/p 块内容以「角标 + 冒号」开头（正文引用后紧跟冒号的实际写作
-		极少出现在块首）。还原为字面定义行，交由下面的提取统一处理。 */
+		极少出现在块首）。还原为字面定义行，交由下面的提取统一处理。
+		匹配面放宽为属性通配、回调内先去斜杠再判定（见函数注释）；只还原
+		被正文引用过的定义行：先数清各 id 落在定义行上的次数，与全文
+		data-fn 总次数相减不足 1 的（仅定义行自身）保持原样。 */
+	$def_line    = '/(<(?:li|p)[^>]*>)(\s*)<sup\b([^>]*)>(\s*)<a\b([^>]*)>[^<]*<\/a>(\s*)<\/sup>(\s*):/s';
+	$on_def_line = array();
+	if ( preg_match_all( $def_line, $content, $dl ) ) {
+		foreach ( $dl[3] as $i => $sup_attrs ) {
+			$id = paddysun_ns_footnote_def_line_id( $sup_attrs, $dl[5][ $i ] );
+			if ( '' !== $id ) {
+				$on_def_line[ $id ] = isset( $on_def_line[ $id ] ) ? $on_def_line[ $id ] + 1 : 1;
+			}
+		}
+	}
+	$ref_total = array();
+	if ( preg_match_all( '/data-fn=\\\\?"([A-Za-z0-9_-]+)\\\\?"/', $content, $rm ) ) {
+		$ref_total = array_count_values( $rm[1] );
+	}
+
 	$content = preg_replace_callback(
-		'/(<(?:li|p)[^>]*>)(\s*)<sup class="fn" data-fn="([A-Za-z0-9_-]+)"><a href="#\3"[^>]*>[^<]*<\/a><\/sup>(\s*):/',
-		static function ( $m ) {
-			return $m[1] . $m[2] . '[^' . $m[3] . ']:' . $m[4];
+		$def_line,
+		static function ( $m ) use ( $on_def_line, $ref_total ) {
+			$id = paddysun_ns_footnote_def_line_id( $m[3], $m[5] );
+			if ( '' === $id || ( $ref_total[ $id ] - $on_def_line[ $id ] ) < 1 ) {
+				return $m[0];
+			}
+			return $m[1] . $m[2] . '[^' . $id . ']:' . $m[7];
 		},
 		$content
 	);
@@ -549,6 +577,26 @@ function paddysun_ns_normalize_footnotes( $content ) {
 }
 
 /**
+ * 「块首角标 + 冒号」定义行里的脚注 id：角标须带 fn 类与 data-fn，锚点 href
+ * 指向同名目标；属性顺序不限。入参是原始（可能带斜杠转义）的属性串。
+ *
+ * @param string $sup_attrs    <sup> 的属性串。
+ * @param string $anchor_attrs <a> 的属性串。
+ * @return string 脚注 id；不是这种形态的脚注角标时为空串。
+ */
+function paddysun_ns_footnote_def_line_id( $sup_attrs, $anchor_attrs ) {
+	$sup   = stripslashes( (string) $sup_attrs );
+	$attrs = stripslashes( (string) $anchor_attrs );
+	if ( false === strpos( $sup, 'fn' ) || ! preg_match( '/\bdata-fn="([A-Za-z0-9_-]+)"/', $sup, $dm ) ) {
+		return '';
+	}
+	if ( false === strpos( $attrs, 'href="#' . $dm[1] . '"' ) ) {
+		return '';
+	}
+	return $dm[1];
+}
+
+/**
  * 重编号正文脚注角标：按出现顺序为每个 data-fn 重新写序号锚文本，
  * 回链锚 id 只保留在每个脚注的首次出现（多处引用共用目标）。
  * 顺带把 0.5.0 存量的 `*` 锚文本升为序号。幂等。
@@ -563,10 +611,17 @@ function paddysun_ns_renumber_footnote_refs( $content ) {
 	$order  = array();
 	$counts = 0;
 	$out    = preg_replace_callback(
-		'/<sup\b([^>]*)>\s*<a href="#([^"]+)"([^>]*)>\s*(?:\*|\d+)\s*<\/a>\s*<\/sup>/',
+		'/<sup\b([^>]*)>\s*<a href=\\\\?"#([^"\\\\]+)\\\\?"([^>]*)>\s*(?:\*|\d+)\s*<\/a>\s*<\/sup>/',
 		static function ( $m ) use ( &$order, &$counts ) {
-			// 只处理脚注角标（sup 带 fn 类与 data-fn 属性，属性顺序两种形态都认）
-			if ( false === strpos( $m[1], 'fn' ) || ! preg_match( '/data-fn="([^"]+)"/', $m[1], $dm ) ) {
+			/*
+			 * 只处理脚注角标（sup 带 fn 类与 data-fn 属性）。属性串先去斜杠再判定：
+			 * 保存管道交给本函数的是斜杠转义数据（href 后的引号带反斜杠），按
+			 * 裸引号写的正则与 id 属性替换在其中永不匹配，重编号在编辑器保存时
+			 * 会整段落空。
+			 */
+			$sup  = stripslashes( $m[1] );
+			$rest = stripslashes( $m[3] );
+			if ( false === strpos( $sup, 'fn' ) || ! preg_match( '/data-fn="([^"]+)"/', $sup, $dm ) ) {
 				return $m[0];
 			}
 			$id = $dm[1]; // data-fn 为准（href 应与之相等）
@@ -586,13 +641,13 @@ function paddysun_ns_renumber_footnote_refs( $content ) {
 				$first_post = $np_fn_post_id;
 			}
 			if ( isset( $first[ $id ] ) ) {
-				$attrs = preg_replace( '/\s*id="[^"]*"/', '', $m[3] );
+				$attrs = preg_replace( '/\s*id="[^"]*"/', '', $rest );
 			} else {
 				$first[ $id ] = true;
-				if ( preg_match( '/\s*id="[^"]*"/', $m[3] ) ) {
-					$attrs = preg_replace( '/\s*id="[^"]*"/', ' id="' . esc_attr( $id ) . '-link"', $m[3] );
+				if ( preg_match( '/\s*id="[^"]*"/', $rest ) ) {
+					$attrs = preg_replace( '/\s*id="[^"]*"/', ' id="' . esc_attr( $id ) . '-link"', $rest );
 				} else {
-					$attrs = $m[3] . ' id="' . esc_attr( $id ) . '-link"';
+					$attrs = $rest . ' id="' . esc_attr( $id ) . '-link"';
 				}
 			}
 			return '<sup class="fn" data-fn="' . esc_attr( $id ) . '"><a href="#' . esc_attr( $id ) . '"' . $attrs . '>' . $num . '</a></sup>';
@@ -619,6 +674,10 @@ function paddysun_ns_footnote_order_stash( $set = null ) {
 /**
  * 保存后同步 footnotes meta：引用顺序 + 定义内容合并既有条目
  * （编辑器原生插入的脚注不受影响）。本次请求发生过转换或重编号时执行。
+ *
+ * 没有定义可写的引用不写空条目；一条可写的定义都没有时（如 WXR 导入
+ * 先插文章、后挂元数据）既有 meta 原样保留——空列表会让文末脚注区块
+ * 渲染成一列只有回链的空项。
  */
 function paddysun_ns_sync_footnotes_meta( $post_id, $post ) {
 	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
@@ -661,20 +720,27 @@ function paddysun_ns_sync_footnotes_meta( $post_id, $post ) {
 		if ( isset( $seen[ $id ] ) ) {
 			continue;
 		}
-		$seen[ $id ]   = true;
-		$entry_content = isset( $defs[ $id ] ) ? $defs[ $id ] : ( isset( $existing[ $id ]['content'] ) ? $existing[ $id ]['content'] : '' );
-		$list[]        = array(
+		$seen[ $id ] = true;
+		if ( isset( $defs[ $id ] ) && is_string( $defs[ $id ] ) && '' !== $defs[ $id ] ) {
+			$entry_content = $defs[ $id ];
+		} elseif ( isset( $existing[ $id ]['content'] ) && is_string( $existing[ $id ]['content'] ) && '' !== $existing[ $id ]['content'] ) {
+			$entry_content = $existing[ $id ]['content'];
+		} else {
+			continue; // 没有定义可写：不捏造空条目
+		}
+		$list[] = array(
 			'id'      => $id,
 			'content' => $entry_content,
 		);
 	}
 
-	if ( $list ) {
-		update_post_meta( $post_id, 'footnotes', wp_slash( wp_json_encode( $list ) ) );
-	} else {
-		delete_post_meta( $post_id, 'footnotes' );
+	if ( ! $list ) {
+		paddysun_ns_footnote_stash( array() );      // 消费即清空，防串写
+		paddysun_ns_footnote_order_stash( array() );
+		return;
 	}
-	paddysun_ns_footnote_stash( array() );      // 消费即清空，防串写
+	update_post_meta( $post_id, 'footnotes', wp_slash( wp_json_encode( $list ) ) );
+	paddysun_ns_footnote_stash( array() );
 	paddysun_ns_footnote_order_stash( array() );
 }
 add_action( 'save_post', 'paddysun_ns_sync_footnotes_meta', 20, 2 );

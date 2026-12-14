@@ -16,3 +16,5 @@ if ( ! function_exists( 'add_filter' ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/paddysun-newsprint/inc/engagement.php';
+require_once dirname( __DIR__ ) . '/paddysun-newsprint/inc/html-to-markdown.php';
+require_once dirname( __DIR__ ) . '/paddysun-newsprint/inc/markdown-support.php';

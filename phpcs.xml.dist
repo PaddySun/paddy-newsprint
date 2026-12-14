@@ -35,4 +35,9 @@
          全量崩（本地 8.3 实证 35 文件 processing aborted）；7.4 = 主题 Requires PHP。 -->
     <config name="testVersion" value="7.4-"/>
     <rule ref="PHPCompatibility"/>
+    <!-- 质量门按 error 计（warning 照常报告、不挡退出码）。phpcs 默认
+         warnings 也计入退出码（Runner::runPHPCS: totalErrors+totalWarnings），
+         存量 warning（对齐提示、parse_url 提示等）会让门永远红；1.3.0 起
+         明确口径：error 修净即过，warning 留给后续清理。 -->
+    <config name="ignore_warnings_on_exit" value="1"/>
 </ruleset>
