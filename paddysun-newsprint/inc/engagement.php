@@ -45,6 +45,59 @@ function paddysun_ns_is_valid_like_delta( $value ) {
 	return 1 === $value || -1 === $value || '1' === $value || '-1' === $value;
 }
 
+/**
+ * 点赞计数的显示文本（站长 2026-12-14 定的口径）：
+ * 0 不显示；1–999 原数；千以上缩写——万以下保留一位小数（1.1k）、万起取整（12k、
+ * 999k），百万 / 十亿同理（1.2m、12m）；取整进位跨档（999.6k）显示 1m。
+ * 前端 engagement.js 的 formatCount 是同一规则，改这里须同步改那边。
+ *
+ * @param int $count 计数。
+ * @return string 显示文本（空串 / 数字 / 带单位缩写）。
+ */
+function paddysun_ns_format_like_count( $count ) {
+	$count = (int) $count;
+	if ( $count < 1 ) {
+		return '';
+	}
+	if ( $count < 1000 ) {
+		return (string) $count;
+	}
+	if ( $count >= 1000000000 ) {
+		$value = $count / 1000000000;
+		$unit  = 'b';
+	} elseif ( $count >= 1000000 ) {
+		$value = $count / 1000000;
+		$unit  = 'm';
+	} else {
+		$value = $count / 1000;
+		$unit  = 'k';
+	}
+	if ( $value < 9.95 ) {
+		// 万以下：保留一位小数（.0 省略）；9.95 起走下面的取整档
+		$tenths = (int) round( $value * 10 + 0.000001 );
+		if ( $tenths >= 100 || 0 === $tenths % 10 ) {
+			return (string) intdiv( $tenths, 10 ) . $unit;
+		}
+		return (string) intdiv( $tenths, 10 ) . '.' . ( $tenths % 10 ) . $unit;
+	}
+	$out = (string) (int) round( $value );
+	if ( '1000' === $out && 'b' !== $unit ) {
+		return '1' . ( 'k' === $unit ? 'm' : 'b' ); // 取整进位跨档：999.6k → 1m
+	}
+	return $out . $unit;
+}
+
+/**
+ * 点赞钮里的计数元素：显示文本按 paddysun_ns_format_like_count()。计数排在
+ * 心形右侧（样式见 style.css），宽度不受心形约束，所以不挂任何字号档位类。
+ *
+ * @param int $count 计数。
+ * @return string span 元素。
+ */
+function paddysun_ns_like_count_html( $count ) {
+	return '<span class="np-engage__count">' . esc_html( paddysun_ns_format_like_count( $count ) ) . '</span>';
+}
+
 /*
 ------------------------------------------------------------
  * 1. 图标表（Phosphor Regular，MIT，见 resource-licenses.json）
@@ -94,7 +147,7 @@ function paddysun_ns_engage_buttons( $context = 'bar' ) {
 	$html  = '<div class="np-engage np-engage--' . esc_attr( $context ) . ' np-engage-boot" data-np-post="' . (int) $post_id . '">';
 	$html .= '<button type="button" class="np-engage__btn np-engage__like" data-np-count="' . (int) $count . '" aria-pressed="false" aria-label="' . esc_attr__( '点赞本文', 'paddysun-newsprint' ) . '">'
 		. paddysun_ns_icon( 'heart' )
-		. '<span class="np-engage__count">' . ( $count > 0 ? (int) $count : '' ) . '</span>'
+		. paddysun_ns_like_count_html( $count )
 		. '</button>';
 	$html .= '<button type="button" class="np-engage__btn np-engage__share" aria-label="' . esc_attr__( '分享本文', 'paddysun-newsprint' ) . '">'
 		. paddysun_ns_icon( 'share-network' )
@@ -129,7 +182,7 @@ function paddysun_ns_engage_rail() {
 	// 点赞/分享与署名行按钮同类（np-engage__like/__share），engagement.js 自动同源同步
 	$html .= '<button type="button" class="np-rail__btn np-rail__like np-engage__like" data-np-count="' . (int) $count . '" aria-pressed="false" aria-label="' . esc_attr__( '点赞本文', 'paddysun-newsprint' ) . '">'
 		. paddysun_ns_icon( 'heart' )
-		. '<span class="np-engage__count">' . ( $count > 0 ? (int) $count : '' ) . '</span>'
+		. paddysun_ns_like_count_html( $count )
 		. '</button>';
 	$html .= '<button type="button" class="np-rail__btn np-rail__share np-engage__share" aria-label="' . esc_attr__( '分享本文', 'paddysun-newsprint' ) . '">' . paddysun_ns_icon( 'share-network' ) . '</button>';
 	// 回到顶部：常驻占位（visibility 而非 display），现身不推移其他按钮

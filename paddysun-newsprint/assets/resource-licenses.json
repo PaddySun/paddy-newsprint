@@ -2129,8 +2129,8 @@
     },
     {
       "path": "inc/engagement.php",
-      "bytes": 21952,
-      "sha256": "b8664342aa073de68f99082df75a598527b0b13435539f0de09e4863cdf41145"
+      "bytes": 23698,
+      "sha256": "2c794397cc10d6d5f376d68ae87a67037bfb15323c544cd69118de987c724de0"
     },
     {
       "path": "parts/footer.html",
@@ -2149,8 +2149,8 @@
     },
     {
       "path": "readme.txt",
-      "bytes": 60628,
-      "sha256": "7ebb6bef9623847826ac705de5b2d9e7f6c41f90c18d0f232691a56d0ead465f"
+      "bytes": 61030,
+      "sha256": "3aa5f967762f7050577ea117ca7f9a8d657f321fe1d8d5defc03fe1a7d1176fd"
     },
     {
       "path": "screenshot.png",

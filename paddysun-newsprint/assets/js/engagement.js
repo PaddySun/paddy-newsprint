@@ -73,6 +73,35 @@
 		return ok;
 	}
 
+	/* 计数显示规则与 PHP paddysun_ns_format_like_count() 一致：0 不显示；1–999 原数；
+	   千以上缩写——万以下一位小数（1.1k）、万起取整（12k、999k），百万 / 十亿同理
+	   （1.2m、12m）。计数排在心形右侧（样式见 style.css），缩写免得按钮过宽。 */
+	function formatCount(n) {
+		n = Math.floor(Number(n) || 0);
+		if (n < 1) return '';
+		if (n < 1000) return String(n);
+		var value, unit;
+		if (n >= 1000000000) { value = n / 1000000000; unit = 'b'; }
+		else if (n >= 1000000) { value = n / 1000000; unit = 'm'; }
+		else { value = n / 1000; unit = 'k'; }
+		if (value < 9.95) {
+			// 万以下：保留一位小数（.0 省略）；9.95 起走下面的取整档
+			var tenths = Math.round(value * 10 + 0.000001);
+			if (tenths >= 100 || tenths % 10 === 0) return String(Math.floor(tenths / 10)) + unit;
+			return Math.floor(tenths / 10) + '.' + (tenths % 10) + unit;
+		}
+		var out = String(Math.round(value));
+		if (out === '1000' && unit !== 'b') return '1' + (unit === 'k' ? 'm' : 'b'); // 取整进位跨档：999.6k → 1m
+		return out + unit;
+	}
+
+	function renderCount(btn, count) {
+		btn.setAttribute('data-np-count', count);
+		var span = btn.querySelector('.np-engage__count');
+		if (!span) return;
+		span.textContent = formatCount(count);
+	}
+
 	var bootEls = document.querySelectorAll('.np-engage-boot');
 	for (var b = 0; b < bootEls.length; b++) {
 		bootEls[b].classList.add('np-engage--on');
@@ -110,10 +139,8 @@
 								storeSet('paddysun-likes', likedMap);
 							}
 							var count = typeof data.count === 'number' ? data.count : null;
-							for (var k = 0; k < likeBtns.length; k++) {
-								likeBtns[k].setAttribute('data-np-count', count);
-								var span = likeBtns[k].querySelector('.np-engage__count');
-								if (span) span.textContent = count > 0 ? count : '';
+							if (count !== null) {
+								for (var k = 0; k < likeBtns.length; k++) renderCount(likeBtns[k], count);
 							}
 							renderLike();
 						})
