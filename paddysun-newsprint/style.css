@@ -2601,6 +2601,7 @@ pre .hljs-comment, pre .hljs-quote {
     opacity: 0.55;
     pointer-events: none;
 }
+/* 点赞计数：显示文本见 paddysun_ns_format_like_count；0 时为空、整段隐藏 */
 .np-engage__count {
     font-family: var(--np-body);
     font-variant-numeric: tabular-nums;
@@ -2609,16 +2610,21 @@ pre .hljs-comment, pre .hljs-quote {
 .np-engage__count:empty {
     display: none;
 }
-/* 已赞：变红 + 同一线稿填充为实心（风格仍属 Regular 家族） */
+/* 已赞：变红 + 同一线稿填充为实心（风格仍属 Regular 家族）。填充规则须落在
+   path 上：图标基类与 path 自带 fill:none，写在 svg 上的 fill 压不过路径自己的
+   属性（此前已赞只有描边变色、心是空的）。悬浮栏点赞钮与署名行同源同步。 */
 .np-engage__btn.is-liked,
+.np-rail__like.is-liked,
 .np-clike.is-liked {
     color: var(--np-accent);
     border-color: var(--np-accent);
 }
-.np-engage__btn.is-liked .np-icon,
-.np-clike.is-liked .np-icon {
+.np-engage__btn.is-liked .np-icon path,
+.np-rail__like.is-liked .np-icon path,
+.np-clike.is-liked .np-icon path {
     fill: currentColor;
 }
+/* 已赞时计数随按钮一并变红（继承 color）——数字在心形旁，不再是实心里的纸色数字 */
 
 /* 署名行小按钮组（标题旁） */
 .np-engage--byline {
@@ -2626,11 +2632,25 @@ pre .hljs-comment, pre .hljs-quote {
     gap: 10px;
 }
 .np-engage--byline .np-engage__btn {
-    height: 26px;
-    padding: 0 9px;
+    height: 32px;
+    padding: 0 10px;
 }
-.np-engage--byline .np-engage__count {
-    font-size: 12.5px;
+/* 点赞钮 = 心形 + 右侧计数（站长 2026-12-18 在对照图里选定）。此前试过「计数
+   叠在心形里」：主题心形顶部有凹口、下半部收尖，要放下三位数心形得做到 24px
+   以上，站长手测「太大、与其他按钮不协调」。现在心形沿用图标基件的 14px，与
+   分享钮同大；计数与「复制 MD」同字号（--np-fs-micro）；千 / 百万以上缩写，
+   免得按钮过宽。按钮宽度随计数自适应：宽屏下工具组与署名信息同行、靠右锚定，
+   变宽只向左生长；窄屏下署名行折行、工具组独占一行左对齐，变宽向右生长
+   （最宽的 1000b 也只到 73px，320px 宽的屏放得下）。0 不出数字时与分享钮等宽。
+   悬浮栏点赞钮同理，见下方 .np-rail__like。 */
+.np-engage--byline .np-engage__like {
+    width: auto;
+    gap: 5px;
+}
+.np-engage--byline .np-engage__like .np-engage__count {
+    font-size: var(--np-fs-micro);
+    font-weight: 700;
+    letter-spacing: 0;
 }
 
 /* 悬浮快捷栏：右下角视口贴边（right 18 / bottom 24），与右侧悬浮目录/
@@ -2646,28 +2666,13 @@ pre .hljs-comment, pre .hljs-quote {
     z-index: 90;
     flex-direction: column;
     gap: 10px;
-    align-items: center;
+    align-items: flex-end;
     display: flex;
 }
 @media (max-width: 1399px) {
     .np-rail.np-engage-boot.np-engage--on {
         display: none;
     }
-}
-/* 栏内点赞：图标上、计数下（tabular-nums 小号），与署名行同源同步 */
-.np-rail__like {
-    flex-direction: column;
-    height: auto;
-    padding: 7px 0 5px;
-    gap: 2px;
-}
-.np-rail__like .np-icon {
-    width: 16px;
-    height: 16px;
-}
-.np-rail__like .np-engage__count {
-    font-size: 10.5px;
-    line-height: 1;
 }
 .np-rail__btn {
     display: inline-flex;
@@ -2695,6 +2700,21 @@ pre .hljs-comment, pre .hljs-quote {
 .np-rail__btn.is-busy {
     opacity: 0.55;
     pointer-events: none;
+}
+/* 栏内点赞：心形 + 右侧计数，与署名行同源同步（同一方案，计数放在心形旁）。
+   栏钮基件在其后才定义 display / width，故这里带两段类名压过它；栏内图标 18px
+   沿用栏钮基件，左右内边距 12px 让无计数时的宽度正好是 44px、与其他栏钮同大。
+   计数让这一颗变宽：整栏右对齐（见上），它只向左生长，右缘与其他栏钮、与
+   视口边距保持齐平。 */
+.np-rail__btn.np-rail__like {
+    width: auto;
+    padding: 0 12px;
+    gap: 5px;
+}
+.np-rail__like .np-engage__count {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
 }
 /* 回到顶部：滚深才现；常驻占位（visibility 而非 display），现身不推移
    其他按钮（站长 2026-12-07 口径）。 */
@@ -4307,6 +4327,8 @@ button.np-notice__close:focus-visible,
    图片放大镜（1.3.0）：块级图右下角放大镜按钮 + 原生 dialog 查看原图。
    按钮由脚本注入——无 JS 零残留；桌面 hover 宿主现身（focus-within 同），
    触屏常显；触控区 ≥44px；与折叠按钮（底部居中）分居两角。打印隐藏。
+   查看器（站长 2026-12-14）：打开即适窗——弹窗随图收缩（上限 92vw × 90vh），
+   小图不放大；双击缩放、放大后随鼠标平移、滚轮缩放，全部走舞台 transform。
    ============================================================ */
 .np-zoom-host {
     position: relative;
@@ -4362,11 +4384,13 @@ figure.np-zoom-host:focus-within .np-zoom-btn,
 dialog.np-zoom[open] {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    width: min(92vw, 1200px);
-    height: min(90vh, 900px);
-    max-width: none;
-    max-height: none;
+    box-sizing: border-box;
+    /* 随图自适应：宽高由取景框决定，上限见 max-。原生 dialog 的 UA 样式是
+       左右 / 上下贴 0，这里写 auto 会撑满整屏再被 max- 截断，必须 fit-content。 */
+    width: fit-content;
+    height: fit-content;
+    max-width: 92vw;
+    max-height: 90vh;
     padding: 16px;
     border: 1px solid var(--np-rule);
     background: var(--np-paper);
@@ -4375,25 +4399,57 @@ dialog.np-zoom[open] {
 dialog.np-zoom::backdrop {
     background: rgba(28, 26, 23, 0.55);
 }
+/* 取景框（视口）：尺寸由脚本按「适窗」设定——不超过原图像素，小图不放大，弹窗
+   因此贴着图并居中；放大 / 平移只作用于舞台的 transform。触屏拖拽由脚本接管，
+   touch-action 关掉浏览器手势。 */
 .np-zoom__frame {
-    flex: 1;
-    overflow: auto;
+    position: relative;
+    flex: none;
+    overflow: hidden;
     border: 1px solid var(--np-rule-faint);
+    background: var(--np-paper);
+    touch-action: none;
+    cursor: zoom-in;
+}
+.np-zoom__frame.is-zoomed {
+    cursor: zoom-out;
+}
+.np-zoom__stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
 }
 .np-zoom__img {
     display: block;
-    max-width: none; /* 原图尺寸，超出容器溢出滚动 */
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+/* 图下一行：图注居左、关闭钮居右——弹窗贴着图，钮浮在图上会压住右上角 */
+.np-zoom__foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px; /* 与 img-zoom.js 的 CLOSE_SPACE 同步 */
+    margin-top: 10px;
 }
 .np-zoom__caption {
+    flex: 1 1 0;
+    min-width: 0;
     margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis; /* 单行：取景框的高度计算据此固定；max-width 由脚本封到关闭钮左侧 */
     font-family: var(--np-body);
     font-size: var(--np-fs-caption);
     color: var(--np-ink-muted);
 }
 .np-zoom__close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
+    flex: none;
     width: 44px;
     height: 44px;
     padding: 0;

@@ -5,7 +5,8 @@
  * 配套：comments-fold.js / comments-form.js / engagement.js 均暴露重初始化
  * 函数，换页后对新区重跑（折叠 / 表单增强 / 评论点赞）；核心 Reply 由
  * WP 自带 MutationObserver 自动重绑，无须处理。
- * 地址用 pushState 保留（可分享、可前进后退）；popstate 同样走换页。
+ * 地址用 pushState 保留（可分享、可前进后退）；popstate 同样走换页——但仅当地址
+ * 去掉 hash 后真的变了（见下方 samePage）：页内锚点跳转也会抛 popstate。
  * 任何一步失败回退整页导航；无 JS 时分页链接就是普通导航（渐进增强）。
  */
 (function () {
@@ -18,6 +19,17 @@
 
 	var busy = false;
 	var pendingUrl = null;
+
+	/* 当前地址（含 hash）。popstate 不等于「在评论分页之间翻页」：页内锚点跳转
+	 * （脚注回链、目录、#respond……）同样会抛 popstate（Chrome 158 实测：真实点击、
+	 * location.hash 赋值、脚本 .click() 都会，先于 hashchange）。若一律换页，点一个
+	 * 脚注回链就会抓取整页、把评论区原地替换掉（写了一半的评论随之清空）并滚到评论
+	 * 区。所以只有地址去掉 hash 后有变化才是翻页；仅 hash 变化的交给浏览器自己滚。 */
+	var currentUrl = window.location.href;
+
+	function samePage(url) {
+		return url.split('#')[0] === currentUrl.split('#')[0];
+	}
 
 	function swapFrom(url, push) {
 		if (busy) {
@@ -46,6 +58,7 @@
 
 				if (push !== false) {
 					try { window.history.pushState({ npCommentsPage: true }, '', url); } catch (e) { /* 极端环境降级为普通地址栏不变 */ }
+					currentUrl = window.location.href; // 取浏览器解析后的绝对地址（分页链接可能是相对的）
 				}
 
 				/* 评论区内部重初始化（各自幂等；核心 Reply 由 MutationObserver 自愈） */
@@ -88,6 +101,10 @@
 	});
 
 	window.addEventListener('popstate', function () {
-		swapFrom(window.location.href, false);
+		var url = window.location.href;
+		var same = samePage(url);
+		currentUrl = url; // 无论换不换页，当前地址都以浏览器为准
+		if (same) return;
+		swapFrom(url, false);
 	});
 })();
