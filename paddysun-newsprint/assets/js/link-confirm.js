@@ -6,7 +6,7 @@
  * 协议：
  *  - 站内判定：host 与当前完全相等，或互为子域（host 以 .当前 结尾 /
  *    当前以 .host 结尾，覆盖 www / 裸域 / 子域双向）；信任清单条目支持
- *    后缀匹配（填 paddysun.top 即覆盖全部子域）。
+ *    后缀匹配（填 example.com 即覆盖全部子域）。
  *  - 放行：站内链接、# 纯锚点、mailto:/tel: 等非 http(s)、非左键、
  *    Ctrl/Cmd/Shift/Alt 组合点击、带 download 属性、已被其他脚本
  *    preventDefault 的点击。
