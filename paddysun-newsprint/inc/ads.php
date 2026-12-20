@@ -231,6 +231,7 @@ function paddysun_ns_ads_register_setting() {
 			'type'              => 'array',
 			'sanitize_callback' => 'paddysun_ns_ads_sanitize',
 			'default'           => paddysun_ns_ads_defaults(),
+			'show_in_rest'      => false,
 		)
 	);
 }

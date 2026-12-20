@@ -13,7 +13,7 @@
 
 ## 最新版本
 
-- **1.3.0**（未发布 · 代码预览，下载仍为下方 1.2.1）：文章互动层——点赞 / 分享 / 评论点赞 / 悬浮快捷栏 / 同版文章；评论回跳缓存修复（回跳带 `np_comment=1` 由 EdgeOne 强制回源，模板 `docs/edgeone-cache-rules-template.json`）；Last-Modified 纳入主题部署时间（部署即自失效）。
+- **1.3.0**（未发布 · 代码预览，下载仍为下方 1.2.1）：文章互动层——点赞 / 分享 / 评论点赞（纯图标，不显示计数） / 悬浮快捷栏 / 同版文章；评论回跳缓存修复（回跳带 `np_comment=1` 由 EdgeOne 强制回源，模板 `docs/edgeone-cache-rules-template.json`）；Last-Modified 纳入主题部署时间（部署即自失效）。
 - **1.2.1**（2026/12/05）：[国内下载 · cos.paddysun.top](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.2.1.zip) / [GitHub Releases](https://github.com/PaddySun/paddy-newsprint/releases)
 - 文件名 `paddy-newsprint-1.2.1.zip`，5,458,447 字节、242 个主题文件，SHA-256 `fdf71d930583315816f7f84bea1f411164dc49e1efa44048421f3e3eb5ab047e`
 - 校验：`certutil -hashfile paddy-newsprint-1.2.1.zip SHA256`（Windows）或 `sha256sum paddy-newsprint-1.2.1.zip`

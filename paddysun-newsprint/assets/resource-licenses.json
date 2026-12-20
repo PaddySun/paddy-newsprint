@@ -1,6 +1,6 @@
 {
   "schema": "paddy-newsprint-resource-license-manifest/v2",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "status": "PASS",
   "scope": "Actual resources, 75 identified dependency versions and original notices; exact font and icon sources verified; remaining specific rights-chain and distribution-route review explicitly recorded",
   "unresolved": [],
@@ -1191,7 +1191,6 @@
       "version": "0.5.2",
       "license": "MIT",
       "package_files": [
-        "assets/vendor/mermaid/mermaid.js",
         "assets/vendor/mermaid/mermaid.min.js"
       ],
       "notice_files": [
@@ -1207,7 +1206,6 @@
       "version": "0.1.0",
       "license": "MIT",
       "package_files": [
-        "assets/vendor/mermaid/mermaid.js",
         "assets/vendor/mermaid/mermaid.min.js"
       ],
       "notice_files": [
@@ -1223,7 +1221,6 @@
       "version": "0.2.0",
       "license": "MIT",
       "package_files": [
-        "assets/vendor/mermaid/mermaid.js",
         "assets/vendor/mermaid/mermaid.min.js"
       ],
       "notice_files": [
@@ -1239,7 +1236,6 @@
       "version": "0.2.1",
       "license": "MIT",
       "package_files": [
-        "assets/vendor/mermaid/mermaid.js",
         "assets/vendor/mermaid/mermaid.min.js"
       ],
       "notice_files": [
@@ -2108,19 +2104,14 @@
       "sha256": "b6fc1f7f1d96a48bc97176f3dcef959e364c5c17ba44167511de421500a86c6c"
     },
     {
-      "path": "assets/vendor/mermaid/mermaid.js",
-      "bytes": 8215977,
-      "sha256": "aae8040a1dc2c4ad6aaa66a5ddd92426081478cc209ddfe5a2f6b4832a05e9b1"
-    },
-    {
       "path": "assets/vendor/mermaid/mermaid.min.js",
       "bytes": 3566058,
       "sha256": "18327bef70d96fb505fe7287d9f6a7362ebf07ff6576ddfaffb1a06f3e1a2954"
     },
     {
       "path": "inc/block-hooks.php",
-      "bytes": 43047,
-      "sha256": "7722e2d08d86fdd9cc961048a4cb51844d201a154fc39f52098c2b1865f9e51f"
+      "bytes": 44191,
+      "sha256": "32dec6a2e41532a70f72caf6295559701b162812defe886cbb6db1cf4c673710"
     },
     {
       "path": "inc/content-filters.php",
@@ -2129,8 +2120,8 @@
     },
     {
       "path": "inc/engagement.php",
-      "bytes": 23698,
-      "sha256": "2c794397cc10d6d5f376d68ae87a67037bfb15323c544cd69118de987c724de0"
+      "bytes": 23861,
+      "sha256": "0bdf0acefa9ff06f9cd21e59f6760bb6b13c24bc9af5200b2ec92b70cae834ea"
     },
     {
       "path": "parts/footer.html",
@@ -2149,8 +2140,8 @@
     },
     {
       "path": "readme.txt",
-      "bytes": 61030,
-      "sha256": "3aa5f967762f7050577ea117ca7f9a8d657f321fe1d8d5defc03fe1a7d1176fd"
+      "bytes": 61063,
+      "sha256": "e503a44cd92443dfd50d6ae89b2fd86b652b5722fe59d5b88387ef59156afb82"
     },
     {
       "path": "screenshot.png",
