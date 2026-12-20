@@ -3,7 +3,7 @@ Contributors: ispaddy
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: blog, one-column, custom-colors, custom-menu, editor-style, block-styles, block-patterns, full-site-editing, style-variations, translation-ready
@@ -115,6 +115,9 @@ WordPress 7.2 起区块级自定义 CSS 会应用到子块，含区块自定义 
 官方标准整改：vendor 库随包附未压缩原始文件；检索词转义、检索表单 action、键盘焦点样式等可移植性/无障碍修正。升级后建议清一次缓存。
 
 == Changelog ==
+
+= 1.3.1 =
+* 修复：文章页右下角的悬浮快捷栏在悬浮目录展开后被整段推向正文。避让判定原先只看纵向重叠（横向那半句恒真），而目录展开后最高 540px、底边会压到栏的纵向范围；现在横向、纵向都真的相交才推开——二者横向本就错开，目录展开或收起栏都留在原位，真的相交（例如栏被点赞计数撑宽到压进目录那一列）时仍会避让。
 
 = 1.3.0 =
 * 文章互动层：文章点赞（署名行 + 右下悬浮栏，单击可收回；已赞心形实心变红，计数显示在心形旁，千 / 百万以上缩写为 1.1k、1.2m）、分享（Web Share + 复制兜底）、评论点赞（纯图标，不显示计数）、文章页悬浮快捷栏（回主页 / 随机换一篇 / 去读者来信 / 回到顶部，≥1400px 显示），评论区后「同版文章」（/blog 年历清单样式，首个分类最近 3 篇）。

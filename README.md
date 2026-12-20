@@ -13,13 +13,12 @@
 
 ## 最新版本
 
-- **1.3.0**（2026/12/20）：文章互动层——文章点赞 / 分享、评论点赞（纯图标，不显示计数）、文章页悬浮快捷栏、「同版文章」；图片放大镜、外链跳转确认、WordPress 7.2 适配，以及一批发布前审查修复。[发布说明](release/RELEASE-1.3.0.md)
-- 下载：[国内下载 · cos.paddysun.top](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.3.0.zip)（COS 待上传） / [GitHub Releases](https://github.com/PaddySun/paddy-newsprint/releases)
-- 文件名 `paddy-newsprint-1.3.0.zip`，4,093,221 字节、249 个主题文件，SHA-256 `85bbf6bfc0b898e6283528508936c9a72128a55d74292376cdb7bf3ca1a5b5ab`
-- 校验：`certutil -hashfile paddy-newsprint-1.3.0.zip SHA256`（Windows）或 `sha256sum paddy-newsprint-1.3.0.zip`
+- **1.3.1**（2026/12/20）：热修——悬浮目录展开后，右下角的悬浮快捷栏不再被推向正文。[发布说明](release/RELEASE-1.3.1.md)
+- 下载：[国内下载 · cos.paddysun.top](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.3.1.zip)（COS 待上传） / [GitHub Releases](https://github.com/PaddySun/paddy-newsprint/releases)
+- 文件名 `paddy-newsprint-1.3.1.zip`，4,093,663 字节、249 个主题文件，SHA-256 `20e2373b99559cd8572951e172917a547eebf36dbd34ae040b87d7c677e88ec9`
+- 校验：`certutil -hashfile paddy-newsprint-1.3.1.zip SHA256`（Windows）或 `sha256sum paddy-newsprint-1.3.1.zip`
 - 安装：后台「外观 → 主题 → 上传主题」，包内目录 `paddysun-newsprint/`
-- 完整更新日志见主题包内 readme.txt 的 Changelog 节；各版本（含上一版 [1.2.1](release/RELEASE-1.2.1.md)）的发布文档在 [release/](release/) 目录
-
+- 完整更新日志见主题包内 readme.txt 的 Changelog 节；各版本（含上一版 [1.3.0](release/RELEASE-1.3.0.md)）的发布文档在 [release/](release/) 目录
 ## 效果展示
 
 ![首页 · 报纸版面](docs/img/01-homepage.webp)

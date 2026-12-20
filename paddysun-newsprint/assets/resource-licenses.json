@@ -1,6 +1,6 @@
 {
   "schema": "paddy-newsprint-resource-license-manifest/v2",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "status": "PASS",
   "scope": "Actual resources, 75 identified dependency versions and original notices; exact font and icon sources verified; remaining specific rights-chain and distribution-route review explicitly recorded",
   "unresolved": [],
@@ -2140,8 +2140,8 @@
     },
     {
       "path": "readme.txt",
-      "bytes": 62201,
-      "sha256": "dff9a82147d9e574d797cc8144d53b2138e844d7fadd7324857e5b7f57af9061"
+      "bytes": 62653,
+      "sha256": "4295e0b7dd37b2a14d4b6491f9fa9abf3e8249589ff31d62070d54bb6294b7cb"
     },
     {
       "path": "screenshot.png",
