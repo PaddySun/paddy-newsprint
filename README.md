@@ -7,18 +7,18 @@
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
 ![许可证 GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
 
-报纸风格的中文 WordPress 块主题：完整头版、双耳报头、三栏内容与适合长文的阅读排印。Markdown 写作流、KaTeX 公式、Mermaid 图表、代码高亮、失效图艺术品兜底；站点编辑器所见即所得，主题资产全部本地加载。1.2 起内置报纸风出站邮件模板（六类核心邮件适配器 +「外观 → 邮件」设置页）、评论回复通知（逐评论退订 + 确认页）与评论区「投递凭单」。
+报纸风格的中文 WordPress 块主题：完整头版、双耳报头、三栏内容与适合长文的阅读排印。Markdown 写作流、KaTeX 公式、Mermaid 图表、代码高亮、失效图艺术品兜底；站点编辑器所见即所得，主题资产全部本地加载。1.2 起内置报纸风出站邮件模板（六类核心邮件适配器 +「外观 → 邮件」设置页）、评论回复通知（逐评论退订 + 确认页）与评论区「投递凭单」。1.3 起加入文章互动层：文章点赞与分享、评论点赞、文章页悬浮快捷栏与「同版文章」。
 
 完整功能清单与逐版更新日志在主题包内的 [paddysun-newsprint/readme.txt](paddysun-newsprint/readme.txt)；产品页与下载见 [www.paddysun.top/paddy-newsprint](https://www.paddysun.top/paddy-newsprint)；安全漏洞报告渠道见 [SECURITY.md](SECURITY.md)；许可证见 [LICENSE](LICENSE)（GPLv2 or later，本分发行使 GPLv3 选项）。
 
 ## 最新版本
 
-- **1.3.0**（未发布 · 代码预览，下载仍为下方 1.2.1）：文章互动层——点赞 / 分享 / 评论点赞（纯图标，不显示计数） / 悬浮快捷栏 / 同版文章；评论回跳缓存修复（回跳带 `np_comment=1` 由 EdgeOne 强制回源，模板 `docs/edgeone-cache-rules-template.json`）；Last-Modified 纳入主题部署时间（部署即自失效）。
-- **1.2.1**（2026/12/05）：[国内下载 · cos.paddysun.top](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.2.1.zip) / [GitHub Releases](https://github.com/PaddySun/paddy-newsprint/releases)
-- 文件名 `paddy-newsprint-1.2.1.zip`，5,458,447 字节、242 个主题文件，SHA-256 `fdf71d930583315816f7f84bea1f411164dc49e1efa44048421f3e3eb5ab047e`
-- 校验：`certutil -hashfile paddy-newsprint-1.2.1.zip SHA256`（Windows）或 `sha256sum paddy-newsprint-1.2.1.zip`
+- **1.3.0**（2026/12/20）：文章互动层——文章点赞 / 分享、评论点赞（纯图标，不显示计数）、文章页悬浮快捷栏、「同版文章」；图片放大镜、外链跳转确认、WordPress 7.2 适配，以及一批发布前审查修复。[发布说明](release/RELEASE-1.3.0.md)
+- 下载：[国内下载 · cos.paddysun.top](https://cos.paddysun.top/paddy-newsprint/rel/paddy-newsprint-1.3.0.zip)（COS 待上传） / [GitHub Releases](https://github.com/PaddySun/paddy-newsprint/releases)
+- 文件名 `paddy-newsprint-1.3.0.zip`，4,093,221 字节、249 个主题文件，SHA-256 `85bbf6bfc0b898e6283528508936c9a72128a55d74292376cdb7bf3ca1a5b5ab`
+- 校验：`certutil -hashfile paddy-newsprint-1.3.0.zip SHA256`（Windows）或 `sha256sum paddy-newsprint-1.3.0.zip`
 - 安装：后台「外观 → 主题 → 上传主题」，包内目录 `paddysun-newsprint/`
-- 发布说明：[release/RELEASE-1.2.1.md](release/RELEASE-1.2.1.md)；完整更新日志见主题包内 readme.txt 的 Changelog 节；各历史版本的发布文档在 [release/](release/) 目录
+- 完整更新日志见主题包内 readme.txt 的 Changelog 节；各版本（含上一版 [1.2.1](release/RELEASE-1.2.1.md)）的发布文档在 [release/](release/) 目录
 
 ## 效果展示
 
