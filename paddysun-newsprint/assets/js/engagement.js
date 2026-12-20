@@ -276,9 +276,12 @@
 			for (var i = 0; i < obstacles.length; i++) {
 				var o = obstacles[i].getBoundingClientRect();
 				if (!o.width || !o.height) continue;
+				// 两个方向都真的相交才算侵入。栏贴视口右缘，它的右缘几乎永远在障碍左缘之右——
+				// 只比这一边等于「纵向重叠就推开」：目录一展开长高、底边压到栏的纵向范围，栏就被
+				// 整段推向正文（2026-12-20 生产站报障）。二者横向本就错开，不算侵入。
 				var vOverlap = rect.top < o.bottom && o.top < rect.bottom;
-				var hIntrude = rect.right > o.left;
-				if (vOverlap && hIntrude) {
+				var hOverlap = rect.left < o.right && o.left < rect.right;
+				if (vOverlap && hOverlap) {
 					push = Math.max(push, Math.min(vw - o.left + 12, cap));
 				}
 			}
