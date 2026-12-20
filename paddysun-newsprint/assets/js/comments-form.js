@@ -21,11 +21,60 @@
 	var sending   = L.sending || '';
 	var needEmail = L.needEmail || '';
 
+	/* window 级监听（resize / pageshow）整个页面只挂一次。评论分页换页
+	 * （comments-page.js）每换一页就再调一次 paddysunNSCommentsForm()，若逐表单往
+	 * window 上挂，每换一页就多一对监听，换下来的旧表单连同闭包一起滞留。这里登记
+	 * 活着的表单，事件到了统一遍历；已被换页换下的（不在文档里了）在下次初始化时清出。 */
+	var live = [];
+	var listening = false;
+
+	function forget(st) {
+		window.clearTimeout(st.busyTimer);
+		window.clearTimeout(st.fallbackTimer);
+	}
+
+	function prune() {
+		for (var i = live.length - 1; i >= 0; i--) {
+			if (!live[i].form.isConnected) {
+				forget(live[i]);
+				live.splice(i, 1);
+			}
+		}
+	}
+
+	/* 事件到了遍历当前在文档里的表单。这里只跳过、不清出——被第三方脚本挪动（移出再
+	   插回）的表单插回后还要能用；清出只在 paddysunNSCommentsForm() 开头做。 */
+	function eachLive(fn) {
+		for (var i = 0; i < live.length; i++) {
+			if (live[i].form.isConnected) fn(live[i]);
+		}
+	}
+
+	function listenOnce() {
+		if (listening) return;
+		listening = true;
+		window.addEventListener('resize', function () {
+			eachLive(function (st) {
+				if (st.grow) st.grow();
+			});
+		});
+		window.addEventListener('pageshow', function (event) {
+			// 复位对登记过的表单都做（含暂时被挪出文档的），与原先逐表单挂监听时一致
+			for (var i = 0; i < live.length; i++) {
+				window.clearTimeout(live[i].busyTimer);
+				if (event.persisted) live[i].reset();
+			}
+		});
+	}
+
 	/* 一张表单只初始化一次（data-np-ready 标记）；换入新表单后可再次整体调用 */
 	function paddysunNSCommentsForm() {
+		prune();
 		document.querySelectorAll('.np-comments .comment-form').forEach(function (form) {
 			if (form.dataset.npReady) { return; }
 			form.dataset.npReady = '1';
+			var st = { form: form, grow: null, reset: null, busyTimer: 0, fallbackTimer: 0 };
+			live.push(st);
 
 			var elements = form.elements;
 			var area   = elements && elements.comment ? elements.comment : null;
@@ -45,7 +94,7 @@
 					area.style.overflowY = capped ? 'auto' : 'hidden';
 				};
 				area.addEventListener('input', grow);
-				window.addEventListener('resize', grow);
+				st.grow = grow;                       /* resize 由上面的统一监听驱动 */
 				form.classList.add('np-autogrow');   /* 无 JS 时仍是 resize: vertical */
 				grow();
 			}
@@ -61,10 +110,8 @@
 			var say = function (text) { status.textContent = text; };
 
 			/* 2. 提交反馈 */
-			var busyTimer = 0;      /* submit → 复核 defaultPrevented 的延迟 */
-			var fallbackTimer = 0;  /* 提交态的 60 秒兜底复位 */
 			var reset = function () {
-				window.clearTimeout(fallbackTimer);
+				window.clearTimeout(st.fallbackTimer);
 				form.classList.remove('is-submitting');
 				form.removeAttribute('aria-busy');
 				if (submit) {
@@ -83,23 +130,20 @@
 				/* 兜底（R2-18）：第三方脚本拦下提交（AJAX 评论、前端校验、蜜罐）
 				   之后如果不复位也不跳转，按钮会永远停在「投递中…」。60 秒自动
 				   复位一次；正常提交时页面先跳转，本计时器没有机会触发。 */
-				window.clearTimeout(fallbackTimer);
-				fallbackTimer = window.setTimeout(reset, 60000);
+				window.clearTimeout(st.fallbackTimer);
+				st.fallbackTimer = window.setTimeout(reset, 60000);
 			};
+			st.reset = reset;
 			form.addEventListener('submit', function (event) {
 				/* 浏览器原生校验通过后才会触发 submit，所以这里不需要再校验。
 				   第三方脚本可能在同一事件里 preventDefault() 取消提交：先别
 				   禁用，推迟到本轮事件处理全部结束（setTimeout 0）后复核
 				   defaultPrevented——被拦截就不进入提交态，按钮不复位卡死。 */
-				window.clearTimeout(busyTimer);
-				busyTimer = window.setTimeout(function () {
+				window.clearTimeout(st.busyTimer);
+				st.busyTimer = window.setTimeout(function () {
 					if (event.defaultPrevented) { return; }
 					arm();
 				}, 0);
-			});
-			window.addEventListener('pageshow', function (event) {
-				window.clearTimeout(busyTimer);
-				if (event.persisted) { reset(); }
 			});
 
 			/* 3. 勾了回信通知却没填邮箱（登录态没有邮箱框，这段自然不生效） */
@@ -116,6 +160,7 @@
 				sync();
 			}
 		});
+		listenOnce();
 	}
 
 	paddysunNSCommentsForm();

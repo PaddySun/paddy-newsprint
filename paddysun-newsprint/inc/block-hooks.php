@@ -501,7 +501,7 @@ function paddysun_ns_render_time_to_read( $content, $parsed_block, $block = null
 	$text = sprintf( __( '约 %d 分钟', 'paddysun-newsprint' ), paddysun_ns_reading_time( $post_id ) );
 	return paddysun_ns_replace_inner_text( $content, $text );
 }
-add_filter( 'render_block_core/post-time-to-read', 'paddysun_ns_render_time_to_read', 10, 2 );
+add_filter( 'render_block_core/post-time-to-read', 'paddysun_ns_render_time_to_read', 10, 3 );
 
 /*
 ------------------------------------------------------------
@@ -531,7 +531,7 @@ function paddysun_ns_render_comments_title( $content, $parsed_block, $block = nu
 	$text = sprintf( __( '读者来信（%s）', 'paddysun-newsprint' ), number_format_i18n( get_comments_number( $post_id ) ) );
 	return paddysun_ns_replace_inner_text( $content, $text );
 }
-add_filter( 'render_block_core/comments-title', 'paddysun_ns_render_comments_title', 10, 2 );
+add_filter( 'render_block_core/comments-title', 'paddysun_ns_render_comments_title', 10, 3 );
 
 /*
 ------------------------------------------------------------
@@ -575,7 +575,7 @@ function paddysun_ns_render_search_title( $content, $parsed_block, $block = null
 	$text = sprintf( __( '检索「%s」', 'paddysun-newsprint' ), get_search_query( false ) );
 	return paddysun_ns_replace_inner_text( $content, $text );
 }
-add_filter( 'render_block_core/query-title', 'paddysun_ns_render_search_title', 10, 2 );
+add_filter( 'render_block_core/query-title', 'paddysun_ns_render_search_title', 10, 3 );
 
 /*
 ------------------------------------------------------------
@@ -1005,9 +1005,32 @@ function paddysun_ns_lead_follow_vars( $query, $block, $page ) {
 		$query['offset']   = 0;
 		return $query;
 	}
-	/* 简报/侧栏：偏移量减去主稿吃掉的置顶数，内容顺延不重不漏。 */
+	/* 简报/侧栏：偏移量减去主稿位占掉的一篇（主稿 pattern 为 perPage=1），内容顺延不重不漏。 */
 	$offset          = isset( $query['offset'] ) ? (int) $query['offset'] : 0;
 	$query['offset'] = max( 0, $offset - 1 );
+	/*
+	 * 再把主稿显示的那篇置顶排除掉：它若恰好也在日期序的前几篇里（很新的置顶文），
+	 * 只靠偏移补偿挡不住，会在主稿和简报/侧栏各出现一次。简报在主稿之前渲染，拿不到
+	 * 主稿的结果，这里按主稿的取法（已发布置顶按置顶序取第一篇）自己查一次，同请求复用。 */
+	static $np_lead_sticky = null;
+	if ( null === $np_lead_sticky ) {
+		$np_lead_sticky = get_posts(
+			array(
+				'post_type'           => 'post',
+				'post_status'         => 'publish',
+				'post__in'            => array_map( 'intval', $stickies ),
+				'orderby'             => 'post__in',
+				'posts_per_page'      => 1,
+				'fields'              => 'ids',
+				'ignore_sticky_posts' => true,
+				'suppress_filters'   => false, // 与主稿查询同口径（多语言等插件按语言过滤后才是主稿实际显示的那篇）
+				'no_found_rows'       => true,
+			)
+		);
+	}
+	if ( $np_lead_sticky ) {
+		$query['post__not_in'] = array_merge( (array) ( $query['post__not_in'] ?? array() ), array_map( 'intval', $np_lead_sticky ) );
+	}
 	return $query;
 }
 add_filter( 'query_loop_block_query_vars', 'paddysun_ns_lead_follow_vars', 30, 3 );

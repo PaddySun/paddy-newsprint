@@ -7,7 +7,8 @@
  * WP 自带 MutationObserver 自动重绑，无须处理。
  * 地址用 pushState 保留（可分享、可前进后退）；popstate 同样走换页——但仅当地址
  * 去掉 hash 后真的变了（见下方 samePage）：页内锚点跳转也会抛 popstate。
- * 任何一步失败回退整页导航；无 JS 时分页链接就是普通导航（渐进增强）。
+ * 换页请求 15 秒没有结果即中止（弱网悬挂时 busy 恒真，其后的点击只会排队、永远
+ * 不被执行）。任何一步失败回退整页导航；无 JS 时分页链接就是普通导航（渐进增强）。
  */
 (function () {
 	'use strict';
@@ -19,6 +20,7 @@
 
 	var busy = false;
 	var pendingUrl = null;
+	var FETCH_TIMEOUT = 15000;
 
 	/* 当前地址（含 hash）。popstate 不等于「在评论分页之间翻页」：页内锚点跳转
 	 * （脚注回链、目录、#respond……）同样会抛 popstate（Chrome 158 实测：真实点击、
@@ -44,7 +46,15 @@
 		busy = true;
 		region.classList.add('np-comments--loading');
 
-		window.fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
+		// 超时中止：悬挂的请求不落定，busy 就一直占着
+		var ctrl = window.AbortController ? new AbortController() : null;
+		var timer = window.setTimeout(function () {
+			if (ctrl) ctrl.abort();
+		}, FETCH_TIMEOUT);
+		var opts = { credentials: 'same-origin', headers: { 'Accept': 'text/html' } };
+		if (ctrl) opts.signal = ctrl.signal;
+
+		window.fetch(url, opts)
 			.then(function (res) {
 				if (!res.ok) throw new Error('HTTP ' + res.status);
 				return res.text();
@@ -76,9 +86,18 @@
 			.catch(function () {
 				/* 整页回退后不要再调度请求期间积累的局部导航。 */
 				pendingUrl = null;
+				region.classList.remove('np-comments--loading');
+				if (push === false) {
+					/* 前进 / 后退驱动的换页：浏览器已经停在目标地址上，整页重载即到位。
+					 * 这里不能 assign(url)——url 就是当前地址，浏览器按页内导航处理
+					 * （不重载），评论区会一直停在 loading 态。 */
+					window.location.reload();
+					return;
+				}
 				window.location.assign(url); // 兜底：任何失败退回整页导航
 			})
 			.then(function () {
+				window.clearTimeout(timer);
 				busy = false;
 				if (pendingUrl) {
 					var next = pendingUrl;

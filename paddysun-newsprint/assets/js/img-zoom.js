@@ -6,7 +6,8 @@
  *  - 作用域 .np-content img / .wp-block-post-content img；排除行内图
  *    （p / li 内、figure 外——沿主题 1.0.2 行内小图排版协议）、渲染
  *    ≤64px、[data-np-keep]、88×31 按钮图、data: URI（沿 img-fallback.js
- *    isExcluded 既有口径）。
+ *    isExcluded 既有口径）。没加载完又量不到渲染尺寸的图（没有 width /
+ *    height 属性）推迟到 load 之后判定——那时盒子是 0×0，小图判定失效。
  *  - 按钮由脚本注入：无 JS 零残留；宿主复用 content-fold 已建的
  *    .np-fold-host（两钮分居两角：折叠钮底部居中、放大镜右下角），
  *    figure 挂 figure 内，否则包一层 span.np-zoom-host；按钮不嵌进
@@ -21,6 +22,8 @@
  *    左右平移；滚轮以指针处为中心缩放（鼠标一格约 1.25 倍、触控板按位移
  *    连续缩放，1–8 倍）。缩放与位移同步缓动——指针下的图像点在动画里
  *    原地不动，不会先蹿出去再滑回来。触屏拖拽平移，双击与鼠标同义。
+ *  - 键盘：+ / − 以取景框中心缩放（一步与鼠标滚轮一格相当），0 回到适窗；
+ *    放大态下方向键平移视野。Esc / Tab 不拦（原生关闭与焦点流转照常）。
  *  - 缩放只走舞台的 transform（translate + scale），不动图片与文档布局。
  *  - dialog（notice.js 先例）：showModal + try/catch 异常保护 + 背板
  *    命中关闭 + Esc 原生退出（cancel 事件默认行为）+ 关闭钮（图下一行
@@ -40,6 +43,8 @@
 	var MIN_SCALE = 1; // 适窗
 	var MAX_SCALE = 8;
 	var TAP_SCALE = 2; // 双击放大到的倍数
+	var KEY_ZOOM = 1.25; // 键盘 + / − 一步的倍率（鼠标滚轮一格约 1.25 倍）
+	var KEY_ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 	var WHEEL_ZOOM = 0.0022; // 滚轮灵敏度：倍率 = exp(−deltaY × 此值)。鼠标一格（100px）≈ 1.25 倍，触控板按位移连续缩放
 	var FOLLOW_HOLD = 4; // px：滚轮之后指针没挪出这个范围就不随鼠标平移（滚轮时手的微抖不该带着视图走）
 	var CLOSE_SPACE = 56; // 图下一行里关闭钮 44 + 间距 12（与 style.css 同步）：图注封顶到它左侧
@@ -276,6 +281,31 @@
 			reset();
 		});
 
+		// 键盘缩放 / 平移。对话框是模态的，打开期间焦点在框内，按键都冒泡到这里。
+		dialog.addEventListener('keydown', function (ev) {
+			// 输入法合成中、浏览器快捷键（Ctrl / Cmd + 加减是页面缩放）不碰
+			if (ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+			var key = ev.key;
+			if (key === '+' || key === '=') {
+				zoomTo(z.ts * KEY_ZOOM, geo.frameW / 2, geo.frameH / 2);
+			} else if (key === '-' || key === '_') {
+				zoomTo(z.ts / KEY_ZOOM, geo.frameW / 2, geo.frameH / 2);
+			} else if (key === '0') {
+				zoomTo(MIN_SCALE, geo.frameW / 2, geo.frameH / 2);
+			} else if (z.ts > MIN_SCALE + 0.01 && KEY_ARROWS.indexOf(key) !== -1) {
+				// 视野朝按键方向走 = 舞台反向位移；一步约取景框短边的十分之一
+				var step = Math.max(24, Math.round(Math.min(geo.frameW, geo.frameH) / 10));
+				setTarget(
+					clampX(z.tx + (key === 'ArrowLeft' ? step : 0) - (key === 'ArrowRight' ? step : 0), z.ts),
+					clampY(z.ty + (key === 'ArrowUp' ? step : 0) - (key === 'ArrowDown' ? step : 0), z.ts),
+					z.ts
+				);
+			} else {
+				return; // 其余按键（Esc、Tab、空格……）走原生行为
+			}
+			ev.preventDefault();
+		});
+
 		// 双击：适窗 ↔ 放大（以双击处为中心）。触屏双触已由 pointerup 处理时
 		// 跳过——浏览器会把双触合成 dblclick，不拦会切两次。
 		frame.addEventListener('dblclick', function (ev) {
@@ -389,6 +419,17 @@
 	function mountZoom(img) {
 		if (img.getAttribute('data-np-zoom')) return;
 		if (isExcluded(img)) return;
+		// 没加载完又量不到渲染尺寸（没有 width / height 属性）：此刻盒子 0×0，
+		// isExcluded 的 88×31 与小图判定失效。install() 只在页面就绪时跑一次，不等的
+		// 话这张图加载出来后哪怕只有头像大小，放大镜钮也会常驻——推迟到 load 再判。
+		// 加载前图本来就看不见，钮晚出现没有可见差异。
+		if (!img.complete && !(img.getBoundingClientRect().width > 0)) {
+			img.addEventListener('load', function onLoad() {
+				img.removeEventListener('load', onLoad);
+				mountZoom(img);
+			});
+			return;
+		}
 		img.setAttribute('data-np-zoom', '1');
 		var btn = document.createElement('button');
 		btn.type = 'button';

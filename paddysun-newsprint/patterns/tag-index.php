@@ -227,6 +227,15 @@ else :
 			'tags'    => $loose_tags,
 		);
 	}
+	/*
+	 * 词链接兜底：get_term_link() 对对象入参不回查数据库，但 term_link 过滤器允许返回
+	 * WP_Error；esc_url() 收到对象在 PHP 8 抛 TypeError（整页致命，且这段 HTML 写不回
+	 * 缓存，每次重建都复现）。取不到链接时不出 <a>，词名照常显示。
+	 */
+	$np_tag_url = static function ( $term ) {
+		$link = get_term_link( $term );
+		return is_wp_error( $link ) ? '' : $link;
+	};
 	?>
 <!-- wp:html -->
 <div class="np-taggroups">
@@ -245,7 +254,12 @@ else :
 		<section class="np-taggroup">
 			<h2 class="np-taggroup__heading">
 				<?php if ( $tag_group['section'] ) : ?>
-					<a href="<?php echo esc_url( get_term_link( $tag_group['section'] ) ); ?>"><?php echo esc_html( $tag_group['section']->name ); ?></a>
+					<?php $np_section_url = $np_tag_url( $tag_group['section'] ); ?>
+					<?php if ( $np_section_url ) : ?>
+						<a href="<?php echo esc_url( $np_section_url ); ?>"><?php echo esc_html( $tag_group['section']->name ); ?></a>
+					<?php else : ?>
+						<?php echo esc_html( $tag_group['section']->name ); ?>
+					<?php endif; ?>
 				<?php else : ?>
 					<?php esc_html_e( '散签', 'paddysun-newsprint' ); ?>
 				<?php endif; ?>
@@ -253,8 +267,13 @@ else :
 
 			<ul class="np-taggroup__list">
 				<?php foreach ( $tag_group['tags'] as $tag_term ) : ?>
+					<?php $np_term_url = $np_tag_url( $tag_term ); ?>
 					<li class="np-taggroup__item">
-						<a class="np-chip" href="<?php echo esc_url( get_term_link( $tag_term ) ); ?>">#<?php echo esc_html( $tag_term->name ); ?></a>
+						<?php if ( $np_term_url ) : ?>
+							<a class="np-chip" href="<?php echo esc_url( $np_term_url ); ?>">#<?php echo esc_html( $tag_term->name ); ?></a>
+						<?php else : ?>
+							<span class="np-chip">#<?php echo esc_html( $tag_term->name ); ?></span>
+						<?php endif; ?>
 						<span class="np-chip np-taggroup__count"><?php echo esc_html( number_format_i18n( (int) $tag_term->count ) ); ?></span>
 					</li>
 				<?php endforeach; ?>

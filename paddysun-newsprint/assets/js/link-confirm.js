@@ -13,7 +13,7 @@
  *  - 不重写任何 href：爬虫与 SEO 所见不变；无 JS 直通（脚本未加载）。
  *  - dialog：showModal + try/catch 异常保护 + 背板命中关闭 + Esc 原生
  *    退出（cancel 默认行为）+ 取消钮；「继续访问」按原语义导航
- *    （target=_blank → window.open，否则 location.assign）。
+ *    （target=_blank → window.open 带 noopener，否则 location.assign）。
  */
 (function () {
 	'use strict';
@@ -101,7 +101,10 @@
 		var target = pendingTarget;
 		if (dialog) dialog.close();
 		if (target && target !== '_self') {
-			window.open(url, target); // 原链接 target=_blank（等）语义
+			// 原链接 target=_blank（等）语义；noopener 切断 opener，新窗口不能把本页改指到别处
+			// （reverse tabnabbing）——与主题输出的外链 rel="noopener" 同一口径。noopener 只管
+			// 新建窗口带不带 opener：_top / _parent / 命名 target 照旧在既有窗口里导航
+			window.open(url, target, 'noopener');
 		} else {
 			window.location.assign(url);
 		}

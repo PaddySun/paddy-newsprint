@@ -195,6 +195,7 @@ function paddysun_ns_llms_register_setting() {
 			'type'              => 'array',
 			'sanitize_callback' => 'paddysun_ns_llms_sanitize',
 			'default'           => paddysun_ns_llms_defaults(),
+			'show_in_rest'      => false,
 		)
 	);
 }

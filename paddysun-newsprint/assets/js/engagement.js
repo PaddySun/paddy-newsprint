@@ -294,6 +294,11 @@
 				rail.classList.toggle('np-rail--armed', deep);
 			}
 		}
+		// 滚动帧只更新显隐，不读布局。碰撞推开不在滚动里重算：悬浮栏与障碍都是
+		// fixed 定位，相对位置不随滚动变，每帧重排只是白读两次布局（强制同步布局）。
+		// 重排留给几何可能变化的时机：首帧、resize、目录类名 / 行内样式变化（展开
+		// 收起、广告位脚本给它写 top / max-height）、栏自身与障碍的尺寸变化（点赞
+		// 计数把栏钮撑宽、字体到位后目录变高、广告渲染出内容）。
 		var ticking = false;
 		window.addEventListener(
 			'scroll',
@@ -302,25 +307,33 @@
 				ticking = true;
 				window.requestAnimationFrame(function () {
 					railUpdate();
-					positionRail();
 					ticking = false;
 				});
 			},
 			{ passive: true }
 		);
-		window.addEventListener('resize', function () {
+		var relayout = function () {
 			railUpdate();
 			positionRail();
-		}, { passive: true });
-		// 目录展开/收起（类切换）即时重排
+		};
+		window.addEventListener('resize', relayout, { passive: true });
 		var toc = document.querySelector('.np-toc--float');
 		if (toc && window.MutationObserver) {
+			// 目录展开/收起（类切换）即时重排
 			new MutationObserver(function () {
 				positionRail();
 			}).observe(toc, { attributes: true, attributeFilter: ['class', 'style'] });
 		}
-		railUpdate();
-		positionRail();
+		if (window.ResizeObserver) {
+			var sizeWatch = new ResizeObserver(function () {
+				positionRail();
+			});
+			sizeWatch.observe(rail);
+			document.querySelectorAll('.np-toc--float, .np-ad--rail').forEach(function (el) {
+				sizeWatch.observe(el);
+			});
+		}
+		relayout();
 
 		// 随机换一篇：7.2+ 且核心随机重定向开启时走核心 /?random 查询形态
 		// （Random base 可改名故不用路径形态；np_exclude 携带当前篇，语义由
