@@ -2290,7 +2290,7 @@ msgid "信任域名"
 msgstr ""
 
 #: inc/appearance-settings.php
-msgid "外链确认的白名单，每行一个域名（仅限字母、数字、点、连字符），最多 50 行。支持后缀匹配：填 paddysun.top 即覆盖其全部子域。保存时空行剔除、重复行去重、非法行剔除。"
+msgid "外链确认的白名单，每行一个域名（仅限字母、数字、点、连字符），最多 50 行。支持后缀匹配：填 example.com 即覆盖其全部子域。保存时空行剔除、重复行去重、非法行剔除。"
 msgstr ""
 
 #: inc/appearance-settings.php

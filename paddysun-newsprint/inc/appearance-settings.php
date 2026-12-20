@@ -216,7 +216,7 @@ function paddysun_ns_interact_render_page() {
 					<td>
 						<textarea id="paddysun-interact-hosts" name="<?php echo esc_attr( PADDYSUN_NS_INTERACT_OPTION ); ?>[trusted_hosts]" rows="6" class="large-text code" placeholder="example.com"><?php echo esc_textarea( implode( "\n", $settings['trusted_hosts'] ) ); ?></textarea>
 						<p class="description">
-							<?php esc_html_e( '外链确认的白名单，每行一个域名（仅限字母、数字、点、连字符），最多 50 行。支持后缀匹配：填 paddysun.top 即覆盖其全部子域。保存时空行剔除、重复行去重、非法行剔除。', 'paddysun-newsprint' ); ?>
+							<?php esc_html_e( '外链确认的白名单，每行一个域名（仅限字母、数字、点、连字符），最多 50 行。支持后缀匹配：填 example.com 即覆盖其全部子域。保存时空行剔除、重复行去重、非法行剔除。', 'paddysun-newsprint' ); ?>
 						</p>
 					</td>
 				</tr>
